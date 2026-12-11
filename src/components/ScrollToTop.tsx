@@ -2,12 +2,13 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 
-const R = 46;
+const R = 20;
 const C = 2 * Math.PI * R;
 
 /**
- * Back to top with a progress ring. Plain SVG and a passive scroll listener:
- * no animation library, and the ring is drawn in the accent, not the old cyan.
+ * Back to top. One ring only: the arc is the scroll progress, and nothing
+ * else draws a circle around it. It rests in the muted ink and takes the
+ * accent on hover, where the arrow lifts 2px. No border, no glow, no scale.
  */
 export default function ScrollToTop() {
 	const [visible, setVisible] = useState(false);
@@ -36,36 +37,31 @@ export default function ScrollToTop() {
 			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 			tabIndex={visible ? 0 : -1}
 			className={
-				"fixed bottom-8 right-8 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 hover:border-[var(--accent)] " +
+				"group fixed bottom-8 right-8 z-[90] flex h-11 w-11 items-center justify-center bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 " +
 				(visible ? "opacity-100" : "pointer-events-none opacity-0")
 			}
 		>
 			<svg
 				className="absolute inset-0 h-full w-full -rotate-90"
-				viewBox="0 0 100 100"
+				viewBox="0 0 44 44"
 				aria-hidden="true"
 			>
 				<circle
-					cx="50"
-					cy="50"
+					cx="22"
+					cy="22"
 					r={R}
 					fill="none"
-					stroke="var(--hairline-2)"
-					strokeWidth="2"
-				/>
-				<circle
-					cx="50"
-					cy="50"
-					r={R}
-					fill="none"
-					stroke="var(--accent)"
-					strokeWidth="2"
+					strokeWidth="1.5"
 					strokeLinecap="round"
 					strokeDasharray={C}
 					strokeDashoffset={C * (1 - progress)}
+					className="stroke-[var(--ink-3)] transition-[stroke] duration-200 group-hover:stroke-[var(--accent)] group-focus-visible:stroke-[var(--accent)]"
 				/>
 			</svg>
-			<ArrowUp size={16} className="relative text-[var(--ink-2)]" />
+			<ArrowUp
+				size={16}
+				className="relative text-[var(--ink-2)] transition-[transform,color] duration-200 group-hover:-translate-y-0.5 group-hover:text-[var(--ink)]"
+			/>
 		</button>
 	);
 }

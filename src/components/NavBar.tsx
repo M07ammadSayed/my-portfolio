@@ -6,6 +6,12 @@ import SocialLink from "./SocialLink";
 
 const NAV_ITEMS = ["about", "skills", "experience", "projects", "contact"] as const;
 
+// Where a nav jump parks a section's top, and the reading line the active
+// item is measured against. The line has to sit below the jump offset, or a
+// jump would leave the previous item marked as current.
+const NAV_OFFSET = 100;
+const READING_LINE = NAV_OFFSET + 24;
+
 export default function NavBar() {
 	const [mounted, setMounted] = useState(false);
 	const [activeSection, setActiveSection] = useState("about");
@@ -37,7 +43,7 @@ export default function NavBar() {
 				const element = document.getElementById(id);
 				if (element) {
 					const offset =
-						element.getBoundingClientRect().top + window.scrollY - 100;
+						element.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
 					window.scrollTo({ top: offset, behavior: "smooth" });
 				}
 			}, 100);
@@ -45,25 +51,66 @@ export default function NavBar() {
 		[],
 	);
 
+	// The active item is the section the reading line is inside, in either
+	// scroll direction. It is measured on every scroll rather than from an
+	// IntersectionObserver ratio, which a tall section can never satisfy.
 	useEffect(() => {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				entries.forEach((entry) => {
-					if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
-						setActiveSection(entry.target.id);
-					}
-				});
-			},
-			{ threshold: [0.2, 0.5], rootMargin: "-15% 0px -50% 0px" },
-		);
-		const refreshObserver = () => {
-			document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
+		let frame = 0;
+		let targets: HTMLElement[] = [];
+
+		const collect = () => {
+			targets = NAV_ITEMS.map((id) => document.getElementById(id)).filter(
+				(el): el is HTMLElement => el !== null,
+			);
 		};
-		refreshObserver();
-		const timeoutId = setTimeout(refreshObserver, 1500);
+
+		const update = () => {
+			frame = 0;
+			if (targets.length !== NAV_ITEMS.length) collect();
+			if (targets.length === 0) return;
+
+			// At the bottom the last item wins: the footer can be too short to
+			// ever carry the reading line into view on its own.
+			const atBottom =
+				window.scrollY + window.innerHeight >=
+				document.documentElement.scrollHeight - 4;
+			if (atBottom) {
+				setActiveSection(targets[targets.length - 1].id);
+				return;
+			}
+
+			const line = window.scrollY + READING_LINE;
+			let current = targets[0].id;
+			for (const el of targets) {
+				if (el.getBoundingClientRect().top + window.scrollY > line) break;
+				current = el.id;
+			}
+			setActiveSection(current);
+		};
+
+		const request = () => {
+			if (frame) return;
+			frame = window.requestAnimationFrame(update);
+		};
+
+		collect();
+		update();
+		window.addEventListener("scroll", request, { passive: true });
+		window.addEventListener("resize", request);
+		window.addEventListener("hashchange", request);
+		// Sections arrive with their own chunks, and fonts shift the layout
+		// after first paint; measure again once they have settled.
+		const lateMeasure = window.setTimeout(() => {
+			collect();
+			update();
+		}, 600);
+
 		return () => {
-			observer.disconnect();
-			clearTimeout(timeoutId);
+			if (frame) window.cancelAnimationFrame(frame);
+			window.clearTimeout(lateMeasure);
+			window.removeEventListener("scroll", request);
+			window.removeEventListener("resize", request);
+			window.removeEventListener("hashchange", request);
 		};
 	}, []);
 
