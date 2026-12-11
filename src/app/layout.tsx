@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import InstallPrompt from "@/components/InstallPrompt";
+import TerminalIntro from "@/components/TerminalIntro";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { headers } from "next/headers";
@@ -180,6 +181,9 @@ export default async function RootLayout({
 				className={`${inter.className} ${jetbrainsMono.variable} bg-[var(--ground)] text-[var(--ink-2)] antialiased selection:bg-[var(--accent)]/30`}
 				suppressHydrationWarning={true}
 			>
+				{/* First in the body so the parser meets it before the page it
+				    covers: the intro is either the first frame or not there. */}
+				<TerminalIntro nonce={nonce} />
 				{children}
 				<Analytics />
 				<SpeedInsights />

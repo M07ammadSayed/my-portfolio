@@ -140,6 +140,76 @@ body {
 	transform: scaleX(1);
 }
 
+/* --- Terminal intro: the first frame, once per session ----------------
+   The markup ships with the page and one line of script decides whether it
+   is shown, so the first paint is either the intro or the page, never a
+   flash of one before the other. Hidden by default, which is also what a
+   visitor with scripting off gets: no overlay, no page held hostage. If the
+   page never hydrates, the failsafe animation lets the page go anyway. */
+#ms-intro {
+	display: none;
+}
+
+html[data-intro="on"] #ms-intro {
+	display: block;
+	background-color: var(--ground);
+	animation: ms-intro-failsafe 0s linear 5s forwards;
+}
+
+/* The exit, in two stages so that no frame ever carries two sets of text:
+   the terminal's own lines fade out while the ground is still black, then
+   the black ground dissolves and the page painted underneath is simply
+   there. The second stage is a ground dissolve, not a cross-fade of the
+   page. */
+#ms-intro .ms-intro-body {
+	transition: opacity 150ms linear;
+}
+
+#ms-intro[data-exit="text"] .ms-intro-body,
+#ms-intro[data-exit="ground"] .ms-intro-body {
+	opacity: 0;
+}
+
+/* Same weight as the rule above, which sets the ground colour: without the
+   html[data-intro] prefix this one loses on specificity and the ground never
+   moves. */
+html[data-intro="on"] #ms-intro[data-exit="ground"] {
+	background-color: transparent;
+	transition: background-color 200ms linear;
+}
+
+@keyframes ms-intro-failsafe {
+	to {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+}
+
+/* The block cursor. Under prefers-reduced-motion the global rule above ends
+   the animation on its first frame, which leaves a steady cursor: the right
+   answer for someone who asked for no blinking. */
+#ms-intro .ms-cursor {
+	display: inline-block;
+	width: 0.5em;
+	height: 1em;
+	margin-left: 0.12em;
+	vertical-align: -0.15em;
+	background: var(--accent);
+	animation: ms-cursor-blink 1s steps(1, end) infinite;
+}
+
+@keyframes ms-cursor-blink {
+	0%,
+	49% {
+		opacity: 1;
+	}
+	50%,
+	100% {
+		opacity: 0;
+	}
+}
+
 /* --- Print Styles (For Recruiters saving as PDF) --- */
 @media print {
 	body {

@@ -4,9 +4,10 @@ import DigitalTitle from "@/components/DigitalTitle";
 import Exhibit from "@/components/Exhibit";
 import MetricsRail from "@/components/MetricsRail";
 import DrawIn from "@/components/DrawIn";
+import findings from "@/data/findings";
 
 const facts = [
-	{ label: "Findings shipped", value: "6 · 3 critical", note: "DVBank REST API, severity-rated by me" },
+	{ label: "Findings shipped", value: `${findings.closed} · ${findings.critical} critical`, note: "DVBank REST API, severity-rated by me" },
 	{ label: "Review surface", value: "Java 21", note: "Spring Boot 3.5, reviewed before merge" },
 	{ label: "Container", value: "83% smaller", note: "1 GB to 170 MB, non-root, Trivy in the build" },
 ];
