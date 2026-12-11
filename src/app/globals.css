@@ -58,9 +58,11 @@ body {
 	overflow-x: hidden;
 }
 
-/* --- Scrollbar, in the hairline palette --- */
+/* --- Scrollbar: ground track, muted thumb, the accent on hover --- */
+/* Chromium and Safari: the pseudo-element family, which can style hover. */
 ::-webkit-scrollbar {
 	width: 6px;
+	height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -68,12 +70,26 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--hairline-2);
+	background: var(--ink-3);
 	border: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: var(--ink-3);
+	background: var(--accent);
+}
+
+::-webkit-scrollbar-corner {
+	background: var(--ground);
+}
+
+/* Firefox: the standard pair. Scoped, because setting either property makes
+   Chromium ignore the rules above, and with them the amber hover. Firefox has
+   no hover state for a scrollbar thumb, so it gets the muted thumb only. */
+@supports (-moz-appearance: none) {
+	html {
+		scrollbar-width: thin;
+		scrollbar-color: var(--ink-3) var(--ground);
+	}
 }
 
 /* --- Selection: the accent, at the strength of a mark, not a glow --- */

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import InstallPrompt from "@/components/InstallPrompt";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { headers } from "next/headers";
 import Script from "next/script";
@@ -183,6 +184,7 @@ export default async function RootLayout({
 				<Analytics />
 				<SpeedInsights />
 				<InstallPrompt />
+				<ServiceWorkerRegister />
 				<Script
 					src="https://www.googletagmanager.com/gtag/js?id=G-WGWDPQMLKR"
 					strategy="lazyOnload"
@@ -197,21 +199,6 @@ export default async function RootLayout({
                     function gtag(){dataLayer.push(arguments);}
                     gtag('js', new Date());
                     gtag('config', 'G-WGWDPQMLKR');
-                `}</Script>
-				<Script
-					id="register-sw"
-					strategy="afterInteractive"
-					nonce={nonce}
-				>{`
-                    if ('serviceWorker' in navigator) {
-                        window.addEventListener('load', function() {
-                            navigator.serviceWorker.register('/sw.js').then(function(reg) {
-                                reg.update();
-                            }).catch(function(err) {
-                                console.error('SW registration failed:', err);
-                            });
-                        });
-                    }
                 `}</Script>
 			</body>
 		</html>
