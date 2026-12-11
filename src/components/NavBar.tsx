@@ -4,7 +4,14 @@ import { Github, Linkedin, Menu, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
 
-const NAV_ITEMS = ["about", "skills", "experience", "projects", "contact"] as const;
+const NAV_ITEMS = [
+	"about",
+	"skills",
+	"experience",
+	"finding",
+	"projects",
+	"contact",
+] as const;
 
 // Where a nav jump parks a section's top, and the reading line the active
 // item is measured against. The line has to sit below the jump offset, or a

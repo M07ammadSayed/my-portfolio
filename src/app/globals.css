@@ -287,3 +287,136 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 		min-width: 44px;
 	}
 }
+
+/* ------------------------------------------------------------------
+   SEC-02 walkthrough
+
+   Scroll is the only input. The component writes three numbers onto the
+   section as it scrolls: --p, how far the section has travelled, --q, how
+   far one beat has travelled past the reading line, and --pin, how far the
+   console has been pushed down to stay in view. Everything that moves below
+   is a function of those, so nothing runs on a timer and nothing moves at a
+   speed of its own.
+
+   Wide screens get a held console with the beats crossing beside it. Narrow
+   screens, and anyone who asks for less motion, get the same DOM as one
+   column: each beat, then its console, all of it visible.
+   ------------------------------------------------------------------ */
+.walk-rail-fill {
+	transform: scaleX(var(--p, 0));
+}
+
+.walk-text {
+	padding: 2.5rem 0 1.5rem;
+}
+
+.walk-panel {
+	min-height: 21rem;
+	margin-bottom: 2.75rem;
+}
+
+/* The one layer that drifts with the beat: a 12px sweep across the whole
+   beat, so the console has depth without anything sliding under the text. */
+.walk-drift {
+	transform: translateY(calc((0.5 - var(--q, 0.5)) * 12px));
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	/* Each beat gets most of a viewport of travel, vertically centred, so the
+	   text arrives and settles instead of sliding past in a blur. */
+	.walk-text {
+		display: flex;
+		min-height: 66vh;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0;
+	}
+
+	/* Before the first frame of script runs, the beats are the whole story:
+	   no console is shown and nothing overlaps. The height matches the grid
+	   below it, so turning the console on does not move the page. */
+	.walk[data-live="false"] .walk-panel {
+		display: none;
+	}
+
+	.walk[data-live="true"] .walk-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		column-gap: clamp(2.5rem, 4.5vw, 4.5rem);
+		align-items: start;
+	}
+
+	/* The console spans every beat's row, which is what gives it room to be
+	   held while six beats pass. --pin does the holding. */
+	/* One height for the console across all six beats, so the chrome holds
+	   still while the content changes inside it. */
+	.walk[data-live="true"] .walk-panel {
+		position: relative;
+		height: clamp(22rem, 52vh, 30rem);
+		margin-bottom: 0;
+		transform: translateY(var(--pin, 0px));
+	}
+
+	/* A beat that has risen above the reading line is on its way out: it fades
+	   over the last third of its travel, so two beats are never both at full
+	   strength with the console showing only one of them. A beat arriving from
+	   below stays at full strength, because that is the one being read. */
+	.walk[data-live="true"] .walk-text {
+		opacity: clamp(
+			0,
+			min(calc(var(--q, 0.5) / 0.28), calc((0.92 - var(--q, 0.5)) / 0.3)),
+			1
+		);
+	}
+
+	/* Outgoing clears in 180ms, incoming arrives over 500ms, on the curve the
+	   rest of the page uses. The pin above is never transitioned: it has to
+	   track the scrollbar exactly. */
+	.walk[data-live="true"] .walk-fade {
+		opacity: 0;
+		transform: translateY(14px);
+		pointer-events: none;
+		transition:
+			opacity 0.5s cubic-bezier(0.25, 0.1, 0, 1),
+			transform 0.7s cubic-bezier(0.25, 0.1, 0, 1);
+	}
+
+	.walk[data-live="true"] .walk-panel[data-active="false"] .walk-fade {
+		transition:
+			opacity 0.18s linear,
+			transform 0.18s linear;
+	}
+
+	.walk[data-live="true"] .walk-panel[data-active="true"] .walk-fade {
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+	}
+}
+
+/* Less motion: the console comes out of the pin, the drift stops, and every
+   panel is on the page in order. Nothing is hidden, so nothing is lost. */
+@media (prefers-reduced-motion: reduce) {
+	.walk-grid {
+		display: block;
+	}
+
+	.walk-text {
+		display: block;
+		min-height: 0;
+		padding: 2.5rem 0 1.5rem;
+	}
+
+	.walk-panel {
+		display: block;
+		position: static;
+		margin-bottom: 2.75rem;
+		transform: none;
+	}
+
+	.walk-fade,
+	.walk-drift {
+		opacity: 1;
+		transform: none;
+	}
+}
