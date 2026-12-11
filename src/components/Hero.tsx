@@ -35,8 +35,8 @@ export default function Hero() {
 
 						<p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">
 							API security across containerized and cloud-native
-							environments. Threat modeling, secure code review, and
-							hardening Node.js and containerized applications. A
+							environments. Secure code review and hardening of
+							Node.js and containerized applications. A
 							full-stack background means I read application internals
 							the way the developer who wrote them does, from API design
 							to deployment security.

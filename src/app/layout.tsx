@@ -136,7 +136,7 @@ export default async function RootLayout({
 					"https://www.linkedin.com/in/muhammad-sayyid/",
 				],
 				description:
-					"Application Security Engineer working on API security across containerized and cloud-native environments. Experienced in threat modeling, secure code review, and hardening Node.js applications.",
+					"Application Security Engineer working on API security across containerized and cloud-native environments. Experienced in secure code review and hardening of Node.js applications.",
 				knowsAbout: [
 					"Application Security",
 					"API Security",
