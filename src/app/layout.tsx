@@ -18,10 +18,15 @@ const jetbrainsMono = JetBrains_Mono({
 	variable: "--font-mono",
 });
 
+// One description, one wording, everywhere a link can be unfurled: the page
+// meta, the Open Graph card and the Twitter card. Keep the three in step by
+// reading DESCRIPTION, never by editing a copy of it.
+const DESCRIPTION =
+	"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js applications, with the findings to show for it.";
+
 export const metadata: Metadata = {
 	title: "Muhammad Sayyid | Application Security Engineer",
-	description:
-		"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js applications, with the findings to show for it.",
+	description: DESCRIPTION,
 	applicationName: "Muhammad Sayyid",
 	keywords: [
 		"Application Security Engineer",
@@ -37,8 +42,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL("https://muhammadsayyid.vercel.app"),
 	openGraph: {
 		title: "Muhammad Sayyid | Application Security Engineer",
-		description:
-			"Application Security Engineer & Full-Stack Developer securing modern web applications. Expert in White-box Testing, Secure Code Review.",
+		description: DESCRIPTION,
 		url: "https://muhammadsayyid.vercel.app/",
 		siteName: "Muhammad Sayyid",
 		type: "website",
@@ -55,8 +59,7 @@ export const metadata: Metadata = {
 	twitter: {
 		card: "summary_large_image",
 		title: "Muhammad Sayyid | Application Security Engineer",
-		description:
-			"Application Security Engineer working on API security, secure code review and Node.js hardening.",
+		description: DESCRIPTION,
 		images: [
 			{
 				url: "/og-image.png",

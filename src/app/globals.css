@@ -1,257 +1,5 @@
 @import "tailwindcss";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
-/* --- Core Setup --- */
-@layer base {
-	html {
-		font-size: 16px;
-		-webkit-text-size-adjust: 100%;
-		text-rendering: optimizeLegibility;
-		-webkit-font-smoothing: antialiased;
-		-moz-osx-font-smoothing: grayscale;
-	}
-
-	body {
-		line-height: 1.6;
-		letter-spacing: -0.01em;
-		@apply antialiased text-slate-300;
-	}
-
-	h1, h2, h3, h4, h5, h6 {
-		@apply text-white font-bold tracking-tight leading-tight;
-	}
-}
-
-html {
-	scroll-behavior: smooth;
-	scroll-padding-top: 100px;
-	-webkit-tap-highlight-color: transparent;
-	color-scheme: dark;
-	background-color: #05050A;
-}
-
-body {
-	background-color: #05050A;
-	color: #e2e8f0; /* slate-200 */
-	overflow-x: hidden;
-}
-
-/* --- Premium Custom Scrollbar --- */
-::-webkit-scrollbar {
-	width: 6px;
-}
-
-::-webkit-scrollbar-track {
-	background: #0a0b0d;
-}
-
-::-webkit-scrollbar-thumb {
-	background: #1e293b;
-	border-radius: 10px;
-	border: 1px solid #0a0b0d;
-	transition: background 0.2s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-	background: #e8a33d;
-}
-
-/* --- Ultimate Text Selection --- */
-::selection {
-	background-color: rgba(6, 182, 212, 0.15);
-	color: #ffffff;
-	text-shadow:
-		0 0 2px rgba(6, 182, 212, 0.6),
-		0 0 8px rgba(6, 182, 212, 0.3);
-}
-
-/* --- Animations --- */
-@keyframes meteor {
-	0% {
-		transform: rotate(215deg) translateX(0);
-		opacity: 1;
-	}
-	70% {
-		opacity: 1;
-	}
-	100% {
-		transform: rotate(215deg) translateX(-500px);
-		opacity: 0;
-	}
-}
-
-.animate-meteor-effect {
-	animation: meteor 5s linear infinite;
-}
-
-@keyframes spin-slow {
-	from {
-		transform: translate(-50%, -50%) rotate(0deg);
-	}
-	to {
-		transform: translate(-50%, -50%) rotate(360deg);
-	}
-}
-
-@keyframes spin-reverse-slower {
-	from {
-		transform: translate(-50%, -50%) rotate(360deg);
-	}
-	to {
-		transform: translate(-50%, -50%) rotate(0deg);
-	}
-}
-
-.animate-spin-slow {
-	animation: spin-slow 20s linear infinite;
-	will-change: transform;
-}
-
-.animate-spin-reverse-slower {
-	animation: spin-reverse-slower 35s linear infinite;
-	will-change: transform;
-}
-
-@keyframes shimmer {
-	0% {
-		background-position: 200% center;
-	}
-	100% {
-		background-position: -200% center;
-	}
-}
-.animate-shimmer {
-	animation: shimmer 8s linear infinite;
-}
-
-/* --- Utilities --- */
-.perspective-1000 {
-	perspective: 1000px;
-}
-
-.transform-style-3d {
-	transform-style: preserve-3d;
-}
-
-/* --- Grid & Noise Patterns --- */
-.bg-grid-pattern {
-	background-size: 50px 50px;
-	background-image:
-		linear-gradient(
-			to right,
-			rgba(255, 255, 255, 0.03) 1px,
-			transparent 1px
-		),
-		linear-gradient(
-			to bottom,
-			rgba(255, 255, 255, 0.03) 1px,
-			transparent 1px
-		);
-	mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-	-webkit-mask-image: radial-gradient(
-		ellipse at center,
-		black 40%,
-		transparent 80%
-	);
-}
-
-.bg-noise {
-	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
-}
-
-.glow-text {
-	text-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
-}
-
-/* --- Uppercase Label Tracking --- */
-.tracking-label {
-	letter-spacing: 0.1em;
-}
-
-/* --- Print Styles (For Recruiters saving as PDF) --- */
-@media print {
-	body {
-		background: white !important;
-		color: black !important;
-	}
-
-	nav,
-	footer,
-	.fixed,
-	.absolute,
-	button,
-	.bg-grid-pattern,
-	.bg-noise {
-		display: none !important;
-	}
-
-	p,
-	h1,
-	h2,
-	h3 {
-		color: black !important;
-		text-shadow: none !important;
-	}
-
-	a {
-		text-decoration: underline;
-		color: #000 !important;
-	}
-
-	a[href^="http"]:after {
-		content: " (" attr(href) ")";
-		font-size: 0.8em;
-	}
-}
-
-/* --- Keyboard Focus Indicator --- */
-:focus-visible {
-	outline: 2px solid #e8a33d;
-	outline-offset: 3px;
-	border-radius: 4px;
-}
-
-/* --- Reduced Motion Support --- */
-@media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
-		animation-duration: 0.01ms !important;
-		animation-iteration-count: 1 !important;
-		transition-duration: 0.01ms !important;
-		scroll-behavior: auto !important;
-	}
-
-	.animate-spin-slow,
-	.animate-spin-reverse-slower,
-	.animate-meteor-effect,
-	.animate-shimmer,
-	.animate-scanline,
-	.animate-pulse,
-	.animate-ping {
-		animation: none !important;
-	}
-}
-
-/* --- Touch Target Enforcement (mobile) --- */
-@media (pointer: coarse) {
-	a,
-	button,
-	[role="button"],
-	input,
-	select,
-	textarea {
-		min-height: 44px;
-		min-width: 44px;
-	}
-}
-
-/* --- Ensure GPU-composited animations only --- */
-.will-change-transform {
-	will-change: transform;
-}
 /* ------------------------------------------------------------------
    Instrument theme, 2026
    One accent, hairline rules, mono for measurement. No gradients,
@@ -270,14 +18,71 @@ body {
 	--accent-soft: rgba(232, 163, 61, 0.12);
 }
 
-html,
-body {
-	background-color: var(--ground) !important;
-}
-body {
-	color: var(--ink-2);
+/* --- Core Setup --- */
+@layer base {
+	html {
+		font-size: 16px;
+		-webkit-text-size-adjust: 100%;
+		text-rendering: optimizeLegibility;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	body {
+		line-height: 1.6;
+		letter-spacing: -0.01em;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		color: var(--ink);
+		@apply font-bold leading-tight tracking-tight;
+	}
 }
 
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 100px;
+	-webkit-tap-highlight-color: transparent;
+	color-scheme: dark;
+	background-color: var(--ground);
+}
+
+body {
+	background-color: var(--ground);
+	color: var(--ink-2);
+	overflow-x: hidden;
+}
+
+/* --- Scrollbar, in the hairline palette --- */
+::-webkit-scrollbar {
+	width: 6px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--ground);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--hairline-2);
+	border: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--ink-3);
+}
+
+/* --- Selection: the accent, at the strength of a mark, not a glow --- */
+::selection {
+	background-color: rgba(232, 163, 61, 0.28);
+	color: var(--ink);
+}
+
+/* --- Utilities --- */
 .mono {
 	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 	font-variant-ligatures: none;
@@ -319,7 +124,63 @@ body {
 	transform: scaleX(1);
 }
 
+/* --- Print Styles (For Recruiters saving as PDF) --- */
+@media print {
+	body {
+		background: white !important;
+		color: black !important;
+	}
+
+	nav,
+	footer,
+	.fixed,
+	.absolute,
+	button {
+		display: none !important;
+	}
+
+	p,
+	h1,
+	h2,
+	h3 {
+		color: black !important;
+		text-shadow: none !important;
+	}
+
+	a {
+		text-decoration: underline;
+		color: #000 !important;
+	}
+
+	a[href^="http"]:after {
+		content: " (" attr(href) ")";
+		font-size: 0.8em;
+	}
+}
+
+/* --- Keyboard Focus Indicator --- */
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* --- Reduced Motion Support --- */
 @media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+
+	.animate-pulse,
+	.animate-ping {
+		animation: none !important;
+	}
+
 	.draw-in,
 	.draw-line {
 		transition: none !important;
@@ -328,7 +189,15 @@ body {
 	}
 }
 
-/* No glow: the accent is a line and a value, never a halo. */
-.glow-text {
-	text-shadow: none !important;
+/* --- Touch Target Enforcement (mobile) --- */
+@media (pointer: coarse) {
+	a,
+	button,
+	[role="button"],
+	input,
+	select,
+	textarea {
+		min-height: 44px;
+		min-width: 44px;
+	}
 }

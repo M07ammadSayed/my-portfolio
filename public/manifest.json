@@ -1,14 +1,14 @@
 {
 	"id": "muhammad-sayyid-portfolio",
-	"name": "Muhammad Sayyid | AppSec Engineer",
+	"name": "Muhammad Sayyid | Application Security Engineer",
 	"short_name": "<0xMS />",
-	"description": "Portfolio of Muhammad Sayyid, Application Security Engineer.",
+	"description": "Application Security Engineer working on API security across containerized and cloud-native environments.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
 	"orientation": "portrait",
-	"background_color": "#080810",
-	"theme_color": "#080810",
+	"background_color": "#0a0b0d",
+	"theme_color": "#0a0b0d",
 	"categories": ["education", "security", "developer"],
 	"launch_handler": {
 		"client_mode": ["focus-existing", "auto"]

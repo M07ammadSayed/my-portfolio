@@ -9,6 +9,8 @@ export default function SocialLink({
 	label?: string;
 	large?: boolean;
 }) {
+	// A hairline box and the accent on hover. No glow, no lift, no rounded
+	// pill: the nav is a rule-and-label surface like the rest of the page.
 	return (
 		<a
 			href={href}
@@ -16,10 +18,10 @@ export default function SocialLink({
 			rel="me noopener noreferrer"
 			aria-label={label || "Social Link"}
 			title={label}
-			className={`text-slate-400 hover:text-[#e8a33d] transition-all duration-300 hover:scale-105 active:scale-95 min-h-[44px] min-w-[44px] flex items-center justify-center ${
+			className={`flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)] ${
 				large
-					? "p-3.5 bg-white/[0.02] rounded-full border border-white/[0.06] hover:border-[#e8a33d]/30 hover:shadow-[0_0_20px_rgba(232,163,61,0.12)]"
-					: "p-2 hover:bg-white/[0.04] rounded-lg"
+					? "border border-[var(--hairline)] p-3 hover:border-[var(--hairline-2)]"
+					: "p-2"
 			}`}
 		>
 			<Icon size={large ? 20 : 16} aria-hidden="true" />
