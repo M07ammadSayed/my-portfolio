@@ -1,36 +1,24 @@
 import Link from "next/link";
-// import dynamic from "next/dynamic";
-import CursorParticleEngine from "@/components/CursorParticleEngine";
-// const CursorParticleEngine = dynamic(() => import("@/components/CursorParticleEngine"), {
-// 	ssr: false,
-// });
-
-// export const dynamicConfig = "force-static"; // `export const dynamic` is reserved for page configs
 
 export default function NotFound() {
 	return (
-		<>
-			<CursorParticleEngine />
-			<div className="h-screen w-full flex flex-col items-center justify-center bg-[#06060f] text-[#ffffff] font-mono text-center p-4">
-				<h1 className="text-9xl font-bold text-[#e8a33d] opacity-20 select-none">
-					404
+		<main className="flex min-h-[100dvh] flex-col justify-center bg-[var(--ground)] px-6 py-24">
+			<div className="mx-auto w-full max-w-2xl">
+				<p className="label">404 · not found</p>
+				<h1 className="mt-4 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+					This page does not exist.
 				</h1>
-				<div className="absolute inset-0 flex flex-col items-center justify-center z-10">
-					<h2 className="text-3xl md:text-4xl font-bold mb-4">
-						Signal Lost
-					</h2>
-					<p className="text-[#ffffff] mb-8 max-w-md">
-						The requested resource could not be found on this
-						server. It might have been secured or deleted.
-					</p>
-					<Link
-						href="/"
-						className="px-6 py-3 bg-[#e8a33d]/20 border border-[#e8a33d]/50 text-[#e8a33d] rounded-full hover:bg-[#e8a33d] hover:text-white transition-all hover:scale-105"
-					>
-						Return to Base
-					</Link>
-				</div>
+				<p className="mt-4 max-w-md text-[15px] leading-[1.7] text-[var(--ink-2)]">
+					The address you followed is not one of mine. Everything I have
+					written up is on the home page.
+				</p>
+				<Link
+					href="/"
+					className="mono mt-8 inline-block border border-[var(--accent)] px-4 py-2.5 text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
+				>
+					Back to the home page
+				</Link>
 			</div>
-		</>
+		</main>
 	);
 }

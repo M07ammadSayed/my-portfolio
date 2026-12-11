@@ -69,7 +69,7 @@ export default function Footer() {
 				</DrawIn>
 
 				<DrawIn delay={100}>
-					<MetricsRail compact />
+					<MetricsRail />
 					<p className="mono mt-4 text-[10px] leading-[1.7] text-[var(--ink-3)]">
 						Every number on this page is measured from the build
 						itself. Nothing here is typed in by hand.

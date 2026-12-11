@@ -1,10 +1,7 @@
 "use client";
 import { ExternalLink } from "lucide-react";
-import TiltCard from "./TiltCard";
 
 interface ProjectCardProps {
-	icon?: React.ElementType;
-	color?: string;
 	title: string;
 	desc: string;
 	bullets?: string[];
@@ -75,7 +72,7 @@ export default function ProjectCard({
 	);
 
 	return (
-		<TiltCard className="group flex h-full flex-col">
+		<div className="group relative flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)] transition-colors duration-200 hover:border-[var(--hairline-2)]">
 			{isLinkValid ? (
 				<a
 					href={link}
@@ -89,6 +86,6 @@ export default function ProjectCard({
 			) : (
 				<div className="flex h-full flex-col">{body}</div>
 			)}
-		</TiltCard>
+		</div>
 	);
 }

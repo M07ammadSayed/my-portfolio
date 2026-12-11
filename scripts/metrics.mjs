@@ -2,17 +2,21 @@
 /**
  * Measures the built site and writes src/data/metrics.json.
  *
- * Nothing here is typed in by hand:
- *  - contrast is computed with the WCAG 2.1 relative-luminance formula from
- *    the --ink and --ground values in src/app/globals.css, so it cannot drift
- *    from the palette that actually ships;
- *  - js and css are the gzipped bytes of the entry files this route loads,
- *    read from .next after `next build`: the framework, main and polyfill
- *    chunks named in build-manifest.json, the app layout and page chunks, and
- *    every stylesheet the build emitted.
+ * The rule this file exists to keep: every number the page shows is measured
+ * from the build that produced it, never typed in.
  *
- * `--verify` re-measures and exits non-zero if the recorded numbers no longer
- * match the build, which is what the build script runs after its final pass.
+ *  - js: every script the home route loads. That is the framework chunks from
+ *    build-manifest.json, the route's own chunks from Next's per-route client
+ *    reference manifest (which includes shared and error chunks the router
+ *    pulls in), and the async chunks in react-loadable-manifest.json. The set
+ *    was checked against a real page load: the same eleven files, no more.
+ *  - css: every stylesheet the build emits for the route.
+ *  - contrast: the worst text ratio on the page, computed over every ink token
+ *    against every surface token with the WCAG 2.1 formula. Not the best pair:
+ *    the worst one, because that is the one a reader can fail on.
+ *
+ * `--verify` re-measures and exits non-zero on drift. The build runs it after
+ * the final pass, so the page can never show a figure the build did not make.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,9 +27,11 @@ const cssPath = path.join(root, "src/app/globals.css");
 const outPath = path.join(root, "src/data/metrics.json");
 const nextDir = path.join(root, ".next");
 
+const read = (p) => fs.readFileSync(p, "utf8");
+const json = (p) => JSON.parse(read(p));
+
 function token(name) {
-	const css = fs.readFileSync(cssPath, "utf8");
-	const m = css.match(new RegExp("--" + name + ":\\s*(#[0-9a-fA-F]{3,8})"));
+	const m = read(cssPath).match(new RegExp("--" + name + ":\\s*(#[0-9a-fA-F]{3,8})"));
 	if (!m) throw new Error("token --" + name + " not found in globals.css");
 	return m[1];
 }
@@ -43,56 +49,75 @@ function luminance(hex) {
 function contrast(a, b) {
 	const x = luminance(a);
 	const y = luminance(b);
-	const hi = Math.max(x, y);
-	const lo = Math.min(x, y);
-	return (hi + 0.05) / (lo + 0.05);
+	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const gzip = (file) => zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
+const gzipBytes = (rel) => {
+	const p = path.join(nextDir, rel);
+	return fs.existsSync(p) ? zlib.gzipSync(fs.readFileSync(p), { level: 9 }).length : 0;
+};
 
-function entryFiles() {
-	const manifestPath = path.join(nextDir, "build-manifest.json");
-	if (!fs.existsSync(manifestPath)) {
+/** Every script the home route loads, from three build manifests. */
+function routeScripts() {
+	const buildManifest = path.join(nextDir, "build-manifest.json");
+	if (!fs.existsSync(buildManifest)) {
 		throw new Error("no .next/build-manifest.json: run next build first");
 	}
-	const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-	const rel = new Set(manifest.rootMainFiles || []);
-	const appDir = path.join(nextDir, "static/chunks/app");
-	for (const name of fs.existsSync(appDir) ? fs.readdirSync(appDir) : []) {
-		if (/^(layout|page)-.*\.js$/.test(name)) rel.add("static/chunks/app/" + name);
-	}
-	return [...rel];
+	const framework = json(buildManifest).rootMainFiles || [];
+
+	const clientRef = path.join(nextDir, "server/app/page_client-reference-manifest.js");
+	const routeChunks = fs.existsSync(clientRef)
+		? [...read(clientRef).matchAll(/static\/chunks\/[A-Za-z0-9._/-]*?\.js/g)].map((m) => m[0])
+		: [];
+
+	const loadablePath = path.join(nextDir, "react-loadable-manifest.json");
+	const asyncChunks = fs.existsSync(loadablePath)
+		? Object.values(json(loadablePath)).flatMap((entry) => entry.files || [])
+		: [];
+
+	const app = [...new Set([...routeChunks, ...asyncChunks])].filter(
+		(f) => !framework.includes(f),
+	);
+	return { framework: [...new Set(framework)], app };
 }
 
-const ink = token("ink");
-const ground = token("ground");
-const files = entryFiles();
-const jsBytes = files.reduce((sum, f) => {
-	const p = path.join(nextDir, f);
-	return fs.existsSync(p) ? sum + gzip(p) : sum;
-}, 0);
+const inks = ["ink", "ink-2", "ink-3", "accent"];
+const surfaces = ["ground", "panel", "panel-2"];
+let worst = { ratio: Infinity, ink: "", surface: "" };
+for (const i of inks) {
+	for (const s of surfaces) {
+		const ratio = contrast(token(i), token(s));
+		if (ratio < worst.ratio) worst = { ratio, ink: i, surface: s };
+	}
+}
+
+const { framework, app } = routeScripts();
+const jsFramework = framework.reduce((sum, f) => sum + gzipBytes(f), 0);
+const jsApp = app.reduce((sum, f) => sum + gzipBytes(f), 0);
 
 const cssDir = path.join(nextDir, "static/css");
 const cssFiles = fs.existsSync(cssDir)
 	? fs.readdirSync(cssDir).filter((f) => f.endsWith(".css"))
 	: [];
-const cssBytes = cssFiles.reduce((sum, f) => sum + gzip(path.join(cssDir, f)), 0);
+const cssBytes = cssFiles.reduce(
+	(sum, f) => sum + gzipBytes(path.join("static/css", f)),
+	0,
+);
 
 const measured = {
-	contrast: +contrast(ink, ground).toFixed(2),
-	ink,
-	ground,
-	jsKb: +(jsBytes / 1024).toFixed(1),
+	contrast: +worst.ratio.toFixed(2),
+	contrastPair: `--${worst.ink} on --${worst.surface}`,
+	jsKb: +((jsFramework + jsApp) / 1024).toFixed(1),
+	jsFrameworkKb: +(jsFramework / 1024).toFixed(1),
+	jsAppKb: +(jsApp / 1024).toFixed(1),
 	cssKb: +(cssBytes / 1024).toFixed(1),
-	files: files.length + cssFiles.length,
+	files: framework.length + app.length + cssFiles.length,
 	measuredAt: new Date().toISOString().slice(0, 10),
-	source: "next build output, gzipped",
+	source: "gzipped, every script and stylesheet this route loads",
 };
 
 const verify = process.argv.includes("--verify");
-const previous = fs.existsSync(outPath)
-	? JSON.parse(fs.readFileSync(outPath, "utf8"))
-	: null;
+const previous = fs.existsSync(outPath) ? json(outPath) : null;
 const keys = ["contrast", "jsKb", "cssKb"];
 const drift = previous ? keys.filter((k) => previous[k] !== measured[k]) : keys;
 

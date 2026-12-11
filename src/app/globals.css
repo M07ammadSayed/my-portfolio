@@ -206,21 +206,6 @@ body {
 	}
 }
 
-/* Hide default cursor only on devices with a fine pointer */
-@media (pointer: fine) {
-	*,
-	body,
-	a,
-	button,
-	input,
-	textarea,
-	select,
-	[role="button"],
-	[data-cursor-hover] {
-		cursor: none !important;
-	}
-}
-
 /* --- Keyboard Focus Indicator --- */
 :focus-visible {
 	outline: 2px solid #e8a33d;
@@ -278,7 +263,7 @@ body {
 	--panel-2: #12151a;
 	--ink: #eceded;
 	--ink-2: #a3a6a9;
-	--ink-3: #6e7277;
+	--ink-3: #7d8186;
 	--hairline: #1c1f23;
 	--hairline-2: #2a2e33;
 	--accent: #e8a33d;

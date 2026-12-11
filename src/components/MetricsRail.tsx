@@ -4,17 +4,25 @@ const rows = [
 	{
 		label: "Contrast",
 		value: metrics.contrast.toFixed(1) + ":1",
-		detail: "ink " + metrics.ink + " on ground " + metrics.ground + ", WCAG 2.1",
+		detail:
+			"worst text on the page, " +
+			metrics.contrastPair.replace(/--/g, "").replace(" on ", " on ") +
+			", WCAG 2.1",
 	},
 	{
 		label: "JS shipped",
 		value: metrics.jsKb + " kB",
-		detail: "gzipped, this route, from the build manifest",
+		detail:
+			"gzipped, every script this route loads: " +
+			metrics.jsFrameworkKb +
+			" kB framework, " +
+			metrics.jsAppKb +
+			" kB app code",
 	},
 	{
 		label: "CSS shipped",
 		value: metrics.cssKb + " kB",
-		detail: "gzipped, from the build output",
+		detail: "gzipped, every stylesheet this route loads",
 	},
 ];
 

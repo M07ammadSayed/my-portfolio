@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Github, Linkedin, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
 
@@ -14,25 +13,18 @@ export default function NavBar() {
 	const [isScrolled, setIsScrolled] = useState(false);
 
 	useEffect(() => {
-		if (isMobileMenuOpen) {
-			document.body.style.overflow = "hidden";
-		} else {
-			document.body.style.overflow = "unset";
-		}
+		setMounted(true);
+	}, []);
 
+	useEffect(() => {
+		document.body.style.overflow = isMobileMenuOpen ? "hidden" : "unset";
 		return () => {
 			document.body.style.overflow = "unset";
 		};
 	}, [isMobileMenuOpen]);
 
 	useEffect(() => {
-		setMounted(true);
-	}, []);
-
-	useEffect(() => {
-		const handleScroll = () => {
-			setIsScrolled(window.scrollY > 50);
-		};
+		const handleScroll = () => setIsScrolled(window.scrollY > 50);
 		window.addEventListener("scroll", handleScroll, { passive: true });
 		return () => window.removeEventListener("scroll", handleScroll);
 	}, []);
@@ -57,29 +49,18 @@ export default function NavBar() {
 		const observer = new IntersectionObserver(
 			(entries) => {
 				entries.forEach((entry) => {
-					if (
-						entry.isIntersecting &&
-						entry.intersectionRatio >= 0.2
-					) {
+					if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
 						setActiveSection(entry.target.id);
 					}
 				});
 			},
-			{
-				threshold: [0.2, 0.5],
-				rootMargin: "-15% 0px -50% 0px",
-			},
+			{ threshold: [0.2, 0.5], rootMargin: "-15% 0px -50% 0px" },
 		);
-
 		const refreshObserver = () => {
-			const sections = document.querySelectorAll("section[id]");
-			sections.forEach((section) => observer.observe(section));
+			document.querySelectorAll("section[id]").forEach((s) => observer.observe(s));
 		};
-
 		refreshObserver();
-
 		const timeoutId = setTimeout(refreshObserver, 1500);
-
 		return () => {
 			observer.disconnect();
 			clearTimeout(timeoutId);
@@ -89,64 +70,48 @@ export default function NavBar() {
 	return (
 		<>
 			<nav
-				className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001] will-change-transform"
+				className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
 				role="navigation"
 				aria-label="Main navigation"
 			>
 				<div
-					className={`transition-all duration-500 ease-out border rounded-full px-4 py-2.5 flex justify-between items-center md:gap-6 ${
+					className={`flex items-center justify-between rounded-full border px-4 py-2.5 transition-colors duration-300 md:gap-6 ${
 						isScrolled
-							? "bg-[#0a0b0d]/75 border-slate-800/50 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-							: "bg-[#0a0b0d]/30 border-white/[0.04] backdrop-blur-md"
+							? "border-[var(--hairline-2)] bg-[var(--ground)]/80 backdrop-blur-xl"
+							: "border-[var(--hairline)] bg-[var(--ground)]/45 backdrop-blur-md"
 					}`}
 				>
 					<button
 						type="button"
-						className="text-sm font-semibold text-[#e8a33d] font-mono tracking-tight hover:text-white transition-colors duration-200 md:whitespace-nowrap px-1"
-						onClick={() =>
-							window.scrollTo({
-								top: 0,
-								behavior: "smooth",
-							})
-						}
+						className="mono px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
+						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 						aria-label="Scroll to top"
 					>
 						&lt;0xMS /&gt;
 					</button>
 
 					<div className="hidden md:flex gap-0.5">
-						{NAV_ITEMS.map(
-							(item) => (
-								<a
-									key={item}
-									href={`#${item}`}
-									onClick={(e) => handleNavClick(e, item)}
-									className={`relative px-4 py-2 rounded-full text-[13px] font-medium transition-colors duration-200 ${
-										activeSection === item
-											? "text-[#ffffff]"
-											: "text-slate-500 hover:text-slate-300"
-									}`}
-								>
-									{activeSection === item && (
-										<motion.span
-											layoutId="nav-indicator"
-											className="absolute inset-0 rounded-full bg-white/[0.06] border border-white/[0.08]"
-											transition={{
-												type: "spring",
-												stiffness: 300,
-												damping: 30,
-											}}
-										/>
-									)}
-									<span className="relative z-10 capitalize">
-										{item}
-									</span>
-								</a>
-							),
-						)}
+						{NAV_ITEMS.map((item) => (
+							<a
+								key={item}
+								href={`#${item}`}
+								onClick={(e) => handleNavClick(e, item)}
+								aria-current={activeSection === item ? "true" : undefined}
+								className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200 ${
+									activeSection === item
+										? "text-[var(--ink)]"
+										: "text-[var(--ink-3)] hover:text-[var(--ink-2)]"
+								}`}
+							>
+								{activeSection === item && (
+									<span className="absolute inset-0 rounded-full border border-[var(--hairline-2)] bg-white/[0.05]" />
+								)}
+								<span className="relative z-10 capitalize">{item}</span>
+							</a>
+						))}
 					</div>
 
-					<div className="hidden md:flex gap-2 pl-3 border-l border-white/[0.06]">
+					<div className="hidden md:flex gap-2 pl-3 border-l border-[var(--hairline)]">
 						<SocialLink
 							href="https://github.com/M07ammadSayed"
 							icon={Github}
@@ -162,114 +127,61 @@ export default function NavBar() {
 					</div>
 
 					<button
-						className="md:hidden text-[#ffffff] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
+						type="button"
+						className="flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-[var(--ink)] md:hidden"
 						onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-						aria-label={
-							isMobileMenuOpen ? "Close menu" : "Open menu"
-						}
+						aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
 						aria-expanded={isMobileMenuOpen}
 					>
-						<AnimatePresence mode="wait">
-							{isMobileMenuOpen ? (
-								<motion.div
-									key="close"
-									initial={{ rotate: -90, opacity: 0 }}
-									animate={{ rotate: 0, opacity: 1 }}
-									exit={{ rotate: 90, opacity: 0 }}
-									transition={{ duration: 0.2 }}
-								>
-									<X size={20} />
-								</motion.div>
-							) : (
-								<motion.div
-									key="menu"
-									initial={{ rotate: 90, opacity: 0 }}
-									animate={{ rotate: 0, opacity: 1 }}
-									exit={{ rotate: -90, opacity: 0 }}
-									transition={{ duration: 0.2 }}
-								>
-									<Menu size={20} />
-								</motion.div>
-							)}
-						</AnimatePresence>
+						{isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
 					</button>
 				</div>
 			</nav>
 
-			{/* --- MOBILE MENU --- */}
 			{mounted &&
 				typeof document !== "undefined" &&
 				createPortal(
-					<AnimatePresence>
-						{isMobileMenuOpen && (
-							<>
-								<motion.div
-									key="mobile-backdrop"
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.3 }}
-									onClick={() => setIsMobileMenuOpen(false)}
-									className="fixed inset-0 bg-[#0a0b0d]/80 backdrop-blur-sm z-[9998] md:hidden"
-								/>
-								<motion.div
-									key="mobile-menu"
-									initial={{
-										opacity: 0,
-										y: -20,
-										scale: 0.95,
-									}}
-									animate={{
-										opacity: 1,
-										y: 0,
-										scale: 1,
-									}}
-									exit={{
-										opacity: 0,
-										y: -20,
-										scale: 0.95,
-									}}
-									transition={{ duration: 0.3, ease: [0.25, 0.1, 0, 1] }}
-									className="fixed top-20 left-1/2 -translate-x-1/2 w-[90%] bg-[#0a0b0d]/95 border border-slate-800 rounded-2xl p-3 shadow-2xl backdrop-blur-xl flex flex-col gap-0.5 md:hidden z-[9999]"
-								>
-									{NAV_ITEMS.map((item, i) => (
-										<motion.a
-											key={item}
-											href={`#${item}`}
-											onClick={(e) => {
-												handleNavClick(e, item);
-												setIsMobileMenuOpen(false);
-											}}
-											initial={{ opacity: 0, x: -10 }}
-											animate={{ opacity: 1, x: 0 }}
-											transition={{ delay: i * 0.05 }}
-											className={`p-3.5 text-center rounded-xl transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center ${
-												activeSection === item
-													? "text-[#e8a33d] bg-[#e8a33d]/5"
-													: "text-slate-300 hover:bg-slate-800/50"
-											}`}
-										>
-											<span className="capitalize">{item}</span>
-										</motion.a>
-									))}
-									<div className="mt-2 pt-3 pb-2 border-t border-slate-700/50 flex justify-center gap-6">
-										<SocialLink
-											href="https://github.com/M07ammadSayed"
-											icon={Github}
-											label="Visit GitHub Profile"
-											aria-label="GitHub Profile"
-										/>
-										<SocialLink
-											href="https://www.linkedin.com/in/muhammad-sayyid/"
-											icon={Linkedin}
-											label="Visit LinkedIn Profile"
-											aria-label="LinkedIn Profile"
-										/>
-									</div>
-								</motion.div>
-							</>
-						)}
-					</AnimatePresence>,
+					isMobileMenuOpen ? (
+						<>
+							<div
+								onClick={() => setIsMobileMenuOpen(false)}
+								className="fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
+							/>
+							<div className="fixed top-20 left-1/2 z-[9999] flex w-[90%] -translate-x-1/2 flex-col gap-0.5 border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
+								{NAV_ITEMS.map((item) => (
+									<a
+										key={item}
+										href={`#${item}`}
+										onClick={(e) => {
+											handleNavClick(e, item);
+											setIsMobileMenuOpen(false);
+										}}
+										className={`flex min-h-[44px] items-center justify-center p-3.5 text-center text-sm font-medium capitalize transition-colors duration-200 ${
+											activeSection === item
+												? "text-[var(--accent)]"
+												: "text-[var(--ink-2)] hover:text-[var(--ink)]"
+										}`}
+									>
+										{item}
+									</a>
+								))}
+								<div className="mt-2 flex justify-center gap-6 border-t border-[var(--hairline)] pt-3 pb-2">
+									<SocialLink
+										href="https://github.com/M07ammadSayed"
+										icon={Github}
+										label="Visit GitHub Profile"
+										aria-label="GitHub Profile"
+									/>
+									<SocialLink
+										href="https://www.linkedin.com/in/muhammad-sayyid/"
+										icon={Linkedin}
+										label="Visit LinkedIn Profile"
+										aria-label="LinkedIn Profile"
+									/>
+								</div>
+							</div>
+						</>
+					) : null,
 					document.body,
 				)}
 		</>

@@ -145,7 +145,7 @@ export default function OfflinePage() {
                     onClick={handleReconnect}
                     disabled={isChecking}
                     style={{
-                        backgroundColor: "#a855f7",
+                        backgroundColor: "#e8a33d",
                         color: "white",
                         padding: "12px 32px",
                         borderRadius: "12px",

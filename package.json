@@ -2,7 +2,7 @@
   "name": "my-portfolio",
   "version": "0.1.0",
   "private": true,
-  "description": "> A high-performance, cinematic portfolio engineered with Next.js 15, Tailwind CSS, and Framer Motion.   > **[Live Demo](https://muhammad-sayyid.vercel.app)**",
+  "description": "Portfolio of Muhammad Sayyid, Application Security Engineer. Built with Next.js and Tailwind CSS.",
   "keywords": [],
   "homepage": "https://github.com/M07ammadSayed/my-portfolio#readme",
   "bugs": {
@@ -26,19 +26,13 @@
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
     "@next/third-parties": "^16.1.1",
-    "@tsparticles/engine": "^4.0.5",
-    "@tsparticles/nextjs": "^4.0.5",
-    "@tsparticles/react": "^4.0.5",
-    "@tsparticles/slim": "^4.0.5",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^1.3.1",
     "clsx": "^2.1.1",
-    "framer-motion": "^12.23.26",
     "lucide-react": "^0.561.0",
     "next": "16.0.10",
     "react": "19.2.1",
     "react-dom": "19.2.1",
-    "simplex-noise": "^4.0.3",
     "tailwind-merge": "^3.4.0"
   },
   "browserslist": [

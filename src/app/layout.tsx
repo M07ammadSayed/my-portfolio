@@ -21,50 +21,48 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
 	title: "Muhammad Sayyid | Application Security Engineer",
 	description:
-		"Application Security Engineer & Full-Stack Developer securing modern web applications. Expert in White-box Testing, Secure Code Review.",
+		"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js applications, with the findings to show for it.",
 	applicationName: "Muhammad Sayyid",
 	keywords: [
-		"Application Security",
-		"AppSec",
-		"Secure Coding",
-		"OWASP Top 10",
-		"Web Security",
-		"React.js",
-		"Node.js",
-		"Cybersecurity Portfolio",
-		"Full-Stack Portfolio",
-		"Web Developer",
-		"Next.js",
-		"Pentesting",
-		"Bug Bounty",
-		"M07ammadSayed",
+		"Application Security Engineer",
 		"Muhammad Sayyid",
-		"flex0geek hackerone",
-		"appsec github",
-		"open-appsec",
-		"DevSecOps",
-		"SDR",
-		"SAST & DAST",
-		"OAuth2 & JWT",
+		"AppSec",
 		"API Security",
+		"Secure Code Review",
+		"OWASP API Top 10",
+		"Penetration Testing",
+		"Node.js security",
+		"DevSecOps",
 	],
 	metadataBase: new URL("https://muhammadsayyid.vercel.app"),
 	openGraph: {
-		title: "Muhammad Sayyid | AppSec Engineer",
+		title: "Muhammad Sayyid | Application Security Engineer",
 		description:
 			"Application Security Engineer & Full-Stack Developer securing modern web applications. Expert in White-box Testing, Secure Code Review.",
 		url: "https://muhammadsayyid.vercel.app/",
 		siteName: "Muhammad Sayyid",
 		type: "website",
-		images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+		images: [
+			{
+				url: "/og-image.png",
+				width: 1200,
+				height: 630,
+				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+			},
+		],
 		locale: "en_US",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Muhammad Sayyid | AppSec Engineer",
+		title: "Muhammad Sayyid | Application Security Engineer",
 		description:
-			"Application Security Engineer & Full-Stack Developer. Expert in White-box Testing and Secure Code Review.",
-		images: ["/og-image.png"],
+			"Application Security Engineer working on API security, secure code review and Node.js hardening.",
+		images: [
+			{
+				url: "/og-image.png",
+				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+			},
+		],
 		creator: "@M07ammad_Sayed",
 	},
 	alternates: { canonical: "https://muhammadsayyid.vercel.app" },
@@ -175,7 +173,7 @@ export default async function RootLayout({
 				<meta name="application-name" content="Muhammad Sayyid" />
 			</head>
 			<body
-				className={`${inter.className} ${jetbrainsMono.variable} bg-[#0a0b0d] text-slate-200 antialiased selection:bg-[#e8a33d]/30`}
+				className={`${inter.className} ${jetbrainsMono.variable} bg-[var(--ground)] text-[var(--ink-2)] antialiased selection:bg-[var(--accent)]/30`}
 				suppressHydrationWarning={true}
 			>
 				{children}

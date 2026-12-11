@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import dynamic from "next/dynamic";
-import { RefreshCcw, WifiOff } from "lucide-react";
-
-const CursorParticleEngine = dynamic(() => import("@/components/CursorParticleEngine"), {
-	ssr: false,
-});
+import { useEffect, useState } from "react";
+import { RefreshCcw } from "lucide-react";
 
 export default function Error({
 	error,
@@ -15,48 +10,39 @@ export default function Error({
 	error: Error & { digest?: string };
 	reset: () => void;
 }) {
+	const [offline, setOffline] = useState(false);
+
 	useEffect(() => {
-		console.error("Runtime Error:", error);
-		if (!navigator.onLine) {
-			window.location.href = "/offline";
-		}
+		console.error("Runtime error:", error);
+		setOffline(!navigator.onLine);
 	}, [error]);
 
-	const isOffline = !navigator.onLine;
-
 	return (
-		<>
-			<CursorParticleEngine />
-			<div className="h-screen w-full flex flex-col items-center justify-center bg-[#06060f] text-[#ffffff] font-mono text-center p-4">
-				<div className="p-6 rounded-2xl border border-red-500/20 bg-red-900/10 backdrop-blur-md max-w-md w-full">
-					<h2 className="text-3xl font-bold text-red-500 mb-2">
-						{isOffline ? "System Offline" : "System Failure"}
-					</h2>
-					<p className="text-[#94a3b8] mb-6">
-						{isOffline
-							? "Connection to mainframe lost. Attempting to restore secure link."
-							: "A critical exception occurred in the application layer. Error logged for review."}
-					</p>
-
-					<div className="flex gap-4 justify-center">
-						<button
-							onClick={() => (isOffline ? window.location.reload() : reset())}
-							className="group relative px-6 py-2 bg-red-500/10 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-500/20 transition-all flex items-center gap-2 overflow-hidden"
-						>
-							<span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-[100%] group-hover:animate-[shimmer_1.5s_infinite]" />
-							{isOffline ? (
-								<WifiOff className="w-4 h-4" />
-							) : (
-								<RefreshCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-500" />
-							)}
-							{isOffline ? "Retry Link" : "Reboot System"}
-						</button>
-					</div>
-				</div>
-				<p className="mt-8 text-xs text-[#94a3b8]/50 tracking-widest uppercase">
-					Error Code: {error.digest || "ERR_UNKNOWN_EXCEPTION"}
+		<main className="flex min-h-[100dvh] flex-col justify-center bg-[var(--ground)] px-6 py-24">
+			<div className="mx-auto w-full max-w-2xl">
+				<p className="label">{offline ? "Offline" : "Error"}</p>
+				<h1 className="mt-4 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+					{offline ? "No connection." : "Something broke on my side."}
+				</h1>
+				<p className="mt-4 max-w-md text-[15px] leading-[1.7] text-[var(--ink-2)]">
+					{offline
+						? "The page could not reach the network. It will load again once the connection is back."
+						: "This page failed to render. Reloading usually fixes it, and the failure has been logged."}
 				</p>
+				<button
+					type="button"
+					onClick={() => (offline ? window.location.reload() : reset())}
+					className="mono mt-8 inline-flex items-center gap-2 border border-[var(--accent)] px-4 py-2.5 text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
+				>
+					<RefreshCcw size={13} aria-hidden="true" />
+					{offline ? "Retry" : "Reload"}
+				</button>
+				{error.digest && (
+					<p className="mono mt-8 text-[0.7rem] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+						Reference {error.digest}
+					</p>
+				)}
 			</div>
-		</>
+		</main>
 	);
 }

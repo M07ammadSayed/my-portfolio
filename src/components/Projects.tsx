@@ -6,7 +6,6 @@ import DrawIn from "./DrawIn";
 
 type Project = {
 	icon: React.ElementType;
-	color: "cyan" | "purple" | "blue";
 	title: string;
 	desc: string;
 	bullets?: string[];
@@ -17,7 +16,6 @@ type Project = {
 const projects: Project[] = [
 	{
 		icon: Shield,
-		color: "purple" as const,
 		title: "DVBank: REST API Vulnerability Assessment",
 		desc: "Vulnerability assessment of a banking application's REST API, built as a team assessment target.",
 		bullets: [
@@ -28,7 +26,6 @@ const projects: Project[] = [
 	},
 	{
 		icon: Code,
-		color: "blue" as const,
 		title: "DEPI Capstone: Banking Transaction System",
 		desc: "Java 21 / Spring Boot 3.5 transaction system. I ran the security review of the codebase before merge.",
 		bullets: [
@@ -40,7 +37,6 @@ const projects: Project[] = [
 	},
 	{
 		icon: Globe,
-		color: "cyan" as const,
 		title: "Black-Box Penetration Test: Live WordPress Site",
 		desc: "Independent black-box penetration test of a live production WordPress-based website.",
 		bullets: [
@@ -52,7 +48,6 @@ const projects: Project[] = [
 	},
 	{
 		icon: Layers,
-		color: "purple" as const,
 		title: "Hardened Node.js Runtime",
 		desc: "Secure containerization workflow for a Node.js application, focusing on attack surface reduction.",
 		bullets: [
@@ -66,7 +61,6 @@ const projects: Project[] = [
 	},
 	{
 		icon: Database,
-		color: "cyan" as const,
 		title: "The Wild Oasis (Hotel System)",
 		desc: "Based on Jonas Schmedtmann's course project; extended with a security-focused layer.",
 		bullets: [
@@ -77,7 +71,6 @@ const projects: Project[] = [
 	},
 	{
 		icon: Terminal,
-		color: "blue" as const,
 		title: "WorldWise (Travel App)",
 		desc: "Based on Jonas Schmedtmann's course project; extended with API and data-exposure security hardening.",
 		bullets: [

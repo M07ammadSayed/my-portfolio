@@ -1,72 +1,71 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
-import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 
+const R = 46;
+const C = 2 * Math.PI * R;
+
+/**
+ * Back to top with a progress ring. Plain SVG and a passive scroll listener:
+ * no animation library, and the ring is drawn in the accent, not the old cyan.
+ */
 export default function ScrollToTop() {
-	const [isVisible, setIsVisible] = useState(false);
-	const { scrollYProgress } = useScroll();
-	const pathLength = useSpring(scrollYProgress, {
-		stiffness: 100,
-		damping: 30,
-	});
+	const [visible, setVisible] = useState(false);
+	const [progress, setProgress] = useState(0);
 
 	useEffect(() => {
-		const toggleVisibility = () => {
-			if (window.scrollY > 300) {
-				setIsVisible(true);
-			} else {
-				setIsVisible(false);
-			}
+		const onScroll = () => {
+			const y = window.scrollY;
+			const max = document.documentElement.scrollHeight - window.innerHeight;
+			setVisible(y > 300);
+			setProgress(max > 0 ? Math.min(1, y / max) : 0);
 		};
-		window.addEventListener("scroll", toggleVisibility, { passive: true });
-		return () => window.removeEventListener("scroll", toggleVisibility);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onScroll);
+		};
 	}, []);
 
-	const scrollToTop = () => {
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth",
-		});
-	};
-
 	return (
-		<AnimatePresence>
-			{isVisible && (
-				<motion.button
-					aria-label="Scroll to top"
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.9 }}
-					initial={{ opacity: 0, scale: 0.5 }}
-					animate={{ opacity: 1, scale: 1 }}
-					exit={{
-						opacity: 0,
-						scale: 0.5,
-						transition: { duration: 0.2 },
-					}}
-					onClick={scrollToTop}
-					className="fixed bottom-8 right-8 z-[90] p-3 rounded-full bg-[#0a0b0d]/80 backdrop-blur-md border border-white/[0.08] shadow-2xl group hover:border-[#e8a33d]/30 transition-colors duration-300"
-				>
-					<svg
-						className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
-						viewBox="0 0 100 100"
-					>
-						<motion.circle
-							cx="50"
-							cy="50"
-							r="48"
-							fill="none"
-							stroke="#22d3ee"
-							strokeWidth="3"
-							strokeDasharray="1 1"
-							pathLength={pathLength}
-							className="opacity-80 transition-opacity duration-300"
-						/>
-					</svg>
-
-					<ArrowUp className="w-5 h-5 text-slate-400 group-hover:text-[#e8a33d] transition-colors duration-300" />
-				</motion.button>
-			)}
-		</AnimatePresence>
+		<button
+			type="button"
+			aria-label="Scroll to top"
+			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+			tabIndex={visible ? 0 : -1}
+			className={
+				"fixed bottom-8 right-8 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 hover:border-[var(--accent)] " +
+				(visible ? "opacity-100" : "pointer-events-none opacity-0")
+			}
+		>
+			<svg
+				className="absolute inset-0 h-full w-full -rotate-90"
+				viewBox="0 0 100 100"
+				aria-hidden="true"
+			>
+				<circle
+					cx="50"
+					cy="50"
+					r={R}
+					fill="none"
+					stroke="var(--hairline-2)"
+					strokeWidth="2"
+				/>
+				<circle
+					cx="50"
+					cy="50"
+					r={R}
+					fill="none"
+					stroke="var(--accent)"
+					strokeWidth="2"
+					strokeLinecap="round"
+					strokeDasharray={C}
+					strokeDashoffset={C * (1 - progress)}
+				/>
+			</svg>
+			<ArrowUp size={16} className="relative text-[var(--ink-2)]" />
+		</button>
 	);
 }
