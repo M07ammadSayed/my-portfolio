@@ -318,7 +318,7 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 /* The one layer that drifts with the beat: a 12px sweep across the whole
    beat, so the console has depth without anything sliding under the text. */
 .walk-drift {
-	transform: translateY(calc((0.5 - var(--q, 0.5)) * 12px));
+	transform: translateY(calc(var(--q, 0) * -12px));
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -361,12 +361,10 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	   over the last third of its travel, so two beats are never both at full
 	   strength with the console showing only one of them. A beat arriving from
 	   below stays at full strength, because that is the one being read. */
+	/* Written by the same measurement that picks the active beat, so the
+	   console can never show a beat whose text is the readable one. */
 	.walk[data-live="true"] .walk-text {
-		opacity: clamp(
-			0,
-			min(calc(var(--q, 0.5) / 0.28), calc((0.92 - var(--q, 0.5)) / 0.3)),
-			1
-		);
+		opacity: var(--a, 1);
 	}
 
 	/* Outgoing clears in 180ms, incoming arrives over 500ms, on the curve the

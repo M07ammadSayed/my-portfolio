@@ -373,9 +373,34 @@ export default function FindingWalkthrough() {
 				(el) => el.getBoundingClientRect().top,
 			);
 
-			let current = 0;
-			contentTops.forEach((top, i) => {
-				if (top <= line + 1) current = i;
+			// One number drives everything: s, the reader's position in beats.
+			// A whole number is a beat sitting on the reading line; x.5 is the
+			// hand-off between two beats. The console shows round(s), and each
+			// beat's opacity is a function of |s - i|, so the beat that is more
+			// than half visible is always the beat the console shows, and two
+			// neighbouring alphas sum to one: no lag, no empty column.
+			let below = 0;
+			for (let i = 0; i < COUNT; i += 1) {
+				if (contentTops[i] <= line) below = i;
+			}
+			const gap =
+				below < COUNT - 1
+					? contentTops[below + 1] - contentTops[below]
+					: contentTops[below] - contentTops[Math.max(below - 1, 0)] ||
+						rects[below].height;
+			const raw =
+				below + clamp01((line - contentTops[below]) / Math.max(gap, 1));
+			const s = Math.max(0, Math.min(COUNT - 1, raw));
+			const current = Math.min(COUNT - 1, Math.round(s));
+
+			const alphas = beats.map((_, i) => {
+				const u = Math.min(Math.abs(s - i), 1);
+				const under = Math.pow(u, 1.8);
+				const over = Math.pow(1 - u, 1.8);
+				return {
+					q: Math.max(-1, Math.min(1, s - i)),
+					alpha: u >= 1 ? 0 : over / (under + over),
+				};
 			});
 
 			const pin = pinQuery.matches
@@ -399,11 +424,9 @@ export default function FindingWalkthrough() {
 			section.style.setProperty("--pin", pin.toFixed(1) + "px");
 
 			texts.forEach((el, i) => {
-				const q = clamp01(
-					(line - rects[i].top) / Math.max(rects[i].height, 1),
-				).toFixed(4);
-				el.style.setProperty("--q", q);
-				panels[i].style.setProperty("--q", q);
+				el.style.setProperty("--a", alphas[i].alpha.toFixed(3));
+				el.style.setProperty("--q", alphas[i].q.toFixed(4));
+				panels[i].style.setProperty("--q", alphas[i].q.toFixed(4));
 				panels[i].dataset.active = i === current ? "true" : "false";
 			});
 		};
