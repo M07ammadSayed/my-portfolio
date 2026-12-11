@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
+import TypedCode from "@/components/TypedCode";
 import { exhibit } from "@/data/exhibit";
 import { beats, demo, trace, fixSnippet } from "@/data/finding";
 import findings from "@/data/findings";
@@ -220,22 +221,10 @@ function FixPanel({ step }: { step: number }) {
 			chip="scoped lookup"
 			note="The shape of the fix, from the review. Not the application's source."
 		>
-			<pre className="mono m-0 overflow-x-auto text-[11.5px] leading-[1.85]">
-				{fixSnippet.map((line, i) => (
-					<div
-						key={i}
-						className={
-							i < 3
-								? "-mx-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2"
-								: "border-l-2 border-transparent px-2"
-						}
-					>
-						<span className={i < 3 ? "text-[var(--ink)]" : "text-[var(--ink-2)]"}>
-							{line || " "}
-						</span>
-					</div>
-				))}
-			</pre>
+			{/* The statement that closes the finding writes itself as the beat
+			    arrives, so the reader watches it happen instead of reading a
+			    picture of it. The text is in the markup either way. */}
+			<TypedCode lines={fixSnippet} accentLines={3} />
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
 				The owner is part of the lookup. A number from another customer
 				returns nothing, because there is nothing of theirs to return.
@@ -437,6 +426,24 @@ export default function FindingWalkthrough() {
 
 		section.dataset.live = "true";
 		measure();
+
+		// The arrival cue. One shot, the first time the section's own header
+		// reaches the upper part of the screen: the reader who came down from
+		// the hero line lands on a section that assembles itself once and then
+		// holds still. Nothing is retriggered by scrolling back over it.
+		const arrival = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					arrival.disconnect();
+					section.dataset.arrived = "true";
+					return;
+				}
+			},
+			{ rootMargin: "0px 0px -60% 0px" },
+		);
+		arrival.observe(section);
+
 		window.addEventListener("scroll", request, { passive: true });
 		window.addEventListener("resize", request);
 		// The sections above arrive with their own chunks and the fonts settle
@@ -446,6 +453,7 @@ export default function FindingWalkthrough() {
 		return () => {
 			if (frame) window.cancelAnimationFrame(frame);
 			window.clearTimeout(late);
+			arrival.disconnect();
 			window.removeEventListener("scroll", request);
 			window.removeEventListener("resize", request);
 		};
@@ -457,9 +465,10 @@ export default function FindingWalkthrough() {
 			id="finding"
 			aria-labelledby="finding-title"
 			data-live="false"
+			data-arrived="false"
 			className="walk relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28"
 		>
-			<div className="max-w-3xl">
+			<div className="walk-head max-w-3xl">
 				<p className="label">{exhibit.finding.id} · walkthrough</p>
 				<h2
 					id="finding-title"
@@ -528,8 +537,10 @@ export default function FindingWalkthrough() {
 								className="walk-panel m-0"
 							>
 								<div className="walk-fade h-full">
-									<div className="walk-drift h-full">
-										<Panel step={i + 1} />
+									<div className="walk-settle h-full">
+										<div className="walk-drift h-full">
+											<Panel step={i + 1} />
+										</div>
 									</div>
 								</div>
 							</figure>

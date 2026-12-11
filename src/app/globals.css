@@ -418,3 +418,99 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 		transform: none;
 	}
 }
+
+/* --- The way in -------------------------------------------------------
+   The hero carries one line that goes straight to the walkthrough, since a
+   reader skimming the first screen would otherwise never reach a section
+   four screens down. The arrow leans down on hover and on keyboard focus:
+   the line says where it goes before it is followed. */
+.hero-route-arrow {
+	transition: transform 0.4s cubic-bezier(0.25, 0.1, 0, 1);
+}
+
+.hero-route:hover .hero-route-arrow,
+.hero-route:focus-visible .hero-route-arrow {
+	transform: translateY(3px);
+}
+
+/* --- Arriving at the walkthrough --------------------------------------
+   Once, the first time the section's header reaches the upper part of the
+   screen: the header rises, the rail sweeps to where the reader is, and the
+   console settles into its hold. It is the same section whether it was
+   reached by the hero line or by scrolling, and it is never replayed.
+
+   Only the frame around the beats moves here. The beats themselves and the
+   console's active panel are still driven by the scroll measurement alone,
+   so an arrival cannot put the console on a different beat from the text. */
+.walk[data-arrived="true"] .walk-head > * {
+	animation: walk-arrive 560ms cubic-bezier(0.25, 0.1, 0, 1) backwards;
+}
+
+.walk[data-arrived="true"] .walk-head > *:nth-child(2) {
+	animation-delay: 60ms;
+}
+
+.walk[data-arrived="true"] .walk-head > *:nth-child(3) {
+	animation-delay: 120ms;
+}
+
+.walk[data-arrived="true"] .walk-head > *:nth-child(4) {
+	animation-delay: 180ms;
+}
+
+.walk[data-arrived="true"] .walk-rail-fill {
+	animation: walk-rail-arrive 760ms cubic-bezier(0.25, 0.1, 0, 1) 140ms;
+}
+
+@keyframes walk-arrive {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@keyframes walk-rail-arrive {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes walk-settle-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+}
+
+/* --- The decisive line, written out -----------------------------------
+   Beat 04's code types itself when the beat arrives. The remainder of each
+   line is hidden rather than removed once the script has taken it over, so
+   the block keeps the width and the height it will end with and nothing
+   below it moves while the line is written. With scripting off, or under
+   prefers-reduced-motion, the code is simply printed: data-type is never
+   set and every character is visible from the first frame. */
+.walk-code[data-type="on"] .walk-rest {
+	visibility: hidden;
+}
+
+.walk-cursor {
+	display: inline-block;
+	width: 0.5em;
+	height: 1em;
+	margin-left: 0.1em;
+	vertical-align: -0.15em;
+	background: var(--accent);
+	visibility: hidden;
+	animation: ms-cursor-blink 1s steps(1, end) infinite;
+}
+
+[data-code-line][data-typing="true"] .walk-cursor {
+	visibility: visible;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	.walk[data-arrived="true"] .walk-settle {
+		animation: walk-settle-in 640ms cubic-bezier(0.25, 0.1, 0, 1) 160ms
+			backwards;
+	}
+}

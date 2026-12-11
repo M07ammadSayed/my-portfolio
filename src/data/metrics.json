@@ -1,10 +1,10 @@
 {
  "contrast": 4.67,
  "contrastPair": "--ink-3 on --panel-2",
- "jsKb": 394.4,
+ "jsKb": 395.4,
  "jsFrameworkKb": 361.4,
- "jsAppKb": 33,
- "cssKb": 8.6,
+ "jsAppKb": 34,
+ "cssKb": 8.9,
  "files": 16,
  "measuredAt": "2026-12-11",
  "source": "gzipped, every script and stylesheet this route loads"

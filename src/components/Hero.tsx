@@ -1,5 +1,5 @@
 "use client";
-import { Github, Download } from "lucide-react";
+import { Github, Download, ArrowDown } from "lucide-react";
 import DigitalTitle from "@/components/DigitalTitle";
 import Exhibit from "@/components/Exhibit";
 import MetricsRail from "@/components/MetricsRail";
@@ -64,6 +64,28 @@ export default function Hero() {
 								<Github size={15} aria-hidden="true" /> View GitHub
 							</a>
 						</div>
+
+						{/* One line, and the whole reason the section below is reachable:
+						    a reviewer skimming the first screen has somewhere to go
+						    that is the work, not a summary of it. */}
+						<a
+							href="#finding"
+							aria-label="SEC-02 walkthrough: one request, two customers, walked through beat by beat"
+							className="hero-route group mt-8 flex max-w-xl items-start gap-3 border-t border-[var(--hairline)] pt-4 text-[13px] leading-[1.65] text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+						>
+							<ArrowDown
+								size={14}
+								aria-hidden="true"
+								className="hero-route-arrow mt-[3px] shrink-0 text-[var(--accent)]"
+							/>
+							<span className="min-w-0">
+								<span className="mono mr-2 text-[10.5px] uppercase tracking-[0.16em] text-[var(--accent)]">
+									SEC-02
+								</span>
+								One request, two customers, walked through beat by
+								beat.
+							</span>
+						</a>
 
 						<p className="mono mt-6 text-[11px] text-[var(--ink-3)]">
 							Available for application security roles.
