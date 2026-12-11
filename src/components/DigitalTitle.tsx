@@ -22,7 +22,7 @@ export default function DigitalTitle() {
 	}, []);
 
 	return (
-		<div className="relative inline-block min-w-[140px] md:min-w-[280px] min-h-[1.2em] text-center md:text-left overflow-hidden">
+		<div className="relative inline-block min-w-[140px] md:min-w-[280px] min-h-[1.2em] text-center md:text-left overflow-hidden text-[clamp(1.5rem,8vw,5.5rem)]">
 			<AnimatePresence mode="wait">
 				<motion.span
 					key={index}

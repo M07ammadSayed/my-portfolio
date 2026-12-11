@@ -43,7 +43,9 @@ export default function ProjectCard({
 	tags,
 }: ProjectCardProps) {
 	const active = theme[color] || theme.cyan;
-	const isLinkValid = link && link !== "#";
+	// A card without a real destination must not be a link at all: an href of
+	// "#" scrolls the page to the top and reads as a broken link.
+	const isLinkValid = Boolean(link && link !== "#");
 
 	const CardContent = (
 		<div className="p-6 md:p-7 flex-1 flex flex-col h-full">
@@ -58,7 +60,7 @@ export default function ProjectCard({
 				</div>
 				{isLinkValid && (
 					<span className="text-slate-600 group-hover:text-[#06b6d4] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 p-1">
-						<ExternalLink size={14} />
+						<ExternalLink size={14} aria-hidden="true" />
 					</span>
 				)}
 			</div>
@@ -103,7 +105,7 @@ export default function ProjectCard({
 					target="_blank"
 					rel="noopener noreferrer"
 					className="flex-1 flex flex-col h-full"
-					aria-label={`Visit ${title} on GitHub`}
+					aria-label={`Open ${title} in a new tab`}
 				>
 					{CardContent}
 				</a>

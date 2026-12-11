@@ -63,7 +63,6 @@ const SKILL_CATEGORIES = [
 			"Git/GitHub",
 			"Postman",
 			"CI/CD Security",
-			"AWS (IAM, S3, Lambda Security)",
 		],
 	},
 	{
@@ -100,9 +99,8 @@ const SKILL_CATEGORIES = [
 ];
 
 const CERTIFICATIONS = [
-	{ name: "ISC2 Certified in Cybersecurity (CC)", status: "Active" },
 	{
-		name: "Penetration Testing & Application Security (NTI)",
+		name: "Penetration Testing & Application Security (NTI / DEPI)",
 		status: "Active",
 		link: "https://drive.google.com/file/d/1DJmy6_Kx5-KeB3Fbd1EdybeNpvyuQqx8/view?usp=sharing",
 	},

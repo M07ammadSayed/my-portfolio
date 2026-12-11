@@ -7,63 +7,104 @@ interface BeforeInstallPromptEvent extends Event {
 	userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+// The banner must never sit on top of the hero CTAs, so it only appears once
+// the visitor has scrolled past the first screen (or after a long idle read).
+const DISMISS_KEY = "ms-install-prompt-dismissed";
+const SCROLL_TRIGGER = 0.9;
+const IDLE_TRIGGER_MS = 25000;
+
 export default function InstallPrompt() {
 	const [deferredPrompt, setDeferredPrompt] =
 		useState<BeforeInstallPromptEvent | null>(null);
-	const [showInstallBtn, setShowInstallBtn] = useState(false);
+	const [pastHero, setPastHero] = useState(false);
+	const [atContact, setAtContact] = useState(false);
+	const [dismissed, setDismissed] = useState(false);
 
 	useEffect(() => {
-		const isApp = window.matchMedia("(display-mode: standalone)").matches;
-		if (isApp) return;
+		if (window.matchMedia("(display-mode: standalone)").matches) return;
+
+		try {
+			if (window.localStorage.getItem(DISMISS_KEY) === "1") return;
+		} catch {
+			// Storage can throw in private mode; the prompt is not important
+			// enough to break the page for it.
+		}
 
 		const handleBeforeInstallPrompt = (e: Event) => {
 			e.preventDefault();
 			setDeferredPrompt(e as BeforeInstallPromptEvent);
-			setShowInstallBtn(true);
+		};
+
+		const handleScroll = () => {
+			if (window.scrollY > window.innerHeight * SCROLL_TRIGGER) {
+				setPastHero(true);
+			}
 		};
 
 		window.addEventListener(
 			"beforeinstallprompt",
 			handleBeforeInstallPrompt
 		);
+		window.addEventListener("scroll", handleScroll, { passive: true });
+		const idleTimer = window.setTimeout(
+			() => setPastHero(true),
+			IDLE_TRIGGER_MS
+		);
+		handleScroll();
+
+		// Never let the banner sit on top of the contact links: that is the
+		// moment the visitor is deciding to get in touch.
+		const contact = document.getElementById("contact");
+		const observer = contact
+			? new IntersectionObserver(
+					([entry]) => setAtContact(entry.isIntersecting),
+					{ threshold: 0.01 }
+			  )
+			: null;
+		if (contact && observer) observer.observe(contact);
 
 		return () => {
 			window.removeEventListener(
 				"beforeinstallprompt",
 				handleBeforeInstallPrompt
 			);
+			window.removeEventListener("scroll", handleScroll);
+			window.clearTimeout(idleTimer);
+			observer?.disconnect();
 		};
 	}, []);
 
-	const handleInstallClick = async () => {
-		console.log(
-			"Install button clicked. deferredPrompt status:",
-			!!deferredPrompt
-		);
-
-		if (!deferredPrompt) {
-			console.error("No deferredPrompt available!");
-			return;
-		}
-
+	const dismiss = () => {
+		setDismissed(true);
 		try {
-			await deferredPrompt.prompt();
-
-			const { outcome } = await deferredPrompt.userChoice;
-			console.log(`User decision: ${outcome}`);
-
-			if (outcome === "accepted") {
-				setDeferredPrompt(null);
-				setShowInstallBtn(false);
-			}
-		} catch (error) {
-			console.error("Error during installation:", error);
+			window.localStorage.setItem(DISMISS_KEY, "1");
+		} catch {
+			// ignore
 		}
 	};
 
+	const handleInstallClick = async () => {
+		if (!deferredPrompt) return;
+
+		try {
+			await deferredPrompt.prompt();
+			const { outcome } = await deferredPrompt.userChoice;
+
+			if (outcome === "accepted") {
+				setDeferredPrompt(null);
+				dismiss();
+			}
+		} catch (error) {
+			console.error("Install prompt failed:", error);
+		}
+	};
+
+	const visible =
+		Boolean(deferredPrompt) && pastHero && !atContact && !dismissed;
+
 	return (
 		<AnimatePresence>
-			{showInstallBtn && (
+			{visible && (
 				<motion.div
 					initial={{ y: 50, opacity: 0 }}
 					animate={{ y: 0, opacity: 1 }}
@@ -93,9 +134,9 @@ export default function InstallPrompt() {
 								Install
 							</button>
 							<button
-								onClick={() => setShowInstallBtn(false)}
+								onClick={dismiss}
 								className="text-[#ffffff] hover:text-white p-2 transition-colors"
-								aria-label="Close"
+								aria-label="Close install prompt"
 							>
 								✕
 							</button>

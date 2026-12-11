@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 		url: "https://muhammadsayyid.vercel.app/",
 		siteName: "Muhammad Sayyid",
 		type: "website",
-		images: [{ url: "/opengraph-image.png", width: 1200, height: 630 }],
+		images: [{ url: "/og-image.png", width: 1200, height: 630 }],
 		locale: "en_US",
 	},
 	twitter: {
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
 		title: "Muhammad Sayyid | AppSec Engineer",
 		description:
 			"Application Security Engineer & Full-Stack Developer. Expert in White-box Testing and Secure Code Review.",
-		images: ["/opengraph-image.png"],
+		images: ["/og-image.png"],
 		creator: "@M07ammad_Sayed",
 	},
 	alternates: { canonical: "https://muhammadsayyid.vercel.app" },
@@ -136,7 +136,7 @@ export default async function RootLayout({
 					"https://www.linkedin.com/in/muhammad-sayyid/",
 				],
 				description:
-					"Application Security Engineer specializing in API Security and Cloud-Native environments. Experienced in threat modeling, secure code review, and hardening Node.js applications.",
+					"Application Security Engineer working on API security across containerized and cloud-native environments. Experienced in threat modeling, secure code review, and hardening Node.js applications.",
 				knowsAbout: [
 					"Application Security",
 					"API Security",

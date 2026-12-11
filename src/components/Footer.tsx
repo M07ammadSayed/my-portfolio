@@ -5,6 +5,9 @@ import SocialLink from "./SocialLink";
 
 const ease = [0.25, 0.1, 0, 1] as const;
 
+const EMAIL = "msayed.ms2005@gmail.com";
+const MAILTO = `mailto:${EMAIL}?subject=Contact%20from%20Portfolio`;
+
 export default function Footer() {
 	const phoneNumber = "+201068461815";
 	const whatsappUrl = "https://wa.me/201068461815";
@@ -53,18 +56,29 @@ export default function Footer() {
 					</span>
 				</motion.p>
 
-				{/* Phone Number Banner */}
+				{/* Reachable in plain text: phone and email both printed, not
+				    hidden behind an unlabelled icon */}
 				<motion.div
 					initial={{ opacity: 0, y: 20 }}
 					whileInView={{ opacity: 1, y: 0 }}
 					viewport={{ once: true }}
 					transition={{ duration: 0.5, delay: 0.12, ease }}
-					className="flex justify-center mb-10"
+					className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10"
 				>
-					<div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-slate-300 font-mono text-sm shadow-sm">
-						<Phone className="w-4 h-4 text-[#06b6d4]" />
+					<a
+						href={`tel:${phoneNumber}`}
+						className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-slate-300 font-mono text-[13px] sm:text-sm shadow-sm hover:border-[#06b6d4]/40 hover:text-white transition-colors"
+					>
+						<Phone className="w-4 h-4 text-[#06b6d4]" aria-hidden="true" />
 						<span>{phoneNumber}</span>
-					</div>
+					</a>
+					<a
+						href={MAILTO}
+						className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-slate-300 font-mono text-[13px] sm:text-sm shadow-sm hover:border-[#06b6d4]/40 hover:text-white transition-colors"
+					>
+						<Mail className="w-4 h-4 text-[#06b6d4]" aria-hidden="true" />
+						<span>{EMAIL}</span>
+					</a>
 				</motion.div>
 
 				<motion.div
@@ -99,7 +113,7 @@ export default function Footer() {
 						large
 					/>
 					<SocialLink
-						href="mailto:msayed.ms2005@gmail.com?subject=Contact%20from%20Portfolio"
+						href={MAILTO}
 						icon={Mail}
 						label="Send Email"
 						large
