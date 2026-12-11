@@ -18,7 +18,7 @@ export default function ScrollProgress({ isLoaded }: { isLoaded: boolean }) {
 
 	return (
 		<motion.div
-			className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#ff6ec7] via-[#a855f7] to-[#06b6d4] origin-left z-[9999]"
+			className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#e8a33d] via-[#e8a33d] to-[#e8a33d] origin-left z-[9999]"
 			style={{ scaleX }}
 		/>
 	);

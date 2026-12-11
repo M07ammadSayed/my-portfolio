@@ -89,7 +89,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#080810",
+	themeColor: "#0a0b0d",
 	width: "device-width",
 	initialScale: 1,
 	viewportFit: "cover",
@@ -175,7 +175,7 @@ export default async function RootLayout({
 				<meta name="application-name" content="Muhammad Sayyid" />
 			</head>
 			<body
-				className={`${inter.className} ${jetbrainsMono.variable} bg-[#05050A] text-slate-200 antialiased selection:bg-[#00E5FF]/30`}
+				className={`${inter.className} ${jetbrainsMono.variable} bg-[#0a0b0d] text-slate-200 antialiased selection:bg-[#e8a33d]/30`}
 				suppressHydrationWarning={true}
 			>
 				{children}

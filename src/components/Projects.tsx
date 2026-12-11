@@ -1,22 +1,8 @@
 "use client";
 import { Terminal, Shield, Code, Database, Globe, Layers } from "lucide-react";
-import { motion } from "framer-motion";
 import SectionHeader from "./SectionHeader";
 import ProjectCard from "./ProjectCard";
-
-const cardVariants = {
-	hidden: { opacity: 0, y: 50, filter: "blur(6px)" },
-	visible: (i: number) => ({
-		opacity: 1,
-		y: 0,
-		filter: "blur(0px)",
-		transition: {
-			duration: 0.6,
-			delay: i * 0.15,
-			ease: [0.25, 0.1, 0.25, 1.0] as any,
-		},
-	}),
-};
+import DrawIn from "./DrawIn";
 
 type Project = {
 	icon: React.ElementType;
@@ -106,26 +92,18 @@ export default function Projects() {
 	return (
 		<section
 			id="projects"
-			className="py-28 md:py-40 px-6 max-w-6xl mx-auto relative z-10"
+			className="relative z-10 mx-auto max-w-6xl px-6 py-24 md:py-32"
 		>
 			<SectionHeader
 				icon={Code}
 				title="Featured Projects"
 				desc="Security assessments and applications I've built and secured."
 			/>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+			<div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">
 				{projects.map((project, index) => (
-					<motion.div
-						key={project.title}
-						custom={index}
-						variants={cardVariants}
-						initial="hidden"
-						whileInView="visible"
-						viewport={{ once: true, margin: "-10%" }}
-						className="h-full"
-					>
+					<DrawIn key={project.title} delay={index * 70} className="h-full bg-[var(--ground)]">
 						<ProjectCard {...project} />
-					</motion.div>
+					</DrawIn>
 				))}
 			</div>
 		</section>

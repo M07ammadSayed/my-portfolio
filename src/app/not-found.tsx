@@ -12,7 +12,7 @@ export default function NotFound() {
 		<>
 			<CursorParticleEngine />
 			<div className="h-screen w-full flex flex-col items-center justify-center bg-[#06060f] text-[#ffffff] font-mono text-center p-4">
-				<h1 className="text-9xl font-bold text-[#06b6d4] opacity-20 select-none">
+				<h1 className="text-9xl font-bold text-[#e8a33d] opacity-20 select-none">
 					404
 				</h1>
 				<div className="absolute inset-0 flex flex-col items-center justify-center z-10">
@@ -25,7 +25,7 @@ export default function NotFound() {
 					</p>
 					<Link
 						href="/"
-						className="px-6 py-3 bg-[#a855f7]/20 border border-[#06b6d4]/50 text-[#06b6d4] rounded-full hover:bg-[#a855f7] hover:text-white transition-all hover:scale-105"
+						className="px-6 py-3 bg-[#e8a33d]/20 border border-[#e8a33d]/50 text-[#e8a33d] rounded-full hover:bg-[#e8a33d] hover:text-white transition-all hover:scale-105"
 					>
 						Return to Base
 					</Link>

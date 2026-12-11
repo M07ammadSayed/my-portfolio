@@ -38,7 +38,7 @@ export default function PremiumLoader({
 
 	return (
 		<motion.div
-			className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#080810] text-[#06b6d4] font-mono"
+			className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#0a0b0d] text-[#e8a33d] font-mono"
 			initial={{ opacity: 1 }}
 			exit={{ opacity: 0, scale: 1.1, filter: "blur(20px)" }}
 			transition={{ duration: 0.8, ease: "easeInOut" }}
@@ -47,7 +47,7 @@ export default function PremiumLoader({
 			<div className="relative w-32 h-32 mb-12">
 				{/* Outer Ring 1 */}
 				<motion.span
-					className="absolute inset-0 rounded-full border-2 border-[#06b6d4]/20 border-t-[#06b6d4]"
+					className="absolute inset-0 rounded-full border-2 border-[#e8a33d]/20 border-t-[#e8a33d]"
 					animate={{ rotate: 360 }}
 					transition={{
 						duration: 2,
@@ -57,7 +57,7 @@ export default function PremiumLoader({
 				/>
 				{/* Outer Ring 2 (Reverse) */}
 				<motion.span
-					className="absolute inset-2 rounded-full border-2 border-[#ff6ec7]/20 border-b-[#ff6ec7]"
+					className="absolute inset-2 rounded-full border-2 border-[#e8a33d]/20 border-b-[#e8a33d]"
 					animate={{ rotate: -360 }}
 					transition={{
 						duration: 3,
@@ -67,7 +67,7 @@ export default function PremiumLoader({
 				/>
 				{/* Inner Core Pulse */}
 				<motion.div
-					className="absolute inset-8 rounded-full bg-[#06b6d4]/10 blur-xl"
+					className="absolute inset-8 rounded-full bg-[#e8a33d]/10 blur-xl"
 					animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
 					transition={{ duration: 1.5, repeat: Infinity }}
 				/>
@@ -100,13 +100,13 @@ export default function PremiumLoader({
 			<div className="w-64 space-y-4">
 				<div className="flex justify-between text-xs uppercase tracking-widest text-slate-300">
 					<span>System Integrity</span>
-					<span className="text-[#06b6d4]">{progress}%</span>
+					<span className="text-[#e8a33d]">{progress}%</span>
 				</div>
 
 				{/* Progress Bar */}
 				<div className="h-1 w-full bg-white/[0.05] rounded-full overflow-hidden">
 					<motion.div
-						className="h-full bg-gradient-to-r from-[#ff6ec7] via-[#a855f7] to-[#06b6d4]"
+						className="h-full bg-gradient-to-r from-[#e8a33d] via-[#e8a33d] to-[#e8a33d]"
 						initial={{ width: 0 }}
 						animate={{ width: `${progress}%` }}
 						transition={{ type: "spring", stiffness: 50 }}
@@ -117,7 +117,7 @@ export default function PremiumLoader({
 					key={status}
 					initial={{ opacity: 0, y: 5 }}
 					animate={{ opacity: 1, y: 0 }}
-					className="text-center text-xs text-[#06b6d4]/80 h-4"
+					className="text-center text-xs text-[#e8a33d]/80 h-4"
 				>
 					{status}
 				</motion.p>

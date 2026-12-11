@@ -1,30 +1,11 @@
 "use client";
-import { Terminal, Shield, Code, Server, Award, Wrench } from "lucide-react";
-import { motion } from "framer-motion";
-import TiltCard from "./TiltCard";
+import { Shield, Code, Award } from "lucide-react";
 import SectionHeader from "./SectionHeader";
-
-const cardVariants = {
-	hidden: { opacity: 0, y: 30, filter: "blur(6px)" },
-	visible: (i: number) => ({
-		opacity: 1,
-		y: 0,
-		filter: "blur(0px)",
-		transition: {
-			duration: 0.5,
-			delay: i * 0.05,
-			ease: [0.25, 0.1, 0.25, 1.0] as any,
-		},
-	}),
-};
+import DrawIn from "./DrawIn";
 
 const SKILL_CATEGORIES = [
 	{
 		title: "AppSec & Security",
-		icon: Shield,
-		color: "text-[#06b6d4]",
-		borderColor: "border-[#06b6d4]/30",
-		bgColor: "bg-[#06b6d4]/5",
 		skills: [
 			"Secure Code Review",
 			"OWASP Top 10",
@@ -53,10 +34,6 @@ const SKILL_CATEGORIES = [
 	},
 	{
 		title: "Tools & Infrastructure",
-		icon: Wrench,
-		color: "text-[#a855f7]",
-		borderColor: "border-[#a855f7]/30",
-		bgColor: "bg-[#a855f7]/5",
 		skills: [
 			"Docker (Security)",
 			"Linux (Bash)",
@@ -67,10 +44,6 @@ const SKILL_CATEGORIES = [
 	},
 	{
 		title: "Backend Development",
-		icon: Server,
-		color: "text-[#ff6ec7]",
-		borderColor: "border-[#ff6ec7]/30",
-		bgColor: "bg-[#ff6ec7]/5",
 		skills: [
 			"Node.js",
 			"NestJS",
@@ -83,10 +56,6 @@ const SKILL_CATEGORIES = [
 	},
 	{
 		title: "Frontend Development",
-		icon: Terminal,
-		color: "text-[#06b6d4]",
-		borderColor: "border-[#06b6d4]/30",
-		bgColor: "bg-[#06b6d4]/5",
 		skills: [
 			"React.js",
 			"Next.js",
@@ -111,7 +80,7 @@ export default function Skills() {
 	return (
 		<section
 			id="skills"
-			className="py-28 md:py-40 px-6 max-w-6xl mx-auto relative z-10"
+			className="relative z-10 mx-auto max-w-6xl px-6 py-24 md:py-32"
 		>
 			<SectionHeader
 				icon={Code}
@@ -119,94 +88,57 @@ export default function Skills() {
 				desc="Tools and technologies I work with to build and secure applications."
 			/>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+			<dl className="m-0 grid grid-cols-1 gap-x-14 gap-y-8 md:grid-cols-2">
 				{SKILL_CATEGORIES.map((category, index) => (
-					<motion.div
-						key={index}
-						custom={index}
-						variants={cardVariants}
-						initial="hidden"
-						whileInView="visible"
-						viewport={{ once: true, margin: "-10%" }}
-					>
-						<TiltCard className="p-6 md:p-8 h-full flex flex-col">
-							<div className="flex items-center gap-3 mb-6">
-								<category.icon
-									className={`w-6 h-6 ${category.color}`}
-								/>
-								<h3 className="font-semibold text-lg md:text-xl text-[#ffffff] tracking-tight">
-									{category.title}
-								</h3>
-							</div>
-							<div className="flex flex-wrap gap-2">
-								{category.skills.map((skill, i) => (
-									<span
-										key={i}
-										className={`px-3 py-1 text-[13px] md:text-sm font-medium rounded-lg border ${category.borderColor} ${category.bgColor} text-slate-300`}
-									>
-										{skill}
-									</span>
-								))}
-							</div>
-						</TiltCard>
-					</motion.div>
+					<DrawIn key={category.title} delay={index * 60}>
+						<dt className="mono border-b border-[var(--hairline)] pb-2 text-[11px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+							{category.title}
+						</dt>
+						<dd className="m-0 mt-3 text-[13px] leading-[1.9] text-[var(--ink-2)]">
+							{category.skills.join(" · ")}
+						</dd>
+					</DrawIn>
 				))}
-			</div>
+			</dl>
 
-			<SectionHeader
-				icon={Award}
-				title="Certifications"
-				desc="Professional certifications and ongoing training."
-			/>
-
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-				{CERTIFICATIONS.map((cert, index) => {
-					const CardContent = (
-						<TiltCard className="p-5 md:p-6 h-full flex flex-col items-center text-center justify-center">
-							<Award
-								className={`w-8 h-8 mb-4 ${cert.status === "Active" ? "text-green-400" : cert.status === "In Progress" ? "text-yellow-400" : "text-slate-500"}`}
-							/>
-							<h3 className="font-medium text-sm md:text-base text-[#ffffff] mb-3">
-								{cert.name}
-							</h3>
-							<span
-								className={`px-3 py-1 text-xs font-mono rounded-full border ${
-									cert.status === "Active"
-										? "bg-green-500/10 border-green-500/20 text-green-400"
-										: cert.status === "In Progress"
-											? "bg-yellow-500/10 border-yellow-500/20 text-yellow-400"
-											: "bg-slate-500/10 border-slate-500/20 text-slate-400"
-								}`}
-							>
-								{cert.status}
-							</span>
-						</TiltCard>
-					);
-
-					return (
-						<motion.div
-							key={index}
-							custom={index + 4}
-							variants={cardVariants}
-							initial="hidden"
-							whileInView="visible"
-							viewport={{ once: true, margin: "-10%" }}
-						>
-							{cert.link ? (
-								<a
-									href={cert.link}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="block h-full cursor-pointer hover:opacity-80 transition-opacity"
+			<div className="mt-20">
+				<SectionHeader
+					icon={Award}
+					title="Certifications"
+					desc="Professional certifications and ongoing training."
+				/>
+				<ul className="m-0 list-none p-0">
+					{CERTIFICATIONS.map((cert, index) => (
+						<DrawIn key={cert.name} delay={index * 60}>
+							<li className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-[var(--hairline)] py-4">
+								{cert.link ? (
+									<a
+										href={cert.link}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-[14px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+									>
+										{cert.name}
+									</a>
+								) : (
+									<span className="text-[14px] text-[var(--ink)]">
+										{cert.name}
+									</span>
+								)}
+								<span
+									className={
+										"mono text-[10px] uppercase tracking-[0.14em] " +
+										(cert.status === "Active"
+											? "text-[var(--accent)]"
+											: "text-[var(--ink-3)]")
+									}
 								>
-									{CardContent}
-								</a>
-							) : (
-								<div className="h-full">{CardContent}</div>
-							)}
-						</motion.div>
-					);
-				})}
+									{cert.status}
+								</span>
+							</li>
+						</DrawIn>
+					))}
+				</ul>
 			</div>
 		</section>
 	);

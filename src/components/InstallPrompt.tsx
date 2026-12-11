@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 
 interface BeforeInstallPromptEvent extends Event {
 	prompt: () => Promise<void>;
@@ -103,47 +102,34 @@ export default function InstallPrompt() {
 		Boolean(deferredPrompt) && pastHero && !atContact && !dismissed;
 
 	return (
-		<AnimatePresence>
-			{visible && (
-				<motion.div
-					initial={{ y: 50, opacity: 0 }}
-					animate={{ y: 0, opacity: 1 }}
-					exit={{ y: 50, opacity: 0 }}
-					transition={{ type: "spring", stiffness: 300, damping: 30 }}
-					className="fixed bottom-6 left-0 right-0 z-[100] flex justify-center px-4"
-				>
-					<div className="bg-[#080810]/95 backdrop-blur-xl border border-white/10 p-4 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center justify-between gap-6 max-w-md w-full ring-1 ring-white/5">
-						<div className="flex items-center gap-3">
-							<div className="bg-[#06b6d4]/20 p-2 rounded-xl">
-								📱
-							</div>
-							<div className="text-white">
-								<p className="font-semibold text-sm">
-									Install the app
-								</p>
-								<p className="text-slate-400 text-[11px] leading-tight">
-									For a better and faster experience
-								</p>
-							</div>
-						</div>
-						<div className="flex items-center gap-2">
-							<button
-								onClick={handleInstallClick}
-								className="bg-white text-black hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition-all active:scale-95"
-							>
-								Install
-							</button>
-							<button
-								onClick={dismiss}
-								className="text-[#ffffff] hover:text-white p-2 transition-colors"
-								aria-label="Close install prompt"
-							>
-								✕
-							</button>
-						</div>
+		visible ? (
+			<div className="fixed bottom-6 left-0 right-0 z-[100] flex justify-center px-4">
+				<div className="flex w-full max-w-md items-center justify-between gap-6 border border-[var(--hairline-2)] bg-[var(--panel)] px-4 py-3">
+					<div className="min-w-0">
+						<p className="mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
+							Install
+						</p>
+						<p className="mt-1 truncate text-[0.8rem] text-[var(--ink-2)]">
+							Add this page to your device, offline capable.
+						</p>
 					</div>
-				</motion.div>
-			)}
-		</AnimatePresence>
+					<div className="flex shrink-0 items-center gap-2">
+						<button
+							onClick={handleInstallClick}
+							className="border border-[var(--accent)] px-3 py-1.5 mono text-[0.7rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
+						>
+							Install
+						</button>
+						<button
+							onClick={dismiss}
+							aria-label="Close install prompt"
+							className="px-2 py-1.5 text-[0.9rem] leading-none text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
+						>
+							✕
+						</button>
+					</div>
+				</div>
+			</div>
+		) : null
 	);
 }

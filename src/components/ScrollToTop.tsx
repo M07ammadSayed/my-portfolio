@@ -45,7 +45,7 @@ export default function ScrollToTop() {
 						transition: { duration: 0.2 },
 					}}
 					onClick={scrollToTop}
-					className="fixed bottom-8 right-8 z-[90] p-3 rounded-full bg-[#080810]/80 backdrop-blur-md border border-white/[0.08] shadow-2xl group hover:border-[#06b6d4]/30 transition-colors duration-300"
+					className="fixed bottom-8 right-8 z-[90] p-3 rounded-full bg-[#0a0b0d]/80 backdrop-blur-md border border-white/[0.08] shadow-2xl group hover:border-[#e8a33d]/30 transition-colors duration-300"
 				>
 					<svg
 						className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
@@ -64,7 +64,7 @@ export default function ScrollToTop() {
 						/>
 					</svg>
 
-					<ArrowUp className="w-5 h-5 text-slate-400 group-hover:text-[#06b6d4] transition-colors duration-300" />
+					<ArrowUp className="w-5 h-5 text-slate-400 group-hover:text-[#e8a33d] transition-colors duration-300" />
 				</motion.button>
 			)}
 		</AnimatePresence>

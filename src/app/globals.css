@@ -44,18 +44,18 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-	background: #080810;
+	background: #0a0b0d;
 }
 
 ::-webkit-scrollbar-thumb {
 	background: #1e293b;
 	border-radius: 10px;
-	border: 1px solid #080810;
+	border: 1px solid #0a0b0d;
 	transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: #06b6d4;
+	background: #e8a33d;
 }
 
 /* --- Ultimate Text Selection --- */
@@ -223,7 +223,7 @@ body {
 
 /* --- Keyboard Focus Indicator --- */
 :focus-visible {
-	outline: 2px solid #06b6d4;
+	outline: 2px solid #e8a33d;
 	outline-offset: 3px;
 	border-radius: 4px;
 }
@@ -266,4 +266,84 @@ body {
 /* --- Ensure GPU-composited animations only --- */
 .will-change-transform {
 	will-change: transform;
+}
+/* ------------------------------------------------------------------
+   Instrument theme, 2026
+   One accent, hairline rules, mono for measurement. No gradients,
+   no glow, no colour used as decoration.
+   ------------------------------------------------------------------ */
+:root {
+	--ground: #0a0b0d;
+	--panel: #0e1013;
+	--panel-2: #12151a;
+	--ink: #eceded;
+	--ink-2: #a3a6a9;
+	--ink-3: #6e7277;
+	--hairline: #1c1f23;
+	--hairline-2: #2a2e33;
+	--accent: #e8a33d;
+	--accent-soft: rgba(232, 163, 61, 0.12);
+}
+
+html,
+body {
+	background-color: var(--ground) !important;
+}
+body {
+	color: var(--ink-2);
+}
+
+.mono {
+	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+	font-variant-ligatures: none;
+}
+
+.label {
+	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+	font-size: 10.5px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--ink-3);
+}
+
+.rule {
+	height: 1px;
+	background: var(--hairline);
+	border: 0;
+}
+
+/* Annotations draw in as they enter the viewport. Transform and opacity
+   only, so nothing reflows, and nothing is hidden behind an interaction. */
+.draw-in {
+	opacity: 0;
+	transform: translateY(10px);
+	transition:
+		opacity 0.7s cubic-bezier(0.25, 0.1, 0, 1),
+		transform 0.7s cubic-bezier(0.25, 0.1, 0, 1);
+}
+.draw-in[data-shown="true"] {
+	opacity: 1;
+	transform: none;
+}
+.draw-line {
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.9s cubic-bezier(0.25, 0.1, 0, 1);
+}
+.draw-line[data-shown="true"] {
+	transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.draw-in,
+	.draw-line {
+		transition: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+	}
+}
+
+/* No glow: the accent is a line and a value, never a halo. */
+.glow-text {
+	text-shadow: none !important;
 }

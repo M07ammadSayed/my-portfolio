@@ -96,13 +96,13 @@ export default function NavBar() {
 				<div
 					className={`transition-all duration-500 ease-out border rounded-full px-4 py-2.5 flex justify-between items-center md:gap-6 ${
 						isScrolled
-							? "bg-[#080810]/75 border-slate-800/50 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-							: "bg-[#080810]/30 border-white/[0.04] backdrop-blur-md"
+							? "bg-[#0a0b0d]/75 border-slate-800/50 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+							: "bg-[#0a0b0d]/30 border-white/[0.04] backdrop-blur-md"
 					}`}
 				>
 					<button
 						type="button"
-						className="text-sm font-semibold text-[#06b6d4] font-mono tracking-tight hover:text-white transition-colors duration-200 md:whitespace-nowrap px-1"
+						className="text-sm font-semibold text-[#e8a33d] font-mono tracking-tight hover:text-white transition-colors duration-200 md:whitespace-nowrap px-1"
 						onClick={() =>
 							window.scrollTo({
 								top: 0,
@@ -210,7 +210,7 @@ export default function NavBar() {
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.3 }}
 									onClick={() => setIsMobileMenuOpen(false)}
-									className="fixed inset-0 bg-[#080810]/80 backdrop-blur-sm z-[9998] md:hidden"
+									className="fixed inset-0 bg-[#0a0b0d]/80 backdrop-blur-sm z-[9998] md:hidden"
 								/>
 								<motion.div
 									key="mobile-menu"
@@ -230,7 +230,7 @@ export default function NavBar() {
 										scale: 0.95,
 									}}
 									transition={{ duration: 0.3, ease: [0.25, 0.1, 0, 1] }}
-									className="fixed top-20 left-1/2 -translate-x-1/2 w-[90%] bg-[#080810]/95 border border-slate-800 rounded-2xl p-3 shadow-2xl backdrop-blur-xl flex flex-col gap-0.5 md:hidden z-[9999]"
+									className="fixed top-20 left-1/2 -translate-x-1/2 w-[90%] bg-[#0a0b0d]/95 border border-slate-800 rounded-2xl p-3 shadow-2xl backdrop-blur-xl flex flex-col gap-0.5 md:hidden z-[9999]"
 								>
 									{NAV_ITEMS.map((item, i) => (
 										<motion.a
@@ -245,7 +245,7 @@ export default function NavBar() {
 											transition={{ delay: i * 0.05 }}
 											className={`p-3.5 text-center rounded-xl transition-all duration-200 text-sm font-medium min-h-[44px] flex items-center justify-center ${
 												activeSection === item
-													? "text-[#06b6d4] bg-[#06b6d4]/5"
+													? "text-[#e8a33d] bg-[#e8a33d]/5"
 													: "text-slate-300 hover:bg-slate-800/50"
 											}`}
 										>
