@@ -1,4 +1,6 @@
 import InstallPrompt from "@/components/InstallPrompt";
+import { serializeJsonLd } from "@/lib/structured-data";
+import { TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -11,7 +13,6 @@ import Script from "next/script";
 const inter = Inter({
 	subsets: ["latin"],
 	display: "swap",
-	variable: "--font-sans",
 });
 const jetbrainsMono = JetBrains_Mono({
 	subsets: ["latin"],
@@ -50,6 +51,7 @@ export const metadata: Metadata = {
 		images: [
 			{
 				url: "/og-image.png",
+				type: "image/png",
 				width: 1200,
 				height: 630,
 				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
@@ -67,7 +69,8 @@ export const metadata: Metadata = {
 				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
 			},
 		],
-		creator: "@M07ammad_Sayed",
+		site: TWITTER_HANDLE,
+		creator: TWITTER_HANDLE,
 	},
 	alternates: { canonical: "https://muhammadsayyid.vercel.app" },
 	icons: {
@@ -127,7 +130,6 @@ export default function RootLayout({
 				name: "Muhammad Sayyid",
 				alternateName: "M07ammadSayed",
 				url: "https://muhammadsayyid.vercel.app",
-				image: "https://muhammadsayyid.vercel.app/icon.svg",
 				jobTitle: "Application Security Engineer",
 				sameAs: [
 					"https://github.com/M07ammadSayed",
@@ -161,15 +163,13 @@ export default function RootLayout({
 				/>
 				<script
 					type="application/ld+json"
-					dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+					dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 				/>
 				<link
 					rel="manifest"
 					href="/manifest.json"
 					crossOrigin="use-credentials"
 				/>
-				<meta name="apple-mobile-web-app-title" content="<MS />" />
-				<meta name="application-name" content="Muhammad Sayyid" />
 			</head>
 			<body
 				className={`${inter.className} ${jetbrainsMono.variable} bg-[var(--ground)] text-[var(--ink-2)] antialiased selection:bg-[var(--accent)]/30`}

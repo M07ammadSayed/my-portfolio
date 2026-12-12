@@ -21,7 +21,7 @@ export default function Hero() {
 		>
 			<div className="mx-auto max-w-6xl">
 				<div className="grid items-start gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
-					<DrawIn className="min-w-0">
+					<DrawIn now className="min-w-0">
 						<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
 							Muhammad Sayyid · Application Security Engineer
 						</p>
@@ -44,9 +44,9 @@ export default function Hero() {
 						</h1>
 
 						<p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">
-							API security across containerized and cloud-native
-							environments. Secure code review and hardening of
-							Node.js and containerized applications. A
+							I test APIs in containerized and cloud-native environments.
+							I review code and harden Node.js and containerized
+							applications. A
 							full-stack background means I read application internals
 							the way the developer who wrote them does, from API design
 							to deployment security.
@@ -88,7 +88,7 @@ export default function Hero() {
 								className="hero-route-arrow mt-[3px] shrink-0 text-[var(--accent)]"
 							/>
 							<span className="min-w-0">
-								<span className="mono mr-2 text-[10.5px] uppercase tracking-[0.16em] text-[var(--accent)]">
+								<span className="mono mr-2 text-[11px] uppercase tracking-[0.15em] text-[var(--accent)]">
 									SEC-02
 								</span>
 								One request, two customers, walked through beat by
@@ -102,16 +102,16 @@ export default function Hero() {
 					</DrawIn>
 
 					<div className="min-w-0">
-						<DrawIn delay={120}>
+						<DrawIn now delay={120}>
 							<Exhibit />
 						</DrawIn>
-						<DrawIn delay={200} className="mt-4">
+						<DrawIn now delay={200} className="mt-4">
 							<MetricsRail compact />
 						</DrawIn>
 					</div>
 				</div>
 
-				<DrawIn delay={120}>
+				<DrawIn now delay={120}>
 					<dl className="m-0 mt-14 grid gap-6 border-t border-[var(--hairline)] pt-6 sm:grid-cols-3 sm:gap-8">
 						{facts.map((fact) => (
 							<div key={fact.label}>

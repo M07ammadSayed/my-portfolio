@@ -4,27 +4,27 @@ const rows = [
 	{
 		label: "Contrast",
 		value: metrics.contrast.toFixed(1) + ":1",
-		detail: "the dimmest text on the page, against the card it sits on, WCAG 2.1",
+		detail: "lowest measured contrast across text and background colors, WCAG 2.1",
 	},
 	{
 		label: "JS shipped",
-		value: metrics.jsKb + " kB",
+		value: metrics.jsKb + " KiB",
 		detail:
-			"gzipped, every script this route loads: " +
+			"gzipped home-page scripts: " +
 			metrics.jsFrameworkKb +
-			" kB framework, " +
+			" KiB framework, " +
 			metrics.jsAppKb +
-			" kB app code",
+			" KiB app code",
 	},
 	{
 		label: "CSS shipped",
-		value: metrics.cssKb + " kB",
-		detail: "gzipped, every stylesheet this route loads",
+		value: metrics.cssKb + " KiB",
+		detail: "gzipped stylesheets in the build",
 	},
 ];
 
 /**
- * The page's own measurements, always visible. The numbers come from
+ * Build measurements, always visible. The numbers come from
  * src/data/metrics.json, which scripts/metrics.mjs writes from the build
  * output and the palette itself, and verifies again after the final build.
  */
@@ -49,7 +49,7 @@ export default function MetricsRail({
 						<dt className="mono text-[11px] text-[var(--ink-3)]">
 							{row.label}
 							{!compact && (
-								<span className="mt-0.5 block text-[10px] leading-[1.5]">
+								<span className="mt-0.5 block text-[11px] leading-[1.5]">
 									{row.detail}
 								</span>
 							)}
@@ -61,7 +61,7 @@ export default function MetricsRail({
 				))}
 			</dl>
 			<div className="px-4 py-2.5">
-				<p className="mono text-[10px] leading-[1.6] text-[var(--ink-3)]">
+				<p className="mono text-[11px] leading-[1.6] text-[var(--ink-3)]">
 					{metrics.measuredAt} · {metrics.source}
 				</p>
 			</div>

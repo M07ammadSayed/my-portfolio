@@ -65,7 +65,7 @@ export default function OfflinePage() {
 					{isChecking ? "Checking" : "Retry connection"}
 				</button>
 
-				<p className="mono mt-16 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
+				<p className="mono mt-16 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 					© {new Date().getFullYear()} Muhammad Sayyid
 				</p>
 			</div>

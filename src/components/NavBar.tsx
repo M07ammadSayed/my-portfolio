@@ -21,6 +21,171 @@ const NAV_ITEMS = [
 const NAV_OFFSET = 100;
 const READING_LINE = NAV_OFFSET + 24;
 
+/**
+ * Which of the three indicator treatments this build ships. The motion itself
+ * lives in globals.css, one block per name, so the treatments can be compared
+ * without touching the component:
+ *
+ *   spring    the box overshoots the gap by about 4% and settles back.
+ *   measured  no overshoot; the width lands a beat after the position, so the
+ *             box reads as morphing between the two labels.
+ *   trail     the box goes in 200ms and a hairline outline follows it, 120ms
+ *             behind, then fades.
+ *
+ * All three land instantly under prefers-reduced-motion, which is what the
+ * stylesheet's reduced-motion block does to every transition on the site.
+ */
+const NAV_MOTION: "spring" | "measured" | "trail" = "measured";
+
+/** Where the marker sits, in its container's own coordinates. */
+type MarkerRect = { x: number; y: number; w: number; h: number };
+
+/**
+ * The active label's box, in the coordinates an absolutely positioned child
+ * of the same offset parent is placed in.
+ *
+ * getBoundingClientRect rather than offsetLeft/offsetWidth: those round to
+ * whole pixels, and a box that is a fraction wider than its label on each
+ * side is a box that never looks settled on it. The offset parent's own
+ * border is added back because `left: 0` starts inside it.
+ */
+function measure(el: HTMLElement): MarkerRect {
+	const box = el.getBoundingClientRect();
+	const parent = el.offsetParent as HTMLElement | null;
+	if (!parent) return { x: box.left, y: box.top, w: box.width, h: box.height };
+	const anchor = parent.getBoundingClientRect();
+	const style = window.getComputedStyle(parent);
+	return {
+		x: box.left - anchor.left - (parseFloat(style.borderLeftWidth) || 0),
+		y: box.top - anchor.top - (parseFloat(style.borderTopWidth) || 0),
+		w: box.width,
+		h: box.height,
+	};
+}
+
+const sameRect = (a: MarkerRect | null, b: MarkerRect | null) =>
+	a === b ||
+	(a !== null &&
+		b !== null &&
+		a.x === b.x &&
+		a.y === b.y &&
+		a.w === b.w &&
+		a.h === b.h);
+
+/**
+ * The marker's position and whether it is currently travelling.
+ *
+ * It is measured from the active item itself rather than from a box drawn
+ * around it, so the one box can move: offsetLeft/offsetTop are used because
+ * the marker and the item share an offset parent, and the two then agree at
+ * every scroll position and under any font.
+ *
+ * A move is only declared when the marked item changes. A resize, a font
+ * arriving late or a late section chunk re-measures and the box is simply
+ * somewhere else: animating that would be the page twitching at a moment the
+ * reader did not ask for.
+ */
+function useMarker(
+	itemRefs: React.RefObject<(HTMLElement | null)[]>,
+	index: number,
+	enabled: boolean,
+) {
+	const [rect, setRect] = useState<MarkerRect | null>(null);
+	const [move, setMove] = useState(0);
+	const lastRect = useRef<MarkerRect | null>(null);
+	const lastIndex = useRef(-1);
+	const [, reflow] = useState(0);
+
+	// Every render, because the refs arrive with the DOM: the panel is
+	// portalled in on the first effect, and the labels themselves can land
+	// after the first paint. A measurement is a few reads on a small subtree.
+	useLayoutEffect(() => {
+		const el = enabled ? itemRefs.current[index] : null;
+		const next: MarkerRect | null = el ? measure(el) : null;
+		if (!sameRect(lastRect.current, next)) {
+			lastRect.current = next;
+			setRect(next);
+		}
+		if (!enabled) {
+			lastIndex.current = -1;
+			return;
+		}
+		if (lastIndex.current !== -1 && lastIndex.current !== index) {
+			setMove((m) => m + 1);
+		}
+		lastIndex.current = index;
+	});
+
+	// The travel flag clears once the slowest treatment has landed, so the
+	// ghost of the trail treatment can go away and no transition is left
+	// armed to catch a resize.
+	useEffect(() => {
+		if (!move) return;
+		const id = window.setTimeout(() => setMove(0), 760);
+		return () => window.clearTimeout(id);
+	}, [move]);
+
+	// A width the labels change under the box: a resize, a font that arrives
+	// after first paint, or the nav growing with the viewport.
+	useEffect(() => {
+		let live = true;
+		const measure = () => {
+			if (live) reflow((v) => v + 1);
+		};
+		window.addEventListener("resize", measure);
+		const observer = new ResizeObserver(measure);
+		for (const el of itemRefs.current) if (el) observer.observe(el);
+		document.fonts?.ready.then(measure).catch(() => {});
+		return () => {
+			live = false;
+			window.removeEventListener("resize", measure);
+			observer.disconnect();
+		};
+	}, [itemRefs]);
+
+	return { rect, moving: move > 0 };
+}
+
+/**
+ * The one box that marks the current section. Two spans on the same
+ * measurement: the box, and the hairline outline that only the trail
+ * treatment shows, a beat behind it.
+ */
+function NavMarker({
+	rect,
+	moving,
+	axis,
+	motion,
+}: {
+	rect: MarkerRect | null;
+	moving: boolean;
+	axis: "x" | "y";
+	motion: string;
+}) {
+	if (!rect) return null;
+	const style = {
+		transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+		width: rect.w,
+		height: rect.h,
+	};
+	const shared = {
+		"data-motion": motion,
+		"data-axis": axis,
+		"data-move": moving,
+	} as const;
+	return (
+		<>
+			<span
+				aria-hidden="true"
+				className="nav-marker-ghost"
+				{...shared}
+				style={style}
+			/>
+			<span aria-hidden="true" className="nav-marker" {...shared} style={style} />
+		</>
+	);
+}
+
 export default function NavBar() {
 	const [mounted, setMounted] = useState(false);
 	const [activeSection, setActiveSection] = useState("about");
@@ -28,6 +193,8 @@ export default function NavBar() {
 	const [isScrolled, setIsScrolled] = useState(false);
 	const menuToggle = useRef<HTMLButtonElement>(null);
 	const menuPanel = useRef<HTMLDivElement>(null);
+	const desktopItems = useRef<(HTMLAnchorElement | null)[]>([]);
+	const panelItems = useRef<(HTMLAnchorElement | null)[]>([]);
 
 	// The nav is shared by every page. On any page but the homepage the
 	// sections it names are not here, so the link has to carry the reader back
@@ -36,6 +203,23 @@ export default function NavBar() {
 	const pathname = usePathname();
 	const onHome = pathname === "/";
 	const hrefFor = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+
+	const activeIndex = Math.max(
+		0,
+		(NAV_ITEMS as readonly string[]).indexOf(activeSection),
+	);
+	// Off the homepage there is nothing here to be current, so the box is not
+	// drawn at all: an empty marker parked on the first item would be a claim.
+	const marked = activeSection !== "";
+
+	const desktop = useMarker(desktopItems, activeIndex, marked);
+
+	// The phone's menu is the only place the box can be on a narrow screen, and
+	// it is closed while the reader scrolls, so there is no continuous
+	// movement to show there: the box is simply in place on the item that is
+	// current when the panel opens. Animating it from wherever it last sat
+	// would be movement with nothing to connect it to.
+	const panelMarker = useMarker(panelItems, activeIndex, marked);
 
 	useEffect(() => {
 		setMounted(true);
@@ -230,25 +414,38 @@ export default function NavBar() {
 						&lt;0xMS /&gt;
 					</Link>
 
-					<div className="hidden md:flex gap-0.5">
-						{NAV_ITEMS.map((item) => (
-							<a
-								key={item}
-								href={hrefFor(item)}
-								onClick={(e) => handleNavClick(e, item)}
-								aria-current={activeSection === item ? "true" : undefined}
-								className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200 ${
-									activeSection === item
-										? "text-[var(--ink)]"
-										: "text-[var(--ink-3)] hover:text-[var(--ink-2)]"
-								}`}
-							>
-								{activeSection === item && (
-									<span className="absolute inset-0 rounded-full border border-[var(--hairline-2)] bg-white/[0.05]" />
-								)}
-								<span className="relative z-10 capitalize">{item}</span>
-							</a>
-						))}
+					<div
+						className="relative hidden md:flex gap-0.5"
+						data-nav-motion={NAV_MOTION}
+					>
+						<NavMarker rect={desktop.rect} moving={desktop.moving} axis="x" motion={NAV_MOTION} />
+						{NAV_ITEMS.map((item, index) => {
+							const current = activeSection === item;
+							return (
+								<a
+									key={item}
+									href={hrefFor(item)}
+									onClick={(e) => handleNavClick(e, item)}
+									ref={(el) => {
+										desktopItems.current[index] = el;
+									}}
+									aria-current={current ? "true" : undefined}
+									data-current={current ? "true" : "false"}
+									// The word arriving brightens on the box's own curve and
+									// duration (see .nav-link in globals.css), so the
+									// emphasis lands with the box instead of ahead of it;
+									// the word leaving dims at once.
+									className={`nav-link relative rounded-full px-4 py-2 text-[13px] font-medium ${
+										current
+											? "text-[var(--ink)]"
+											: "text-[var(--ink-3)] hover:text-[var(--ink)]"
+									}`}
+								>
+									<span className="relative z-10 capitalize">{item}</span>
+									<span aria-hidden="true" className="nav-rule" />
+								</a>
+							);
+						})}
 					</div>
 
 					<div className="hidden md:flex gap-2 pl-3 border-l border-[var(--hairline)]">
@@ -308,16 +505,21 @@ export default function NavBar() {
 							inert={!isMobileMenuOpen}
 							aria-hidden={!isMobileMenuOpen}
 							className="ms-menu-panel fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
+							<NavMarker rect={panelMarker.rect} moving={panelMarker.moving} axis="y" motion="none" />
 							{NAV_ITEMS.map((item, index) => (
 								<a
 									key={item}
 									data-index={index}
+									ref={(el) => {
+										panelItems.current[index] = el;
+									}}
 									href={hrefFor(item)}
 									onClick={(e) => {
 										handleNavClick(e, item);
 										setIsMobileMenuOpen(false);
 										menuToggle.current?.focus({ preventScroll: true });
 									}}
+									aria-current={activeSection === item ? "true" : undefined}
 									className={`flex min-h-[44px] items-center justify-center p-3.5 text-center text-sm font-medium capitalize transition-colors duration-200 ${
 										activeSection === item
 											? "text-[var(--accent)]"

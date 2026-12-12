@@ -21,7 +21,7 @@ const projects: Project[] = [
 		desc: "Vulnerability assessment of a banking application's REST API that a four-person team built as an assessment target.",
 		bullets: [
 			`${findings.closed} findings, ${findings.critical} critical and ${findings.high} high, including a JWT signature bypass, IDOR, stored XSS and business-logic flaws`,
-			"Owned the vulnerability assessment and severity-rating phase for a 4-person team",
+			"Owned the vulnerability assessment and severity-rating phase for a four-person team",
 		],
 		tags: ["Burp Suite Professional", "JWT", "IDOR", "OWASP API Top 10"],
 	},
@@ -38,12 +38,11 @@ const projects: Project[] = [
 	},
 	{
 		icon: Globe,
-		title: "Black-Box Penetration Test: Live WordPress Site",
-		desc: "Independent black-box penetration test of a live production WordPress-based website.",
+		title: "Authorized Black-Box Test: WordPress/WooCommerce",
+		desc: "I conducted an authorized black-box penetration test of a WordPress/WooCommerce e-commerce app.",
 		bullets: [
-			"Identified and confirmed two high-severity CORS misconfigurations on Contact Form 7 endpoints",
-			"Developed working PoC exploits demonstrating real-world exploitability",
-			"Documented findings in a structured security assessment report",
+			"Confirmed two CORS misconfigurations with proof-of-concept requests",
+			"Documented both findings in a security assessment report",
 		],
 		tags: ["Burp Suite Professional", "Manual Testing"],
 	},

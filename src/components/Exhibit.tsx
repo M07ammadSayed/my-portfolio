@@ -9,12 +9,18 @@ export default function Exhibit() {
 	const { file, finding, lines, mark, annotation, note } = exhibit;
 
 	return (
-		<figure className="m-0 min-w-0 max-w-full border border-[var(--hairline)] bg-[var(--panel)]">
+		<figure
+			data-install-avoid=""
+			className="m-0 min-w-0 max-w-full border border-[var(--hairline)] bg-[var(--panel)]"
+		>
 			<figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--hairline)] px-4 py-3">
-				<span className="mono truncate text-[11px] text-[var(--ink-3)]">
+				{/* The path is the finding's address: it wraps onto a second line
+				    rather than losing its end to an ellipsis, which is the part
+				    that says which test file this is. */}
+				<span className="mono min-w-0 flex-1 [overflow-wrap:anywhere] text-[11px] text-[var(--ink-3)]">
 					{file}
 				</span>
-				<span className="ml-auto mono border border-[var(--accent)]/40 px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+				<span className="mono shrink-0 border border-[var(--accent)]/40 px-2 py-0.5 text-[11px] uppercase tracking-[0.13em] text-[var(--accent)]">
 					{finding.id} · {finding.severity}
 				</span>
 			</figcaption>

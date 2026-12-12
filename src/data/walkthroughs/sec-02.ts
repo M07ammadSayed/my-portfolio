@@ -21,7 +21,7 @@ const sec02: Finding = {
 	summary:
 		"The withdraw endpoint authenticated the caller, then acted on the account number in the body: it answered 200 OK with another customer's balance.",
 	lede: "The withdraw endpoint authenticated the caller, then acted on the account number in the body. This is the request, the check that was missing, and the answer after the fix.",
-	scope: "DEPI banking system · 4-person team",
+	scope: "DEPI banking system · four-person team",
 	honesty:
 		"Reconstructed from my review notes. Account numbers and balances are synthetic. The regression test at the end is mine, verbatim from the repository.",
 	proof: {

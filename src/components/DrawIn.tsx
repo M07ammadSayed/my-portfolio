@@ -39,18 +39,32 @@ export default function DrawIn({
 	children,
 	className = "",
 	delay = 0,
+	now = false,
 }: {
 	children: React.ReactNode;
 	className?: string;
 	delay?: number;
+	/**
+	 * Reveal on the first frame the stylesheet is applied instead of waiting
+	 * for an observer. For the hero, which is the first screen: the fade then
+	 * starts with the page rather than with hydration, so a slow connection
+	 * never leaves the first screen empty.
+	 */
+	now?: boolean;
 }) {
 	const { ref, shown } = useShown<HTMLDivElement>();
 	return (
 		<div
 			ref={ref}
-			data-shown={shown ? "true" : "false"}
-			style={delay ? { transitionDelay: delay + "ms" } : undefined}
-			className={"draw-in " + className}
+			data-shown={now || shown ? "true" : "false"}
+			style={
+				delay
+					? now
+						? { animationDelay: delay + "ms" }
+						: { transitionDelay: delay + "ms" }
+					: undefined
+			}
+			className={(now ? "draw-in draw-in-now " : "draw-in ") + className}
 		>
 			{children}
 		</div>

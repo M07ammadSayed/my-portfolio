@@ -4,7 +4,7 @@
 // hash of the build output, so every deployment opens a fresh cache and the
 // previous one is deleted on activate. In development it stays "dev".
 
-const BUILD_ID = "6b2dc89d817b";
+const BUILD_ID = "97d6f5d02deb";
 
 const CACHE_NAME = `ms-portfolio-${BUILD_ID}`;
 const OFFLINE_URL = "/offline";

@@ -17,7 +17,7 @@ const SKILL_CATEGORIES = [
 			"OWASP API Security Top 10",
 			"JWT Security",
 			"API Security Testing",
-			"Broken Object Level Authorization (BOLA)",
+			"Broken object-level authorization (BOLA)",
 			"SAST",
 			"DAST",
 			"Penetration Testing",
@@ -48,6 +48,7 @@ const SKILL_CATEGORIES = [
 			"Node.js",
 			"NestJS",
 			"Express.js",
+			"Java",
 			"Supabase",
 			"MongoDB",
 			"PostgreSQL",
@@ -127,7 +128,7 @@ export default function Skills() {
 								)}
 								<span
 									className={
-										"mono text-[10px] uppercase tracking-[0.14em] " +
+										"mono text-[11px] uppercase tracking-[0.13em] " +
 										(cert.status === "Active"
 											? "text-[var(--accent)]"
 											: "text-[var(--ink-3)]")

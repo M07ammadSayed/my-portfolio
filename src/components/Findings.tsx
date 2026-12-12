@@ -24,7 +24,7 @@ export default function Findings() {
 			<div className="border-t border-[var(--hairline)] pt-10 md:pt-12">
 				<div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
 					<p className="label">Findings</p>
-					<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
+					<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 						{walkthroughs.length} of {counts.closed} closed findings written up
 					</p>
 				</div>
@@ -53,7 +53,7 @@ export default function Findings() {
 				))}
 			</div>
 
-			<p className="mono mt-6 max-w-3xl text-[10.5px] leading-[1.7] text-[var(--ink-3)]">
+			<p className="mono mt-6 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
 				Every write-up here is a review of code I did not write. The finding,
 				the fix and the regression test are the part I did: I wrote the test
 				myself.

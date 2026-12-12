@@ -241,7 +241,7 @@ export default function TerminalIntro() {
 				    it on one line. At 3.1vw the line and its cursor stay inside the
 				    padding down to a 320px screen, and it lands on 13px from 420px
 				    up. */}
-				<p className="mono m-0 whitespace-pre text-[clamp(10px,3.1vw,13px)] leading-[1.9]">
+				<p className="mono m-0 whitespace-pre text-[clamp(11px,3.2vw,13px)] leading-[1.9]">
 					{LINES.map((line, index) => {
 						if (index > typed.line) return null;
 						const text =

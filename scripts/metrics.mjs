@@ -10,7 +10,7 @@
  *    reference manifest (which includes shared and error chunks the router
  *    pulls in), and the async chunks in react-loadable-manifest.json. The set
  *    was checked against a real page load: the same eleven files, no more.
- *  - css: every stylesheet the build emits for the route.
+ *  - css: every stylesheet the build emits.
  *  - contrast: the worst text ratio on the page, computed over every ink token
  *    against every surface token with the WCAG 2.1 formula. Not the best pair:
  *    the worst one, because that is the one a reader can fail on.
@@ -235,7 +235,7 @@ const measured = {
 	cssKb: +(cssBytes / 1024).toFixed(1),
 	files: framework.length + app.length + cssFiles.length,
 	measuredAt: new Date().toISOString().slice(0, 10),
-	source: "gzipped, every script and stylesheet this route loads",
+	source: "home page JS and build CSS, gzipped",
 };
 
 const verify = process.argv.includes("--verify");

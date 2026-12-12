@@ -7,7 +7,7 @@ const services = [
 	{
 		title: "API Security Assessment",
 		description:
-			"Testing of REST and GraphQL APIs against the OWASP API Top 10: BOLA, broken auth, and data exposure.",
+			"Testing of REST and GraphQL APIs against the OWASP API Top 10: broken object-level authorization (BOLA), broken authentication, and data exposure.",
 	},
 	{
 		title: "Secure Code Review",
@@ -23,12 +23,12 @@ const services = [
 
 const notes = [
 	{
-		label: "Platform presence",
-		body: "Consulting profiles on Upwork and Freelancer.com, scoped around AppSec service pricing for API assessments and code reviews.",
+		label: "Consulting focus",
+		body: "I offer API security assessments and secure code reviews.",
 	},
 	{
 		label: "Applied security work",
-		body: "Hands-on offensive work through independent research, including a full black-box penetration test of a live application.",
+		body: "My independent security work includes an authorized black-box penetration test of a WordPress/WooCommerce e-commerce app.",
 	},
 ];
 
@@ -51,7 +51,7 @@ export default function Experience() {
 							Independent AppSec Consultant
 						</h3>
 						<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)]">
-							&lt;0xMS /&gt; · Freelance
+							Freelance
 						</span>
 					</div>
 

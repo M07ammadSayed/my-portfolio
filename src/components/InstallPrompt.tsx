@@ -48,12 +48,23 @@ export default function InstallPrompt() {
 	}, []);
 
 	useEffect(() => {
-		const section = document.getElementById("finding");
-		if (!section) return;
+		// Everything the offer must not sit on top of: the walkthrough, and the
+		// code exhibit in the hero, which fills the same corner of a phone
+		// screen before the walkthrough is reached. Any of them on screen is
+		// enough to make the offer step aside.
+		const avoided = Array.from(
+			document.querySelectorAll("[data-install-avoid], #finding"),
+		);
+		if (avoided.length === 0) return;
+		const onScreen = new Set<Element>();
 		const watcher = new IntersectionObserver((entries) => {
-			for (const entry of entries) setCovered(entry.isIntersecting);
+			for (const entry of entries) {
+				if (entry.isIntersecting) onScreen.add(entry.target);
+				else onScreen.delete(entry.target);
+			}
+			setCovered(onScreen.size > 0);
 		});
-		watcher.observe(section);
+		for (const element of avoided) watcher.observe(element);
 		return () => watcher.disconnect();
 	}, []);
 

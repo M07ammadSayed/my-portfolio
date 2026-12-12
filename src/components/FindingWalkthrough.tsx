@@ -55,10 +55,10 @@ function Frame({
 	return (
 		<div className="flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)]">
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-[var(--hairline)] px-4 py-2.5 md:px-5">
-				<span className="mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
+				<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 					{caption}
 				</span>
-				<span className="mono ml-auto flex items-center gap-2.5 text-[10px] uppercase tracking-[0.14em]">
+				<span className="mono ml-auto flex items-center gap-2.5 text-[11px] uppercase tracking-[0.13em]">
 					{chip ? (
 						<span className="border border-[var(--hairline-2)] px-2 py-0.5 text-[var(--ink-2)]">
 							{chip}
@@ -72,7 +72,7 @@ function Frame({
 			<div className="flex-1 px-4 py-4 md:px-5 md:py-5">{children}</div>
 			{note ? (
 				<div className="border-t border-[var(--hairline)] px-4 py-2.5 md:px-5">
-					<p className="mono break-words text-[10.5px] leading-[1.65] text-[var(--ink-3)]">
+					<p className="mono break-words text-[11.5px] leading-[1.65] text-[var(--ink-3)]">
 						{note}
 					</p>
 				</div>
@@ -112,7 +112,7 @@ function RequestPanel({ step, f }: PanelProps) {
 						<span data-packet="request" className="text-[var(--ink)]">
 							&quot;accountNumber&quot;: &quot;{f.demo.requestedAccount}&quot;
 						</span>
-						<span className="ml-auto text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+						<span className="ml-auto text-[11px] uppercase tracking-[0.13em] text-[var(--accent)]">
 							customer B
 						</span>
 					</div>
@@ -543,10 +543,17 @@ export default function FindingWalkthrough({
 			section.style.setProperty("--dock-first", dockHeights[0] + "px");
 		};
 		if (isDocked()) measureDock();
-		// The reading line is the tallest band, so a boundary between two beats
-		// cannot make the console flicker: the band under it may be shorter
-		// than this, but never taller.
-		const dockMax = dockHeights.length ? Math.max(...dockHeights) : 420;
+		// The beat the docked console is on. The rule is the one a reader would
+		// state: the console shows the beat whose text sits directly beneath
+		// it, and when no beat is beneath it, it keeps the one it was on. Each
+		// beat is tested against the band its own console would draw, so the
+		// answer for a beat cannot change when that beat becomes the one on
+		// screen: no flicker at a boundary, and no skipping a beat whose
+		// console is taller than the one before it.
+		let dockedBeat = -1;
+		// The band the console is painting this frame, in px from the top of the
+		// screen: the docked selection writes it, and the panel reads it.
+		let dockBand = 0;
 
 		const measure = () => {
 			frame = 0;
@@ -562,12 +569,14 @@ export default function FindingWalkthrough({
 			// edge is a constant, not something to read off a rect that this
 			// same frame is about to move. Reading the rect would compare the
 			// beats against where the console was one frame ago.
-			const dockBottom = docked ? DOCK_TOP + 96 + dockMax : 0;
 			const line = window.innerHeight * READING_LINE;
 			const box = section.getBoundingClientRect();
 			const rects = texts.map((el) => el.getBoundingClientRect());
 			const contentTops = bodies.map(
 				(el) => el.getBoundingClientRect().top,
+			);
+			const contentBottoms = bodies.map(
+				(el) => el.getBoundingClientRect().bottom,
 			);
 
 			// One number drives everything: s, the reader's position in beats.
@@ -582,13 +591,53 @@ export default function FindingWalkthrough({
 				// being read is the first one whose text is below the console, not
 				// the last one to have crossed a line: that one is behind the
 				// console, where nobody can see it.
-				let idx = COUNT - 1;
-				for (let i = 0; i < COUNT; i += 1) {
-					if (contentTops[i] > dockBottom) {
-						idx = i;
-						break;
+				const bandFor = (i: number) =>
+					DOCK_TOP + 96 + (dockHeights[i] ?? 420);
+				// The band the console paints for a beat, which is its own content
+				// height unless that would uncover the beat just before it: while
+				// the previous beat's text is still above the shorter band, the
+				// taller one is kept. That is what stops the console naming a beat
+				// while the beat before it is the text under the band.
+				const heldBand = (i: number) => {
+					const own = bandFor(i);
+					if (i === 0) return own;
+					return contentBottoms[i - 1] > own
+						? Math.max(own, bandFor(i - 1))
+						: own;
+				};
+				// The beat the reader is on is the one whose text the band's lower
+				// edge is inside: its block has started and has not finished. The
+				// band the edge belongs to is the one the console paints for that
+				// beat, so the answer is settled by trying the candidate's own band
+				// until it stops moving. While the edge sits in the gap between two
+				// blocks no beat's text is under it, and the console keeps the beat
+				// it was already on.
+				let idx = dockedBeat;
+				if (idx === -1) {
+					// First measurement: the last block that has started, so
+					// landing mid-section shows the beat being read.
+					idx = 0;
+					for (let i = 0; i < COUNT; i += 1) {
+						if (contentTops[i] <= bandFor(i)) idx = i;
 					}
 				}
+				for (let pass = 0; pass < 3; pass += 1) {
+					const band = heldBand(idx);
+					let next = -1;
+					for (let i = 0; i < COUNT; i += 1) {
+						if (
+							contentTops[i] <= band &&
+							contentBottoms[i] > band
+						) {
+							next = i;
+							break;
+						}
+					}
+					if (next === -1 || next === idx) break;
+					idx = next;
+				}
+				dockedBeat = idx;
+				dockBand = heldBand(idx);
 				s = idx;
 			} else {
 				let below = 0;
@@ -640,8 +689,11 @@ export default function FindingWalkthrough({
 				clamp01((line - box.top) / Math.max(box.height, 1)).toFixed(4),
 			);
 			section.style.setProperty("--pin", pin.toFixed(1) + "px");
-			if (docked && dockHeights[current] !== undefined) {
-				section.style.setProperty("--dock-h", dockHeights[current] + "px");
+			if (docked && dockBand > 0) {
+				section.style.setProperty(
+					"--dock-h",
+					dockBand - DOCK_TOP - 96 + "px",
+				);
 			}
 
 			// The packet. Its position is a function of s like everything else

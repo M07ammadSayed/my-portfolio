@@ -16,7 +16,7 @@ export const exhibit = {
 		id: "SEC-02",
 		name: "Broken object-level authorization",
 		severity: "Critical",
-		scope: "DEPI banking system · 4-person team",
+		scope: "DEPI banking system · four-person team",
 	},
 	lines: [
  {

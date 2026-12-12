@@ -1,3 +1,5 @@
+import { breadcrumbList, serializeJsonLd } from "@/lib/structured-data";
+import { TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,6 +54,7 @@ export async function generateMetadata({
 						images: [
 							{
 								url: "/og-image.png",
+								type: "image/png",
 								width: 1200,
 								height: 630,
 								alt: `${finding.id}: ${finding.name}, the marked assertion from the regression test.`,
@@ -61,6 +64,8 @@ export async function generateMetadata({
 				: {}),
 		},
 		twitter: {
+			site: TWITTER_HANDLE,
+			creator: TWITTER_HANDLE,
 			card: finding.id === exhibit.finding.id ? "summary_large_image" : "summary",
 			title,
 			description: finding.summary,
@@ -73,19 +78,29 @@ export default async function FindingPage({ params }: PageProps) {
 	const finding = bySlug(slug);
 	if (!finding) notFound();
 
+	const path = `/findings/${finding.slug}`;
+	const url = `${BASE}${path}`;
+	const breadcrumbs = breadcrumbList([
+		{ name: "Home", path: "/" },
+		{ name: "Findings", path: "/findings" },
+		{ name: finding.id, path },
+	]);
 	const jsonLd = {
 		"@context": "https://schema.org",
-		"@type": "TechArticle",
+		"@type": ["Article", "TechArticle"],
 		headline: `${finding.id}: ${finding.name}`,
 		description: finding.summary,
-		url: `${BASE}/findings/${finding.slug}`,
+		url,
+		mainEntityOfPage: url,
+		...(finding.id === exhibit.finding.id ? { image: `${BASE}/og-image.png` } : {}),
 		author: {
 			"@type": "Person",
+			"@id": `${BASE}/#person`,
 			name: "Muhammad Sayyid",
 			url: BASE,
 			jobTitle: "Application Security Engineer",
 		},
-		isPartOf: { "@type": "WebSite", url: BASE, name: "Muhammad Sayyid" },
+		isPartOf: { "@id": `${BASE}/#website` },
 	};
 
 	return (
@@ -95,7 +110,7 @@ export default async function FindingPage({ params }: PageProps) {
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
-					className="mono flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]"
+					className="mono flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]"
 				>
 					<Link href="/" className="inline-flex items-center transition-colors hover:text-[var(--ink-2)]">
 						Home
@@ -131,10 +146,14 @@ export default async function FindingPage({ params }: PageProps) {
 			</div>
 
 			<Footer />
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+			/>
 
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
 			/>
 		</PageManager>
 	);

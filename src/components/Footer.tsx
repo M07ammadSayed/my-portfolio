@@ -37,9 +37,8 @@ export default function Footer() {
 						Let&apos;s talk AppSec.
 					</h2>
 					<p className="mt-4 max-w-md text-[14px] leading-[1.7] text-[var(--ink-2)]">
-						Open to application security roles. I find the
-						vulnerabilities before attackers do, and I leave the fix
-						and the test behind.
+						Open to application security roles. The SEC-02 write-up shows
+						the fix and the regression test I wrote.
 					</p>
 
 					<ul className="m-0 mt-8 list-none p-0">
@@ -70,7 +69,7 @@ export default function Footer() {
 
 				<DrawIn delay={100}>
 					<MetricsRail />
-					<p className="mono mt-4 text-[10px] leading-[1.7] text-[var(--ink-3)]">
+					<p className="mono mt-4 text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
 						The three figures in the rail above are measured from the
 						build. Nothing there is typed in by hand.
 					</p>
@@ -78,10 +77,10 @@ export default function Footer() {
 			</div>
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
-				<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
+				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 					© {new Date().getFullYear()} Muhammad Sayyid
 				</p>
-				<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
+				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 					Next.js · deployed on Vercel
 				</p>
 			</div>

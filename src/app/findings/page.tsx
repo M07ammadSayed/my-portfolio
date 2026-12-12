@@ -1,3 +1,5 @@
+import { breadcrumbList, serializeJsonLd } from "@/lib/structured-data";
+import { TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageManager from "@/components/PageManager";
@@ -10,6 +12,10 @@ import { walkthroughs } from "@/data/walkthroughs";
 const BASE = "https://muhammadsayyid.vercel.app";
 
 const TITLE = "Findings | Muhammad Sayyid";
+const breadcrumbs = breadcrumbList([
+	{ name: "Home", path: "/" },
+	{ name: "Findings", path: "/findings" },
+]);
 const DESCRIPTION =
 	"Security findings from code review and penetration testing, written up in full: the request, the check that was missing, the fix, and the test that holds it.";
 
@@ -26,6 +32,7 @@ export const metadata: Metadata = {
 		images: [
 			{
 				url: "/og-image.png",
+				type: "image/png",
 				width: 1200,
 				height: 630,
 				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
@@ -33,6 +40,8 @@ export const metadata: Metadata = {
 		],
 	},
 	twitter: {
+		site: TWITTER_HANDLE,
+		creator: TWITTER_HANDLE,
 		card: "summary_large_image",
 		title: TITLE,
 		description: DESCRIPTION,
@@ -55,7 +64,7 @@ export default function FindingsIndex() {
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
-					className="mono flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]"
+					className="mono flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]"
 				>
 					<Link href="/" className="inline-flex items-center transition-colors hover:text-[var(--ink-2)]">
 						Home
@@ -88,7 +97,7 @@ export default function FindingsIndex() {
 					))}
 				</div>
 
-				<p className="mono mt-8 max-w-3xl text-[10.5px] leading-[1.7] text-[var(--ink-3)]">
+				<p className="mono mt-8 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
 					Severity is mine, rated during the review. Account numbers, balances
 					and payloads in the write-ups are synthetic, and each page says so
 					where they appear.
@@ -96,6 +105,10 @@ export default function FindingsIndex() {
 			</div>
 
 			<Footer />
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }}
+			/>
 		</PageManager>
 	);
 }
