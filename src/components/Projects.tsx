@@ -31,7 +31,7 @@ const projects: Project[] = [
 		desc: "Java 21 / Spring Boot 3.5 transaction system. I ran the security review of the codebase before merge.",
 		bullets: [
 			"Caught missing ownership checks on the withdraw and transfer endpoints (broken object-level authorization)",
-			"Found a passwordHash leak in an admin endpoint, plus 403-vs-404 account enumeration",
+			"Found a passwordHash leak in an admin endpoint, plus an account-enumeration oracle in the close endpoint's status codes",
 			"Every finding went into the regression suite so a fix could not silently regress",
 		],
 		tags: ["Java 21", "Spring Boot 3.5", "Secure Code Review", "BOLA"],
