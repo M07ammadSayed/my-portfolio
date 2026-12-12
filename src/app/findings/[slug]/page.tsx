@@ -8,8 +8,9 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import FindingWalkthrough from "@/components/FindingWalkthrough";
 import FindingArticle from "@/components/FindingArticle";
+import WriteUp from "@/components/WriteUp";
 import { exhibit } from "@/data/exhibit";
-import { bySlug, walkthroughs } from "@/data/walkthroughs";
+import { allFindings, bySlug, isWriteUp } from "@/data/walkthroughs";
 
 const BASE = "https://muhammadsayyid.vercel.app";
 
@@ -22,7 +23,7 @@ const BASE = "https://muhammadsayyid.vercel.app";
  * homepage: there is one write-up and two places that show it.
  */
 export function generateStaticParams() {
-	return walkthroughs.map((finding) => ({ slug: finding.slug }));
+	return allFindings.map((finding) => ({ slug: finding.slug }));
 }
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -129,18 +130,24 @@ export default async function FindingPage({ params }: PageProps) {
 			</div>
 
 			{/* The write-up itself. The headline inside it is this page's h1. */}
-			<FindingWalkthrough
-				finding={finding}
-				level={1}
-				followed={Boolean(finding.article)}
-			/>
+			{isWriteUp(finding) ? (
+				<WriteUp finding={finding} />
+			) : (
+				<>
+					<FindingWalkthrough
+						finding={finding}
+						level={1}
+						followed={Boolean(finding.article)}
+					/>
 
-			{/* The long-form record under the console, for the finding that has
-			    one. A finding without an article is still a whole page: the
-			    console is the walkthrough, and this section simply is not there. */}
-			{finding.article ? (
-				<FindingArticle blocks={finding.article} id="write-up" />
-			) : null}
+					{/* The long-form record under the console, for the finding that has
+					    one. A finding without an article is still a whole page: the
+					    console is the walkthrough, and this section simply is not there. */}
+					{finding.article ? (
+						<FindingArticle blocks={finding.article} id="write-up" />
+					) : null}
+				</>
+			)}
 
 			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
 				<Link

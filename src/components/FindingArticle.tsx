@@ -135,10 +135,13 @@ function CodeBlock({
 export default function FindingArticle({
 	blocks,
 	id,
+	title = "The finding in full",
 }: {
 	blocks: ArticleBlock[];
 	/** Anchor for the page, so the write-up can be linked to directly. */
 	id?: string;
+	/** The section's own heading. A write-up that covers more than one finding says so. */
+	title?: string;
 }) {
 	return (
 		<section
@@ -152,7 +155,7 @@ export default function FindingArticle({
 					id="write-up-title"
 					className="mt-3 text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--ink)]"
 				>
-					The finding in full
+					{title}
 				</h2>
 			</div>
 
@@ -176,6 +179,15 @@ export default function FindingArticle({
 								>
 									{inline(block.text)}
 								</p>
+							);
+						case "h4":
+							return (
+								<h4
+									key={i}
+									className="mt-8 text-[clamp(1.02rem,1.5vw,1.15rem)] font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--ink)]"
+								>
+									{block.text}
+								</h4>
 							);
 						case "list":
 							return (

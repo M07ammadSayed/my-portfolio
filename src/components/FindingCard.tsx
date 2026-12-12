@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Finding } from "@/data/walkthroughs/types";
+import type { FindingSummary } from "@/data/walkthroughs/types";
 
 /**
  * One finding, as a card: the id, the severity, the headline, and one line of
@@ -25,7 +25,7 @@ export default function FindingCard({
 	finding,
 	level = 3,
 }: {
-	finding: Finding;
+	finding: FindingSummary;
 	/** 2 on the findings index, where the page's h1 is the only heading above it. */
 	level?: 2 | 3;
 }) {

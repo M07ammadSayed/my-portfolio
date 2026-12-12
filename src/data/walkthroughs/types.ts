@@ -74,6 +74,8 @@ export type ArticleBlock =
 	| { kind: "p"; text: string }
 	/** A section heading inside the article. */
 	| { kind: "h"; text: string }
+	/** A sub-heading under one of those sections. */
+	| { kind: "h4"; text: string }
 	| { kind: "list"; items: string[] }
 	/** A code block: the file it is quoted from, where in the history, and its lines. */
 	| { kind: "code"; file?: string; note?: string; lines: string[] };
@@ -84,6 +86,42 @@ export type TraceStep = {
 	detail: string;
 	state: "ok" | "missing";
 };
+
+/**
+ * A finding written up without the console.
+ *
+ * The console walks one request through six beats, so it fits one finding at a
+ * time. A write-up that covers more than one finding is prose and code only,
+ * and it keeps the same article blocks the console page carries underneath it.
+ */
+export type WriteUp = {
+	/** The finding's id in the assessment, e.g. SEC-02. */
+	id: string;
+	/** The route it lives at: /findings/<slug>. */
+	slug: string;
+	/** The class of defect, as the report names it. */
+	name: string;
+	/** Critical, High, Medium or Low, as Muhammad rated it. */
+	severity: string;
+	/** The headline the page opens with. */
+	title: string;
+	/** One line for the card. */
+	summary: string;
+	/** The paragraph under the headline. */
+	lede: string;
+	/** What was assessed, and with whom. */
+	scope: string;
+	/** The honesty line that sits under the headline, verbatim. */
+	honesty: string;
+	/** The whole write-up. */
+	article: ArticleBlock[];
+};
+
+/** What a card needs. Both kinds of finding have these. */
+export type FindingSummary = Pick<
+	Finding,
+	"id" | "slug" | "name" | "severity" | "title" | "summary" | "scope"
+>;
 
 /** Where the regression test lives and what the marked line asserts. */
 export type Proof = {

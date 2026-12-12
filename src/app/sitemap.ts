@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { walkthroughs } from "@/data/walkthroughs";
+import { allFindings } from "@/data/walkthroughs";
 
 const BASE = "https://muhammadsayyid.vercel.app";
 
@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			changeFrequency: "monthly",
 			priority: 0.8,
 		},
-		...walkthroughs.map((finding) => ({
+		...allFindings.map((finding) => ({
 			url: `${BASE}/findings/${finding.slug}`,
 			lastModified: new Date(),
 			changeFrequency: "yearly" as const,

@@ -7,7 +7,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import FindingCard from "@/components/FindingCard";
 import counts from "@/data/findings";
-import { walkthroughs } from "@/data/walkthroughs";
+import { allFindings } from "@/data/walkthroughs";
 
 const BASE = "https://muhammadsayyid.vercel.app";
 
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 export default function FindingsIndex() {
-	const unwritten = Math.max(counts.closed - walkthroughs.length, 0);
+	const unwritten = Math.max(counts.closed - allFindings.length, 0);
 
 	return (
 		<PageManager>
@@ -75,7 +75,7 @@ export default function FindingsIndex() {
 
 				<p className="label mt-10">Findings</p>
 				<h1 className="mt-3 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
-					One of six, written up in full.
+					{allFindings.length} of {counts.closed}, written up in full.
 				</h1>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
 					Each of these is a review of code I did not write. The write-up is
@@ -89,10 +89,10 @@ export default function FindingsIndex() {
 				<div
 					className={
 						"mt-10 " +
-						(walkthroughs.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
+						(allFindings.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
 					}
 				>
-					{walkthroughs.map((finding) => (
+					{allFindings.map((finding) => (
 						<FindingCard key={finding.slug} finding={finding} level={2} />
 					))}
 				</div>

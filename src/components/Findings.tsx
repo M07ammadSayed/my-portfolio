@@ -1,5 +1,5 @@
 import counts from "@/data/findings";
-import { walkthroughs } from "@/data/walkthroughs";
+import { allFindings } from "@/data/walkthroughs";
 import FindingCard from "./FindingCard";
 
 /**
@@ -13,7 +13,7 @@ import FindingCard from "./FindingCard";
  * in JavaScript.
  */
 export default function Findings() {
-	const unwritten = Math.max(counts.closed - walkthroughs.length, 0);
+	const unwritten = Math.max(counts.closed - allFindings.length, 0);
 
 	return (
 		<section
@@ -25,7 +25,7 @@ export default function Findings() {
 				<div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
 					<p className="label">Findings</p>
 					<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
-						{walkthroughs.length} of {counts.closed} closed findings written up
+						{allFindings.length} of {counts.closed} closed findings written up
 					</p>
 				</div>
 				<h2
@@ -45,10 +45,10 @@ export default function Findings() {
 
 			<div
 				className={
-					"mt-8 " + (walkthroughs.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
+					"mt-8 " + (allFindings.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
 				}
 			>
-				{walkthroughs.map((finding) => (
+				{allFindings.map((finding) => (
 					<FindingCard key={finding.slug} finding={finding} />
 				))}
 			</div>

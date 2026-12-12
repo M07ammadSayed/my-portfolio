@@ -1,0 +1,53 @@
+import FindingArticle from "@/components/FindingArticle";
+import type { WriteUp as WriteUpData } from "@/data/walkthroughs/types";
+
+/**
+ * A finding written up without the console.
+ *
+ * The console walks one request through six beats, which is the right shape for
+ * a finding that is one request. This page covers two findings, so it is the
+ * headline and the write-up: the same head the console page opens with, in the
+ * same type, and then the same article blocks that page keeps under it.
+ *
+ * Server component, no script. The headline inside it is the page's h1.
+ */
+export default function WriteUp({ finding }: { finding: WriteUpData }) {
+	return (
+		<>
+			<section
+				aria-labelledby="finding-title"
+				className="relative z-10 mx-auto max-w-6xl px-6 pb-2 pt-10 md:pt-12"
+			>
+				<div className="max-w-3xl">
+					<p className="label">{finding.id} · write-up</p>
+					<h1
+						id="finding-title"
+						className="mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]"
+					>
+						{finding.title}
+					</h1>
+					<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+						{finding.lede}
+					</p>
+					<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--ink-3)]">
+						{finding.honesty}
+					</p>
+				</div>
+			</section>
+
+			<FindingArticle
+				blocks={finding.article}
+				id="write-up"
+				title="The findings in full"
+			/>
+
+			<div className="mx-auto max-w-6xl px-6 pb-6">
+				<p className="max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
+					{finding.scope}. Both findings came out of the same review. I
+					reviewed the code before merge and rated the severities. The
+					application is not mine; the review, the ratings and the merge are.
+				</p>
+			</div>
+		</>
+	);
+}
