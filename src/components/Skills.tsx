@@ -75,6 +75,11 @@ const CERTIFICATIONS = [
 		link: "https://drive.google.com/file/d/1DJmy6_Kx5-KeB3Fbd1EdybeNpvyuQqx8/view?usp=sharing",
 	},
 	{ name: "Burp Suite Certified Practitioner (BSCP)", status: "In Progress" },
+	{
+		name: "TryHackMe — Linux PrivEsc badge",
+		status: "Earned",
+		link: "https://tryhackme.com/Kyvex/badges/linux-privesc",
+	},
 ];
 
 export default function Skills() {
@@ -126,16 +131,18 @@ export default function Skills() {
 										{cert.name}
 									</span>
 								)}
-								<span
-									className={
-										"mono text-[11px] uppercase tracking-[0.13em] " +
-										(cert.status === "Active"
-											? "text-[var(--accent)]"
-											: "text-[var(--ink-3)]")
-									}
-								>
-									{cert.status}
-								</span>
+								{cert.status && (
+									<span
+										className={
+											"mono text-[11px] uppercase tracking-[0.13em] " +
+											(cert.status === "Active"
+												? "text-[var(--accent)]"
+												: "text-[var(--ink-3)]")
+										}
+									>
+										{cert.status}
+									</span>
+								)}
 							</li>
 						</DrawIn>
 					))}
