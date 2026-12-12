@@ -87,7 +87,7 @@ export default function InstallPrompt() {
 	const visible = Boolean(deferredPrompt) && !dismissed;
 
 	return visible ? (
-		<div className="mt-16 flex flex-col gap-3 border border-[var(--hairline-2)] bg-[var(--panel)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+		<div className="mt-12 flex flex-col gap-3 border border-[var(--hairline-2)] bg-[var(--panel)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
 			<div className="min-w-0">
 				<p className="mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
 					Install
@@ -96,7 +96,7 @@ export default function InstallPrompt() {
 					Add this page to your device. It works offline.
 				</p>
 			</div>
-			<div className="flex shrink-0 items-center gap-2">
+			<div className="flex shrink-0 items-center justify-between gap-2">
 				<button
 					onClick={handleInstallClick}
 					className="border border-[var(--accent)] px-3 py-1.5 mono text-[0.7rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"

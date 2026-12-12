@@ -146,7 +146,7 @@ export default function NavBar() {
 	return (
 		<>
 			<nav
-				className="fixed top-5 left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
+				className="fixed top-[calc(1.25rem_+_env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
 				role="navigation"
 				aria-label="Main navigation"
 			>
@@ -159,7 +159,7 @@ export default function NavBar() {
 				>
 					<Link
 						href="/"
-						className="mono px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
+						className="mono inline-flex items-center px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
 						aria-label="Muhammad Sayyid, home"
 					>
 						&lt;0xMS /&gt;
@@ -222,7 +222,7 @@ export default function NavBar() {
 								onClick={() => setIsMobileMenuOpen(false)}
 								className="fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
 							/>
-							<div className="fixed top-20 left-1/2 z-[9999] flex w-[90%] -translate-x-1/2 flex-col gap-0.5 border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
+							<div className="fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
 								{NAV_ITEMS.map((item) => (
 									<a
 										key={item}

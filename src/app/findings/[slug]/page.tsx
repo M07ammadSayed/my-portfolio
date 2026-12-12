@@ -97,13 +97,13 @@ export default async function FindingPage({ params }: PageProps) {
 					aria-label="Breadcrumb"
 					className="mono flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]"
 				>
-					<Link href="/" className="transition-colors hover:text-[var(--ink-2)]">
+					<Link href="/" className="inline-flex items-center transition-colors hover:text-[var(--ink-2)]">
 						Home
 					</Link>
 					<span aria-hidden="true">/</span>
 					<Link
 						href="/findings"
-						className="transition-colors hover:text-[var(--ink-2)]"
+						className="inline-flex items-center transition-colors hover:text-[var(--ink-2)]"
 					>
 						Findings
 					</Link>

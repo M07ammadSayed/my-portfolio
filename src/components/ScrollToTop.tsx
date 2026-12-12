@@ -37,7 +37,7 @@ export default function ScrollToTop() {
 			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 			tabIndex={visible ? 0 : -1}
 			className={
-				"group fixed bottom-8 right-8 z-[90] flex h-11 w-11 items-center justify-center bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 " +
+				"group fixed bottom-[max(2rem,env(safe-area-inset-bottom))] right-8 z-[90] flex h-11 w-11 items-center justify-center bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 " +
 				(visible ? "opacity-100" : "pointer-events-none opacity-0")
 			}
 		>

@@ -29,7 +29,7 @@ const channels = [
 
 export default function Footer() {
 	return (
-		<footer id="contact" className="relative z-20 mx-auto max-w-6xl px-6 pb-16 pt-24 md:pt-32">
+		<footer id="contact" className="relative z-20 mx-auto max-w-6xl px-6 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 md:pt-32">
 			<div className="rule" />
 			<div className="mt-14 grid gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
 				<DrawIn>
@@ -80,7 +80,7 @@ export default function Footer() {
 
 			<InstallPrompt />
 
-			<div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
+			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
 				<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
 					© {new Date().getFullYear()} Muhammad Sayyid
 				</p>
