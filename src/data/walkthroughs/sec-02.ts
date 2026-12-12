@@ -24,7 +24,7 @@ const sec02: Finding = {
 	summary:
 		"The money endpoints authenticated the caller, then acted on the account number in the body, so any customer could move money out of any other customer's account.",
 	lede: "The money endpoints read an account number from the request body and acted on it without ever comparing that account to the customer who sent the request. Any authenticated customer could withdraw from, transfer out of, deposit into or close any other customer's account by typing its number. The caller was authenticated on every request and never authorized for the account.",
-	scope: "DEPI capstone · Biscuit Bank banking API",
+	scope: "DEPI capstone · banking API",
 	honesty:
 		"Account numbers and balances in the walkthrough are synthetic, and the trace is a reconstruction from my review of PR #28. The code in the write-up below is quoted from the repository at the commits named under each block.",
 	proof: {

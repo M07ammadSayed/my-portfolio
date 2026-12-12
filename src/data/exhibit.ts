@@ -16,7 +16,7 @@ export const exhibit = {
 		id: "SEC-02",
 		name: "Broken object-level authorization",
 		severity: "Critical",
-		scope: "DEPI capstone · Biscuit Bank banking API",
+		scope: "DEPI capstone · banking API",
 	},
 	lines: [
  {
