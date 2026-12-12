@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { Github, Linkedin, Menu, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
@@ -25,6 +26,14 @@ export default function NavBar() {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [isScrolled, setIsScrolled] = useState(false);
 
+	// The nav is shared by every page. On any page but the homepage the
+	// sections it names are not here, so the link has to carry the reader back
+	// to the homepage and then to the section: a link that goes nowhere is
+	// worse than no link at all.
+	const pathname = usePathname();
+	const onHome = pathname === "/";
+	const hrefFor = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+
 	useEffect(() => {
 		setMounted(true);
 	}, []);
@@ -44,6 +53,9 @@ export default function NavBar() {
 
 	const handleNavClick = useCallback(
 		(e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+			// Only take the click over when the section is on this page.
+			// Otherwise the link is a real navigation and has to be left alone.
+			if (!document.getElementById(id)) return;
 			e.preventDefault();
 			setIsMobileMenuOpen(false);
 			setTimeout(() => {
@@ -61,7 +73,16 @@ export default function NavBar() {
 	// The active item is the section the reading line is inside, in either
 	// scroll direction. It is measured on every scroll rather than from an
 	// IntersectionObserver ratio, which a tall section can never satisfy.
+	// Off the homepage there is nothing to measure: the page names where the
+	// reader is itself, so the finding pages mark the finding part of the site
+	// and every other page marks nothing.
 	useEffect(() => {
+		if (onHome) return;
+		setActiveSection(pathname.startsWith("/findings") ? "finding" : "");
+	}, [onHome, pathname]);
+
+	useEffect(() => {
+		if (!onHome) return;
 		let frame = 0;
 		let targets: HTMLElement[] = [];
 
@@ -119,7 +140,7 @@ export default function NavBar() {
 			window.removeEventListener("resize", request);
 			window.removeEventListener("hashchange", request);
 		};
-	}, []);
+	}, [onHome]);
 
 	return (
 		<>
@@ -148,7 +169,7 @@ export default function NavBar() {
 						{NAV_ITEMS.map((item) => (
 							<a
 								key={item}
-								href={`#${item}`}
+								href={hrefFor(item)}
 								onClick={(e) => handleNavClick(e, item)}
 								aria-current={activeSection === item ? "true" : undefined}
 								className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-200 ${
@@ -205,7 +226,7 @@ export default function NavBar() {
 								{NAV_ITEMS.map((item) => (
 									<a
 										key={item}
-										href={`#${item}`}
+										href={hrefFor(item)}
 										onClick={(e) => {
 											handleNavClick(e, item);
 											setIsMobileMenuOpen(false);

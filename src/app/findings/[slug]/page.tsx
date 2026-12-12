@@ -1,0 +1,141 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import PageManager from "@/components/PageManager";
+import NavBar from "@/components/NavBar";
+import Footer from "@/components/Footer";
+import FindingWalkthrough from "@/components/FindingWalkthrough";
+import { exhibit } from "@/data/exhibit";
+import { bySlug, walkthroughs } from "@/data/walkthroughs";
+
+const BASE = "https://muhammadsayyid.vercel.app";
+
+/**
+ * One finding's permanent page.
+ *
+ * The homepage walks through the featured finding inline; this is where that
+ * finding, and every later one, actually lives. Both render the same
+ * component from the same data, so the page can never be a staler copy of the
+ * homepage: there is one write-up and two places that show it.
+ */
+export function generateStaticParams() {
+	return walkthroughs.map((finding) => ({ slug: finding.slug }));
+}
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({
+	params,
+}: PageProps): Promise<Metadata> {
+	const { slug } = await params;
+	const finding = bySlug(slug);
+	if (!finding) return {};
+
+	const title = `${finding.id}: ${finding.name} | Muhammad Sayyid`;
+	const url = `${BASE}/findings/${finding.slug}`;
+
+	return {
+		title,
+		description: finding.summary,
+		alternates: { canonical: url },
+		openGraph: {
+			title,
+			description: finding.summary,
+			url,
+			siteName: "Muhammad Sayyid",
+			type: "article",
+			// The site's card shows the SEC-02 test, so only that finding may
+			// carry it. A later finding without a card of its own shows none
+			// rather than someone else's code.
+			...(finding.id === exhibit.finding.id
+				? {
+						images: [
+							{
+								url: "/og-image.png",
+								width: 1200,
+								height: 630,
+								alt: `${finding.id}: ${finding.name}, the marked assertion from the regression test.`,
+							},
+						],
+					}
+				: {}),
+		},
+		twitter: {
+			card: finding.id === exhibit.finding.id ? "summary_large_image" : "summary",
+			title,
+			description: finding.summary,
+		},
+	};
+}
+
+export default async function FindingPage({ params }: PageProps) {
+	const { slug } = await params;
+	const finding = bySlug(slug);
+	if (!finding) notFound();
+
+	const jsonLd = {
+		"@context": "https://schema.org",
+		"@type": "TechArticle",
+		headline: `${finding.id}: ${finding.name}`,
+		description: finding.summary,
+		url: `${BASE}/findings/${finding.slug}`,
+		author: {
+			"@type": "Person",
+			name: "Muhammad Sayyid",
+			url: BASE,
+			jobTitle: "Application Security Engineer",
+		},
+		isPartOf: { "@type": "WebSite", url: BASE, name: "Muhammad Sayyid" },
+	};
+
+	return (
+		<PageManager>
+			<NavBar />
+
+			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
+				<nav
+					aria-label="Breadcrumb"
+					className="mono flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]"
+				>
+					<Link href="/" className="transition-colors hover:text-[var(--ink-2)]">
+						Home
+					</Link>
+					<span aria-hidden="true">/</span>
+					<Link
+						href="/findings"
+						className="transition-colors hover:text-[var(--ink-2)]"
+					>
+						Findings
+					</Link>
+					<span aria-hidden="true">/</span>
+					<span className="text-[var(--ink-2)]">{finding.id}</span>
+				</nav>
+			</div>
+
+			{/* The write-up itself. The headline inside it is this page's h1. */}
+			<FindingWalkthrough finding={finding} level={1} />
+
+			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
+				<Link
+					href="/findings"
+					className="mono group inline-flex items-center gap-2 text-[11px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+				>
+					<span
+						aria-hidden="true"
+						className="transition-transform duration-300 group-hover:-translate-x-1"
+					>
+						←
+					</span>
+					All findings
+				</Link>
+			</div>
+
+			<Footer />
+
+			<script
+				type="application/ld+json"
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+			/>
+		</PageManager>
+	);
+}

@@ -1,6 +1,8 @@
 import nextDynamic from "next/dynamic";
 import PageManager from "@/components/PageManager";
 import NavBar from "@/components/NavBar";
+import Findings from "@/components/Findings";
+import { featured } from "@/data/walkthroughs";
 import Link from "next/link";
 
 const Hero = nextDynamic(() => import("@/components/Hero"), { ssr: true });
@@ -22,7 +24,8 @@ export default function Portfolio() {
 			<Hero />
 			<Skills />
 			<Experience />
-			<FindingWalkthrough />
+			<FindingWalkthrough finding={featured} permalink />
+			<Findings />
 			<Projects />
 			<Footer />
 			<div style={{ display: "none" }}>

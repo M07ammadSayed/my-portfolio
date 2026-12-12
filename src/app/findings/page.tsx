@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageManager from "@/components/PageManager";
+import NavBar from "@/components/NavBar";
+import Footer from "@/components/Footer";
+import FindingCard from "@/components/FindingCard";
+import counts from "@/data/findings";
+import { walkthroughs } from "@/data/walkthroughs";
+
+const BASE = "https://muhammadsayyid.vercel.app";
+
+const TITLE = "Findings | Muhammad Sayyid";
+const DESCRIPTION =
+	"Security findings from code review and penetration testing, each written up in full: the request, the check that was missing, the fix, and the test that holds it.";
+
+export const metadata: Metadata = {
+	title: TITLE,
+	description: DESCRIPTION,
+	alternates: { canonical: `${BASE}/findings` },
+	openGraph: {
+		title: TITLE,
+		description: DESCRIPTION,
+		url: `${BASE}/findings`,
+		siteName: "Muhammad Sayyid",
+		type: "website",
+	},
+	twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+};
+
+export default function FindingsIndex() {
+	const unwritten = Math.max(counts.closed - walkthroughs.length, 0);
+
+	return (
+		<PageManager>
+			<NavBar />
+
+			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
+				<nav
+					aria-label="Breadcrumb"
+					className="mono flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]"
+				>
+					<Link href="/" className="transition-colors hover:text-[var(--ink-2)]">
+						Home
+					</Link>
+					<span aria-hidden="true">/</span>
+					<span className="text-[var(--ink-2)]">Findings</span>
+				</nav>
+
+				<p className="label mt-10">Findings</p>
+				<h1 className="mt-3 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
+					Every finding, written up in full.
+				</h1>
+				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+					Each of these is a review of code I did not write. The write-up is
+					the whole story of the finding: the request that carried it, the check
+					that was missing, the fix, and the test that fails if it comes back.{" "}
+					{unwritten > 0
+						? `${unwritten} of the ${counts.closed} findings closed against the assessment are still just rows in the report.`
+						: "All of them are here."}
+				</p>
+
+				<div
+					className={
+						"mt-10 " +
+						(walkthroughs.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
+					}
+				>
+					{walkthroughs.map((finding) => (
+						<FindingCard key={finding.slug} finding={finding} />
+					))}
+				</div>
+
+				<p className="mono mt-8 max-w-3xl text-[10.5px] leading-[1.7] text-[var(--ink-3)]">
+					Severity is mine, rated during the review. Account numbers, balances
+					and payloads in the write-ups are synthetic, and each page says so
+					where they appear.
+				</p>
+			</div>
+
+			<Footer />
+		</PageManager>
+	);
+}

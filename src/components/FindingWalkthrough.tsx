@@ -1,13 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
+import Link from "next/link";
 import BeatRun, { type BeatStep } from "@/components/BeatRun";
 import TypedCode from "@/components/TypedCode";
-import { exhibit } from "@/data/exhibit";
-import { beats, demo, trace, fixSnippet } from "@/data/finding";
-import findings from "@/data/findings";
+import { BEAT_ORDER, type Finding } from "@/data/walkthroughs/types";
+import counts from "@/data/findings";
 
-const COUNT = beats.length;
+const COUNT = BEAT_ORDER.length;
 const PAD = (n: number) => String(n).padStart(2, "0");
 
 /**
@@ -74,7 +74,7 @@ function Frame({
 }
 
 /* --- 01: the request ------------------------------------------------ */
-function RequestPanel({ step }: { step: number }) {
+function RequestPanel({ step, f }: PanelProps) {
 	return (
 		<Frame
 			step={step}
@@ -90,10 +90,10 @@ function RequestPanel({ step }: { step: number }) {
 					</span>
 				</div>
 				<div className="text-[var(--ink-3)]">
-					Authorization: Basic ···· {demo.caller}
+					Authorization: Basic ···· {f.demo.caller}
 				</div>
 				<div className="text-[var(--ink-3)]">
-					Content-Type: {demo.contentType}
+					Content-Type: {f.demo.contentType}
 				</div>
 			</div>
 
@@ -102,21 +102,21 @@ function RequestPanel({ step }: { step: number }) {
 					<div className="text-[var(--ink-3)]">{"{"}</div>
 					<div className="-mx-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5">
 						<span data-packet="request" className="text-[var(--ink)]">
-							&quot;accountNumber&quot;: &quot;{demo.requestedAccount}&quot;
+							&quot;accountNumber&quot;: &quot;{f.demo.requestedAccount}&quot;
 						</span>
 						<span className="ml-auto text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
 							customer B
 						</span>
 					</div>
 					<div className="text-[var(--ink-2)]">
-						&quot;amountEgp&quot;: {demo.amount}
+						&quot;amountEgp&quot;: {f.demo.amount}
 					</div>
 					<div className="text-[var(--ink-3)]">{"}"}</div>
 				</div>
 			</div>
 
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
-				The caller&apos;s own account is {demo.callerAccount}. The number in
+				The caller&apos;s own account is {f.demo.callerAccount}. The number in
 				the body is not.
 			</p>
 		</Frame>
@@ -143,7 +143,7 @@ const TRACE_RUN: BeatStep[] = [
 	{ seq: "trace-2", at: 1700, state: "missed" },
 ];
 
-function TracePanel({ step }: { step: number }) {
+function TracePanel({ step, f }: PanelProps) {
 	return (
 		<Frame
 			step={step}
@@ -155,7 +155,7 @@ function TracePanel({ step }: { step: number }) {
 			    reached, and the step that never ran never lights. The wording of
 			    every step is the review's, unchanged. */}
 			<BeatRun plan={TRACE_RUN} className="mono text-[11px]">
-				{trace.map((row, i) => {
+				{f.trace.map((row, i) => {
 					const missing = row.state === "missing";
 					return (
 						<div
@@ -206,7 +206,7 @@ const RESPONSE_RUN: BeatStep[] = [
 	{ seq: "verdict", at: 1150, state: "on" },
 ];
 
-function ResponsePanel({ step }: { step: number }) {
+function ResponsePanel({ step, f }: PanelProps) {
 	return (
 		<Frame
 			step={step}
@@ -240,7 +240,7 @@ function ResponsePanel({ step }: { step: number }) {
 					>
 						<span data-packet="response">
 							&nbsp;&nbsp;&quot;accountNumber&quot;:{" "}
-							&quot;{demo.requestedAccount}&quot;,
+							&quot;{f.demo.requestedAccount}&quot;,
 						</span>
 					</div>
 					<div
@@ -254,7 +254,7 @@ function ResponsePanel({ step }: { step: number }) {
 							data-state="on"
 							className="walk-balance"
 						>
-							{demo.balance}
+							{f.demo.balance}
 						</span>
 						,
 					</div>
@@ -288,7 +288,7 @@ function ResponsePanel({ step }: { step: number }) {
 }
 
 /* --- 04: the fix ---------------------------------------------------- */
-function FixPanel({ step }: { step: number }) {
+function FixPanel({ step, f }: PanelProps) {
 	return (
 		<Frame
 			step={step}
@@ -299,7 +299,7 @@ function FixPanel({ step }: { step: number }) {
 			{/* The statement that closes the finding writes itself as the beat
 			    arrives, so the reader watches it happen instead of reading a
 			    picture of it. The text is in the markup either way. */}
-			<TypedCode lines={fixSnippet} accentLines={3} />
+			<TypedCode lines={f.fixSnippet} accentLines={3} />
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
 				The owner is part of the lookup. A number from another customer
 				returns nothing, because there is nothing of theirs to return.
@@ -321,10 +321,10 @@ const STATUS_RUN: BeatStep[] = [
 	{ seq: "status-1-code", at: 820, state: "landed" },
 ];
 
-function StatusPanel({ step }: { step: number }) {
+function StatusPanel({ step, f }: PanelProps) {
 	const rows = [
-		{ label: "account exists, belongs to customer B", value: demo.requestedAccount },
-		{ label: "account does not exist", value: demo.unknownAccount },
+		{ label: "account exists, belongs to customer B", value: f.demo.requestedAccount },
+		{ label: "account does not exist", value: f.demo.unknownAccount },
 	];
 	return (
 		<Frame
@@ -356,7 +356,7 @@ function StatusPanel({ step }: { step: number }) {
 									data-state="landed"
 									className="walk-status-code mono text-[11.5px] text-[var(--accent)]"
 								>
-									404 {demo.error}
+									404 {f.demo.error}
 								</span>
 							</div>
 						</div>
@@ -384,24 +384,24 @@ const PROOF_RUN: BeatStep[] = [
 	{ seq: "assert-2", at: 1000, state: "passed" },
 ];
 
-function ProofPanel({ step }: { step: number }) {
+function ProofPanel({ step, f }: PanelProps) {
 	const asserts = [
 		"404, not 403, on a cross-customer withdrawal",
-		`error ${demo.error}`,
-		`the victim's balance did not move (${demo.balance})`,
+		`error ${f.demo.error}`,
+		`the victim's balance did not move (${f.demo.balance})`,
 	];
 	return (
 		<Frame
 			step={step}
 			caption="regression"
-			chip={`${exhibit.finding.id} · ${exhibit.finding.severity}`}
-			note={`${exhibit.file} · line ${exhibit.mark}. The hero shows that line; this is what it asserts.`}
+			chip={`${f.id} · ${f.severity}`}
+			note={`${f.proof.file} · line ${f.proof.mark}. ${f.proof.note}`}
 		>
 			{/* The assertions tick as the suite passes them, so the proof of the
 			    fix lands as evidence instead of as text. */}
 			<BeatRun plan={PROOF_RUN} className="walk-proof">
 				<div className="mono text-[11.5px] leading-[1.95]">
-					<div className="text-[var(--ink-3)]">{exhibit.finding.name}</div>
+					<div className="text-[var(--ink-3)]">{f.name}</div>
 					{asserts.map((line, i) => (
 						<div
 							key={line}
@@ -426,7 +426,9 @@ function ProofPanel({ step }: { step: number }) {
 	);
 }
 
-const PANELS = [
+type PanelProps = { step: number; f: Finding };
+
+const PANELS: React.ComponentType<PanelProps>[] = [
 	RequestPanel,
 	TracePanel,
 	ResponsePanel,
@@ -436,7 +438,9 @@ const PANELS = [
 ];
 
 /**
- * SEC-02, walked through. Scroll picks the beat; three of the beats then run.
+ * One finding, walked through. Scroll picks the beat; four of the beats then
+ * run. The console is the same machine for every finding: the finding decides
+ * what it says, never how it moves.
  *
  * The component writes three numbers as it scrolls: --p, how far the section
  * has travelled; --q, how far one beat has travelled past the reading line;
@@ -456,7 +460,21 @@ const PANELS = [
  * Narrow screen, or a visitor who asked for less motion: the same DOM becomes
  * one column, each beat then its console, all of it visible at once.
  */
-export default function FindingWalkthrough() {
+export default function FindingWalkthrough({
+	finding: f,
+	level = 2,
+	permalink = false,
+}: {
+	/** The finding to walk through. The console itself is the same for all. */
+	finding: Finding;
+	/** 1 on a finding's own page, where its headline is the page's h1. */
+	level?: 1 | 2;
+	/** Show the way to the finding's permanent page. Off on that page. */
+	permalink?: boolean;
+}) {
+	// The headline is the page's own heading where this section is the page.
+	const Heading = level === 1 ? "h1" : "h2";
+
 	const sectionRef = useRef<HTMLElement | null>(null);
 	const packetRef = useRef<HTMLDivElement | null>(null);
 
@@ -511,7 +529,7 @@ export default function FindingWalkthrough() {
 			const s = Math.max(0, Math.min(COUNT - 1, raw));
 			const current = Math.min(COUNT - 1, Math.round(s));
 
-			const alphas = beats.map((_, i) => {
+			const alphas = BEAT_ORDER.map((_, i) => {
 				const u = Math.min(Math.abs(s - i), 1);
 				const under = Math.pow(u, 1.8);
 				const over = Math.pow(1 - u, 1.8);
@@ -686,34 +704,33 @@ export default function FindingWalkthrough() {
 			aria-labelledby="finding-title"
 			data-live="false"
 			data-arrived="false"
-			className="walk relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28"
+			className={
+				"walk relative z-10 mx-auto max-w-6xl px-6 " +
+				(level === 1 ? "pb-20 pt-10 md:pb-28 md:pt-12" : "py-20 md:py-28")
+			}
 		>
 			<div className="walk-head max-w-3xl">
-				<p className="label">{exhibit.finding.id} · walkthrough</p>
-				<h2
+				<p className="label">{f.id} · walkthrough</p>
+				<Heading
 					id="finding-title"
 					className="mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]"
 				>
-					One request, two customers.
-				</h2>
+					{f.title}
+				</Heading>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
-					The withdraw endpoint authenticated the caller, then acted on the
-					account number in the body. This is the request, the check that was
-					missing, and the answer after the fix.
+					{f.lede}
 				</p>
 				<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--ink-3)]">
-					Reconstructed from my review notes. Account numbers and balances are
-					synthetic. The regression test at the end is verbatim from the
-					repository.
+					{f.honesty}
 				</p>
 			</div>
 
 			<div className="mt-10 flex items-center gap-4 md:mt-12">
 				<div className="walk-rail relative h-px flex-1 bg-[var(--hairline)]">
 					<div className="walk-rail-fill absolute inset-0 origin-left bg-[var(--accent)]" />
-					{beats.map((beat, i) => (
+					{BEAT_ORDER.map((id, i) => (
 						<span
-							key={beat.id}
+							key={id}
 							aria-hidden="true"
 							className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-[var(--hairline-2)]"
 							style={{ left: ((i + 1) / COUNT) * 100 + "%" }}
@@ -723,10 +740,11 @@ export default function FindingWalkthrough() {
 			</div>
 
 			<div className="walk-grid mt-8 md:mt-2">
-				{beats.map((beat, i) => {
+				{BEAT_ORDER.map((id, i) => {
 					const Panel = PANELS[i];
+					const beat = f.beats[id];
 					return (
-						<Fragment key={beat.id}>
+						<Fragment key={id}>
 							<div
 								data-beat-text=""
 								style={{ gridRow: i + 1, gridColumn: 1 }}
@@ -759,7 +777,7 @@ export default function FindingWalkthrough() {
 								<div className="walk-fade h-full">
 									<div className="walk-settle h-full">
 										<div className="walk-drift h-full">
-											<Panel step={i + 1} />
+											<Panel step={i + 1} f={f} />
 										</div>
 									</div>
 								</div>
@@ -773,7 +791,7 @@ export default function FindingWalkthrough() {
 										aria-hidden="true"
 										className="walk-packet mono"
 									>
-										{demo.requestedAccount}
+										{f.demo.requestedAccount}
 									</div>
 								) : null}
 							</figure>
@@ -784,12 +802,20 @@ export default function FindingWalkthrough() {
 
 			<div className="mt-14 border-t border-[var(--hairline)] pt-5 md:mt-6">
 				<p className="max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
-					{exhibit.finding.scope}. This is one of {findings.closed} findings
-					closed against the assessment, {findings.critical} of them rated
-					critical. I reviewed the code before merge and rated the severities.
-					The application is not mine; the review and the test are the part I
-					did.
+					{f.scope}. This is one of {counts.closed} findings closed against the
+					assessment, {counts.critical} of them rated critical. I reviewed the
+					code before merge and rated the severities. The application is not
+					mine; the review and the test are the part I did.
 				</p>
+				{permalink ? (
+					<Link
+						href={`/findings/${f.slug}`}
+						className="mono group mt-4 inline-flex items-center gap-2 text-[11px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+					>
+						<span aria-hidden="true">→</span>
+						{f.id} has a page of its own
+					</Link>
+				) : null}
 			</div>
 		</section>
 	);
