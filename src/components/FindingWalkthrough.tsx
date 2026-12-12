@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import Link from "next/link";
 import BeatRun, { type BeatStep } from "@/components/BeatRun";
+import { isDocked } from "@/components/beatArrival";
 import TypedCode from "@/components/TypedCode";
 import { BEAT_ORDER, type Finding } from "@/data/walkthroughs/types";
 import counts from "@/data/findings";
@@ -23,6 +24,13 @@ const PIN_TOP_RATIO = 0.18;
  * frame the new headline arrives and never a beat behind the words on screen.
  */
 const READING_LINE = 0.3;
+
+/**
+ * Where a docked console is held on a narrow screen: the top of the screen,
+ * with the nav's 96px kept clear inside it, so nothing scrolling past shows
+ * through above the console. The stylesheet reserves the same 516px.
+ */
+const DOCK_TOP = 0;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -457,8 +465,10 @@ const PANELS: React.ComponentType<PanelProps>[] = [
  * so a run cannot put the console a beat away from the text being read.
  *
  * Wide screen: the console holds position and the beats cross-fade beside it.
- * Narrow screen, or a visitor who asked for less motion: the same DOM becomes
- * one column, each beat then its console, all of it visible at once.
+ * Narrow screen: the console docks to the top of the screen and the beats pass
+ * beneath it, or, where there is not enough height for both, the same DOM
+ * becomes one column with a rail marking each beat. A visitor who asked for
+ * less motion gets that column with every console on the page.
  */
 export default function FindingWalkthrough({
 	finding: f,
@@ -504,6 +514,16 @@ export default function FindingWalkthrough({
 
 			// Read everything first, then write. The writes below are custom
 			// properties and attributes, so they never invalidate the reads.
+			// Where a beat counts as read. The stacked and pinned layouts measure
+			// it from the viewport. In the docked layout the console owns the top
+			// of the screen, so the line is the console's own lower edge: a beat
+			// is being read once its text has come back out from under it.
+			const docked = isDocked();
+			// A docked console is held at a fixed place by --pin, so its lower
+			// edge is a constant, not something to read off a rect that this
+			// same frame is about to move. Reading the rect would compare the
+			// beats against where the console was one frame ago.
+			const dockBottom = docked ? DOCK_TOP + panels[0].offsetHeight : 0;
 			const line = window.innerHeight * READING_LINE;
 			const box = section.getBoundingClientRect();
 			const rects = texts.map((el) => el.getBoundingClientRect());
@@ -517,18 +537,34 @@ export default function FindingWalkthrough({
 			// beat's opacity is a function of |s - i|, so the beat that is more
 			// than half visible is always the beat the console shows, and two
 			// neighbouring alphas sum to one: no lag, no empty column.
-			let below = 0;
-			for (let i = 0; i < COUNT; i += 1) {
-				if (contentTops[i] <= line) below = i;
+			let s: number;
+			if (docked) {
+				// The console hides whatever has scrolled behind it, so the beat
+				// being read is the first one whose text is below the console, not
+				// the last one to have crossed a line: that one is behind the
+				// console, where nobody can see it.
+				let idx = COUNT - 1;
+				for (let i = 0; i < COUNT; i += 1) {
+					if (contentTops[i] > dockBottom) {
+						idx = i;
+						break;
+					}
+				}
+				s = idx;
+			} else {
+				let below = 0;
+				for (let i = 0; i < COUNT; i += 1) {
+					if (contentTops[i] <= line) below = i;
+				}
+				const gap =
+					below < COUNT - 1
+						? contentTops[below + 1] - contentTops[below]
+						: contentTops[below] - contentTops[Math.max(below - 1, 0)] ||
+							rects[below].height;
+				const raw =
+					below + clamp01((line - contentTops[below]) / Math.max(gap, 1));
+				s = Math.max(0, Math.min(COUNT - 1, raw));
 			}
-			const gap =
-				below < COUNT - 1
-					? contentTops[below + 1] - contentTops[below]
-					: contentTops[below] - contentTops[Math.max(below - 1, 0)] ||
-						rects[below].height;
-			const raw =
-				below + clamp01((line - contentTops[below]) / Math.max(gap, 1));
-			const s = Math.max(0, Math.min(COUNT - 1, raw));
 			const current = Math.min(COUNT - 1, Math.round(s));
 
 			const alphas = BEAT_ORDER.map((_, i) => {
@@ -541,17 +577,22 @@ export default function FindingWalkthrough({
 				};
 			});
 
-			const pin = pinQuery.matches
+			// The console is held in view by one number, on both layouts: where
+			// it would sit if it were free, clamped to the band its own section
+			// gives it. Wide screens hold it below the nav at a share of the
+			// viewport; a docked phone holds it directly under the nav, where
+			// the stylesheet reserves its height at the top of every beat.
+			const held = pinQuery.matches || docked;
+			const pin = held
 				? (() => {
-						const top = Math.round(window.innerHeight * PIN_TOP_RATIO);
+						const top = docked
+							? DOCK_TOP
+							: Math.round(window.innerHeight * PIN_TOP_RATIO);
 						const areaTop = rects[0].top;
 						const areaBottom = rects[COUNT - 1].bottom;
 						const height = panels[current].offsetHeight;
-						const held = Math.min(
-							Math.max(top, areaTop),
-							areaBottom - height,
-						);
-						return Math.max(0, held - areaTop);
+						const at = Math.min(Math.max(top, areaTop), areaBottom - height);
+						return Math.max(0, at - areaTop);
 					})()
 				: 0;
 
@@ -684,6 +725,39 @@ export default function FindingWalkthrough({
 		);
 		arrival.observe(section);
 
+		// The disclosure rows. A tap opens one beat's console and closes the
+		// rest: on a short screen there is only room for one of them, and the
+		// reader chose which. The panel runs its trace when it opens, because
+		// that is the frame it first becomes visible.
+		const toggles = Array.from(
+			section.querySelectorAll<HTMLButtonElement>("[data-walk-open]"),
+		);
+		const toggle = (event: Event) => {
+			const button = event.currentTarget as HTMLButtonElement;
+			const panel = button.closest<HTMLElement>("[data-beat-panel]");
+			if (!panel) return;
+			const open = panel.dataset.open !== "true";
+			for (const other of panels) {
+				if (other === panel) continue;
+				other.dataset.open = "false";
+				const row = other.querySelector<HTMLButtonElement>("[data-walk-open]");
+				if (!row) continue;
+				row.setAttribute("aria-expanded", "false");
+				const label = row.querySelector<HTMLElement>("[data-walk-open-label]");
+				if (label) label.textContent = "show trace";
+				const mark = row.querySelector<HTMLElement>(".walk-open-mark");
+				if (mark) mark.textContent = "+";
+			}
+			panel.dataset.open = open ? "true" : "false";
+			button.setAttribute("aria-expanded", open ? "true" : "false");
+			const label = button.querySelector<HTMLElement>("[data-walk-open-label]");
+			if (label) label.textContent = open ? "hide trace" : "show trace";
+			const mark = button.querySelector<HTMLElement>(".walk-open-mark");
+			if (mark) mark.textContent = open ? "\u2212" : "+";
+			request();
+		};
+		for (const row of toggles) row.addEventListener("click", toggle);
+
 		window.addEventListener("scroll", request, { passive: true });
 		window.addEventListener("resize", request);
 		// The sections above arrive with their own chunks and the fonts settle
@@ -694,6 +768,7 @@ export default function FindingWalkthrough({
 			if (frame) window.cancelAnimationFrame(frame);
 			window.clearTimeout(late);
 			arrival.disconnect();
+			for (const row of toggles) row.removeEventListener("click", toggle);
 			window.removeEventListener("scroll", request);
 			window.removeEventListener("resize", request);
 		};
@@ -770,13 +845,33 @@ export default function FindingWalkthrough({
 							<figure
 								data-beat-panel=""
 								data-active={i === 0 ? "true" : "false"}
+								data-open="false"
 								style={{
 									gridRow: `1 / span ${COUNT}`,
 									gridColumn: 2,
 								}}
 								className="walk-panel m-0"
 							>
-								<div className="walk-fade h-full">
+								{/* Short screens cannot hold a console and the beat it
+								    belongs to at the same time, so there the console
+								    waits behind this row instead of fighting for the
+								    height. Hidden everywhere else. */}
+								<button
+									type="button"
+									data-walk-open=""
+									aria-expanded="false"
+									aria-controls={`walk-panel-${f.slug}-${i}`}
+									className="walk-open"
+								>
+									<span data-walk-open-label="">show trace</span>
+									<span aria-hidden="true" className="walk-open-mark">
+										+
+									</span>
+								</button>
+								<div
+									id={`walk-panel-${f.slug}-${i}`}
+									className="walk-fade h-full"
+								>
 									<div className="walk-settle h-full">
 										<div className="walk-drift h-full">
 											<Panel step={i + 1} f={f} />

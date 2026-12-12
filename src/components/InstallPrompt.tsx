@@ -24,6 +24,10 @@ export default function InstallPrompt() {
 	const [offer, setOffer] = useState<BeforeInstallPromptEvent | null>(null);
 	const [expanded, setExpanded] = useState(false);
 	const [dismissed, setDismissed] = useState(false);
+	// The walkthrough is a console that fills the bottom of a phone screen, and
+	// this button sits on top of it. While that section is on screen the offer
+	// steps aside; it comes back when the section leaves.
+	const [covered, setCovered] = useState(false);
 	const trigger = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
@@ -41,6 +45,16 @@ export default function InstallPrompt() {
 			window.removeEventListener("beforeinstallprompt", onOffer);
 			window.removeEventListener("appinstalled", onInstalled);
 		};
+	}, []);
+
+	useEffect(() => {
+		const section = document.getElementById("finding");
+		if (!section) return;
+		const watcher = new IntersectionObserver((entries) => {
+			for (const entry of entries) setCovered(entry.isIntersecting);
+		});
+		watcher.observe(section);
+		return () => watcher.disconnect();
 	}, []);
 
 	const dismiss = () => {
@@ -66,7 +80,7 @@ export default function InstallPrompt() {
 		}
 	};
 
-	if (!offer || dismissed) return null;
+	if (!offer || dismissed || covered) return null;
 
 	return (
 		<aside

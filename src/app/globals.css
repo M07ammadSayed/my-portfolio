@@ -805,3 +805,173 @@ html[data-intro="on"] .ms-nav-pill {
 	32% { opacity: .68; transform: scaleX(1); }
 	100% { opacity: 0; transform: scaleX(1); }
 }
+
+/* ------------------------------------------------------------------
+   The walkthrough on a phone
+
+   A phone gets the same idea as the pinned desktop layout, done at its own
+   size: one console held at the top of the screen while the beats pass
+   beneath it. The console needs 420px of height, the nav needs 96, and a beat
+   needs about 210px of reading room under it, so the dock only runs where all
+   three fit. On a short screen, and in landscape, it gives way to the rail:
+   the plain column with a marker per beat. Anyone who asked for less motion
+   gets the plain column with every console on the page, which is also what
+   everyone gets before the script has measured anything (data-live).
+
+   The DOM does not change between the three. One grid holds each beat's text
+   and its console as siblings; the dock moves the texts down a row and lets
+   all six consoles share row one, which is what lets them stick to the same
+   place while the measurement decides which one is on.
+   ------------------------------------------------------------------ */
+@media (max-width: 1023px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+	.walk[data-live="true"] .walk-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* One column: the beats are the rows, and the console spans all of them, so
+	   it has the whole section to be held over. --pin does the holding, the
+	   same number the wide layout writes, so nothing here depends on sticky. */
+	/* One beat's worth of travel under the console: the band the console
+	   leaves free, so the next beat's text arrives as the one being read
+	   leaves. The first beat also carries the console's height above it, so it
+	   starts under the console instead of behind it. */
+	.walk[data-live="true"] .walk-text {
+		grid-column: 1;
+		min-width: 0;
+		min-height: calc(100svh - 96px - 420px);
+	}
+
+	.walk[data-live="true"] .walk-text:nth-of-type(1) {
+		padding-top: 420px;
+	}
+
+	.walk[data-live="true"] .walk-panel {
+		/* The component places each console in the second column of the wide
+		   layout inline; on one column it has to be told again, or the grid
+		   grows a second column and squeezes the beats into a strip. */
+		grid-row: 1 / span 6 !important;
+		grid-column: 1 !important;
+		z-index: 6;
+		/* The panel starts at the top of the screen and keeps its own height
+		   clear of the nav inside it, so the beat scrolling past above the
+		   console has nowhere to show through. */
+		height: 516px;
+		padding-top: 96px;
+		box-sizing: border-box;
+		min-height: 0;
+		min-width: 0;
+		margin: 0;
+		position: relative;
+		transform: translateY(var(--pin, 0px));
+		background: transparent;
+	}
+
+	/* Only the console the measurement picked paints a surface, so the five
+	   stacked behind it are not just invisible but draw nothing. */
+	.walk[data-live="true"] .walk-fade {
+		overflow: hidden;
+		background: var(--ground);
+		border-bottom: 1px solid var(--hairline);
+		opacity: 0;
+		transform: translateY(10px);
+		pointer-events: none;
+		transition:
+			opacity 0.4s cubic-bezier(0.25, 0.1, 0, 1),
+			transform 0.5s cubic-bezier(0.25, 0.1, 0, 1);
+	}
+
+	/* The active console paints its whole band, including the strip the nav
+	   sits in, so a beat scrolling past above it has nowhere to show. The five
+	   behind it stay transparent, or they would cover the one that is on. */
+	.walk[data-live="true"] .walk-panel[data-active="true"] {
+		background: var(--ground);
+	}
+
+	.walk[data-live="true"] .walk-panel[data-active="true"] .walk-fade {
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+	}
+
+	/* The 12px sweep belongs to the pinned layout, where the console sits
+	   beside the text. Under a docked console it would move the console. */
+	.walk[data-live="true"] .walk-drift {
+		transform: none;
+	}
+}
+
+/* A short screen cannot hold a console and the beat it belongs to at the same
+   time: at 568x320 the console alone is 339px. So there the console waits
+   behind a row on its own beat, closed by default, opened by a tap, and only
+   one open at a time. Nothing is lost and nothing opens by itself. The row is
+   the same height as every other tap target on the site. */
+.walk-open {
+	display: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 0.75rem;
+	border: 1px solid var(--hairline);
+	background: var(--panel);
+	color: var(--ink-2);
+	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+	font-size: 10.5px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	text-align: left;
+	cursor: pointer;
+	transition:
+		color 0.2s linear,
+		border-color 0.2s linear;
+}
+
+.walk-open:hover,
+.walk-open[aria-expanded="true"] {
+	color: var(--accent);
+	border-color: var(--hairline-2);
+}
+
+.walk-open-mark {
+	font-size: 13px;
+	line-height: 1;
+	color: var(--accent);
+}
+
+@media (max-width: 1023px) and (max-height: 719px) {
+	.walk[data-live="true"] .walk-open {
+		display: flex;
+	}
+
+	.walk[data-live="true"] .walk-panel {
+		min-height: 0;
+		margin: 0 0 2.25rem;
+	}
+
+	.walk[data-live="true"] .walk-fade {
+		display: none;
+	}
+
+	.walk[data-live="true"] .walk-panel[data-open="true"] .walk-fade {
+		display: block;
+		margin-top: 0.75rem;
+	}
+}
+
+/* The fix snippet's longest line is 316px and a phone's console is 308px wide
+   at 390, so the block used to scroll 8px sideways: the line itself was too
+   wide, and the highlighted lines' -8px bleed sat outside the scroll box. It
+   wraps instead, at 11.5px, and the block keeps its height while it types
+   because the untyped remainder keeps its width (it is hidden, not removed).
+   The 8px of padding is what the bleed used to stick out into, so the accent
+   band starts exactly where it started before and nothing scrolls. */
+@media (max-width: 1023px) {
+	.walk-code {
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+		padding-inline: 8px;
+		margin-inline: -8px;
+	}
+}
