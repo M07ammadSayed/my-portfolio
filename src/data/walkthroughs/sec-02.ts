@@ -1,13 +1,16 @@
 import { exhibit } from "@/data/exhibit";
+import article from "@/data/walkthroughs/sec-02-article";
 import type { Finding } from "@/data/walkthroughs/types";
 
 /**
- * SEC-02: broken object-level authorization on the DVBank withdraw endpoint.
+ * SEC-02: broken object-level authorization on the money endpoints.
  *
- * Found in the code review before merge. The account numbers and the balance
- * are synthetic and are labelled as such on the page; the handler trace and
- * the fix snippet are the shape of the defect and of the fix as the review
- * recorded them, not the application's source.
+ * Found in the review of the pull request that combined the feature work into
+ * main. The account numbers and the balance are synthetic and are labelled as
+ * such on the page; the trace is a reconstruction of the defect from that
+ * review. The code is not reconstructed: every block in the write-up under the
+ * console is quoted from the repository at the commit named above it, so the
+ * vulnerable version and the fixed one can be read side by side.
  *
  * To add the next finding, copy this file, change what it says, and add the
  * export to src/data/walkthroughs/index.ts. Nothing else moves.
@@ -19,11 +22,11 @@ const sec02: Finding = {
 	severity: "Critical",
 	title: "One request, two customers.",
 	summary:
-		"The withdraw endpoint authenticated the caller, then acted on the account number in the body: it answered 200 OK with another customer's balance.",
-	lede: "The withdraw endpoint authenticated the caller, then acted on the account number in the body. This is the request, the check that was missing, and the answer after the fix.",
-	scope: "DEPI banking system · four-person team",
+		"The money endpoints authenticated the caller, then acted on the account number in the body, so any customer could move money out of any other customer's account.",
+	lede: "The money endpoints read an account number from the request body and acted on it without ever comparing that account to the customer who sent the request. Any authenticated customer could withdraw from, transfer out of, deposit into or close any other customer's account by typing its number. The caller was authenticated on every request and never authorized for the account.",
+	scope: "DEPI capstone · Biscuit Bank banking API",
 	honesty:
-		"Reconstructed from my review notes. Account numbers and balances are synthetic. The regression test at the end is mine, verbatim from the repository.",
+		"Account numbers and balances in the walkthrough are synthetic, and the trace is a reconstruction from my review of PR #28. The code in the write-up below is quoted from the repository at the commits named under each block.",
 	proof: {
 		file: exhibit.file,
 		mark: exhibit.mark,
@@ -34,29 +37,29 @@ const sec02: Finding = {
 			id: "request",
 			label: "01 · the request",
 			title: "A valid session, an account it does not own.",
-			body: "Customer A authenticates and calls the withdraw endpoint. The credentials are real and the customer is real. The account number in the body belongs to customer B. Both facts arrived in the same request, and the handler used one of them.",
+			body: "Customer A authenticates with their own credentials and calls the withdraw endpoint. The account number in the body belongs to customer B. Both facts arrive in the same request, and the handler used one of them.",
 			notice: "Authenticated is not authorized.",
 		},
 		gap: {
 			id: "gap",
 			label: "02 · the gap",
-			title: "No step compared the two.",
-			body: "The handler read accountNumber from the body and asked the repository for it. Nothing compared that number to the authenticated customer: no scoping to the caller's accounts, no ownership check on the row that came back. The request was authorized as a customer, then executed as an account.",
+			title: "Nothing compared the two.",
+			body: "The handler read accountNumber from the body and asked the repository for it. Withdraw and deposit never took the caller at all. The transfer path compared the two accounts' owners to each other, to pick a fee, never to the caller. Close called the overload that passed null and skipped the check. The guard that answers this question was already in the codebase, with a passing unit test and no callers.",
 			notice: "The caller chooses the account.",
 		},
 		response: {
 			id: "response",
 			label: "03 · the response",
-			title: "200 OK, another customer's balance.",
+			title: "201 Created, another customer's balance.",
 			body: "The endpoint returned success with the balance of an account customer A does not own. The 100 EGP is the smallest part of it: because the account number comes from the caller, every account in the system is reachable from this one endpoint.",
 			notice: "One request, two customers.",
 		},
 		fix: {
 			id: "fix",
 			label: "04 · the fix",
-			title: "The account comes from the session.",
-			body: "After the fix the number in the body is a key inside the caller's own accounts, not an instruction. The handler resolves the account from the authenticated customer and the number it was given, so a number that belongs to someone else finds nothing to act on.",
-			notice: "Lookup scoped to the principal.",
+			title: "The account is compared to the caller.",
+			body: "After the fix the number in the body is a key, not an instruction. The handler resolves the authenticated customer, loads the account, and hands both to the ownership guard before anything moves, so a number that belongs to someone else never reaches the debit.",
+			notice: "The guard runs before the movement.",
 		},
 		status: {
 			id: "status",
@@ -69,7 +72,7 @@ const sec02: Finding = {
 			id: "proof",
 			label: "06 · the proof",
 			title: "A test that fails if it comes back.",
-			body: "The fix shipped with a regression test I wrote: customer A withdraws from customer B's account, the suite asserts 404 with ACCOUNT_NOT_FOUND, then asserts the balance did not move. It runs on every merge.",
+			body: "The fix shipped with a controller level regression test: customer A withdraws from customer B's account, the suite asserts 404 with ACCOUNT_NOT_FOUND, then asserts the balance did not move. I asked for these tests in the review, one per endpoint that was broken, and they run on every merge.",
 			notice: "Verbatim from the repository.",
 		},
 	},
@@ -82,24 +85,25 @@ const sec02: Finding = {
 		unknownAccount: "ACC-Z-9999",
 		amount: "100.00",
 		balance: "5000.00",
+		currency: "EGP",
 		error: "ACCOUNT_NOT_FOUND",
 	},
 	trace: [
 		{ step: "authenticate", detail: "customer A", state: "ok" },
 		{ step: "read accountNumber", detail: "ACC-B-0002", state: "ok" },
-		{ step: "compare owner to caller", detail: "never ran", state: "missing" },
 		{ step: "load account", detail: "ACC-B-0002", state: "ok" },
-		{ step: "respond", detail: "200 · balance", state: "ok" },
+		{ step: "compare owner to caller", detail: "never ran", state: "missing" },
+		{ step: "debit, respond", detail: "201 · balance", state: "ok" },
 	],
 	fixSnippet: [
-		"var account = accounts.findByOwnerAndNumber(",
-		"        principal.customerId(),",
-		"        request.accountNumber());",
-		"",
-		"if (account.isEmpty()) {",
-		'    return notFound("ACCOUNT_NOT_FOUND");',
-		"}",
+		"ownershipGuard.verifyAccountOwnership(",
+		"        ownerId,",
+		"        customerId,",
+		"        authentication.getName(),",
+		"        accountNumber,",
+		"        httpRequest.getRemoteAddr());",
 	],
+	article,
 };
 
 export default sec02;

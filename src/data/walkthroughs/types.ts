@@ -56,8 +56,27 @@ export type Demo = {
 	unknownAccount: string;
 	amount: string;
 	balance: string;
+	currency: string;
 	error: string;
 };
+
+/**
+ * One block of the long-form write-up that sits under the console.
+ *
+ * The walkthrough is the short version: six beats and the console. This is the
+ * record: the prose and the code, in the order a reader who wants the whole
+ * finding would read them. It is plain text in a fixed set of block kinds so
+ * the page renders it with the typography it already has, and a finding that
+ * has no article simply does not carry one.
+ */
+export type ArticleBlock =
+	/** A paragraph. Inline `code`, **bold** and [links](url) are understood. */
+	| { kind: "p"; text: string }
+	/** A section heading inside the article. */
+	| { kind: "h"; text: string }
+	| { kind: "list"; items: string[] }
+	/** A code block: the file it is quoted from, where in the history, and its lines. */
+	| { kind: "code"; file?: string; note?: string; lines: string[] };
 
 /** What the handler did, in order. The missing step is the finding. */
 export type TraceStep = {
@@ -97,4 +116,6 @@ export type Finding = {
 	demo: Demo;
 	trace: TraceStep[];
 	fixSnippet: string[];
+	/** The long-form write-up under the console. Omitted by a finding that has none. */
+	article?: ArticleBlock[];
 };

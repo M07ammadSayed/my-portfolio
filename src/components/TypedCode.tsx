@@ -31,7 +31,8 @@ export default function TypedCode({
 	accentLines,
 }: {
 	lines: string[];
-	accentLines: number;
+	/** Which lines carry the accent: the decisive line, or the few that make it. */
+	accentLines: number[];
 }) {
 	const preRef = useRef<HTMLPreElement | null>(null);
 
@@ -158,14 +159,14 @@ export default function TypedCode({
 					key={i}
 					data-code-line=""
 					className={
-						i < accentLines
+						accentLines.includes(i)
 							? "-mx-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2"
 							: "border-l-2 border-transparent px-2"
 					}
 				>
 					<span
 						className={
-							i < accentLines ? "text-[var(--ink)]" : "text-[var(--ink-2)]"
+							accentLines.includes(i) ? "text-[var(--ink)]" : "text-[var(--ink-2)]"
 						}
 					>
 						<span data-code-typed="">{line || " "}</span>

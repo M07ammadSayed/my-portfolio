@@ -38,7 +38,7 @@ export default function Footer() {
 					</h2>
 					<p className="mt-4 max-w-md text-[14px] leading-[1.7] text-[var(--ink-2)]">
 						Open to application security roles. The SEC-02 write-up shows
-						the fix and the regression test I wrote.
+						the review, the fix and the test that holds it.
 					</p>
 
 					<ul className="m-0 mt-8 list-none p-0">

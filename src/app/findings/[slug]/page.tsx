@@ -7,6 +7,7 @@ import PageManager from "@/components/PageManager";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import FindingWalkthrough from "@/components/FindingWalkthrough";
+import FindingArticle from "@/components/FindingArticle";
 import { exhibit } from "@/data/exhibit";
 import { bySlug, walkthroughs } from "@/data/walkthroughs";
 
@@ -128,7 +129,18 @@ export default async function FindingPage({ params }: PageProps) {
 			</div>
 
 			{/* The write-up itself. The headline inside it is this page's h1. */}
-			<FindingWalkthrough finding={finding} level={1} />
+			<FindingWalkthrough
+				finding={finding}
+				level={1}
+				followed={Boolean(finding.article)}
+			/>
+
+			{/* The long-form record under the console, for the finding that has
+			    one. A finding without an article is still a whole page: the
+			    console is the walkthrough, and this section simply is not there. */}
+			{finding.article ? (
+				<FindingArticle blocks={finding.article} id="write-up" />
+			) : null}
 
 			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
 				<Link

@@ -143,12 +143,12 @@ const TRACE_RUN: BeatStep[] = [
 	{ seq: "trace-0", at: 230, state: "done" },
 	{ seq: "trace-1", at: 290, state: "run" },
 	{ seq: "trace-1", at: 520, state: "done" },
-	{ seq: "trace-2", at: 580, state: "gap" },
-	{ seq: "trace-3", at: 680, state: "run" },
-	{ seq: "trace-3", at: 910, state: "done" },
+	{ seq: "trace-2", at: 580, state: "run" },
+	{ seq: "trace-2", at: 810, state: "done" },
+	{ seq: "trace-3", at: 870, state: "gap" },
 	{ seq: "trace-4", at: 970, state: "run" },
 	{ seq: "trace-4", at: 1200, state: "done" },
-	{ seq: "trace-2", at: 1700, state: "missed" },
+	{ seq: "trace-3", at: 1700, state: "missed" },
 ];
 
 function TracePanel({ step, f }: PanelProps) {
@@ -190,8 +190,8 @@ function TracePanel({ step, f }: PanelProps) {
 				})}
 			</BeatRun>
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
-				Step 3 is the whole finding: the account was loaded for a caller who
-				does not own it, and nothing asked the question.
+				The row that never ran is the whole finding: the account was loaded
+				for a caller who does not own it, and nothing asked the question.
 			</p>
 		</Frame>
 	);
@@ -207,9 +207,10 @@ const RESPONSE_RUN: BeatStep[] = [
 	{ seq: "status", at: 0, state: "on" },
 	{ seq: "open", at: 150, state: "on" },
 	{ seq: "account", at: 300, state: "on" },
-	{ seq: "balance-line", at: 450, state: "on" },
-	{ seq: "balance-value", at: 620, state: "landed" },
-	{ seq: "status-field", at: 800, state: "on" },
+	{ seq: "amount", at: 430, state: "on" },
+	{ seq: "balance-line", at: 560, state: "on" },
+	{ seq: "balance-value", at: 730, state: "landed" },
+	{ seq: "currency-field", at: 860, state: "on" },
 	{ seq: "close", at: 950, state: "on" },
 	{ seq: "verdict", at: 1150, state: "on" },
 ];
@@ -232,7 +233,7 @@ function ResponsePanel({ step, f }: PanelProps) {
 						data-state="on"
 						className="text-[var(--accent)]"
 					>
-						HTTP/1.1 200 OK
+						HTTP/1.1 201 Created
 					</div>
 					<div
 						data-seq="open"
@@ -252,11 +253,18 @@ function ResponsePanel({ step, f }: PanelProps) {
 						</span>
 					</div>
 					<div
+						data-seq="amount"
+						data-state="on"
+						className="text-[var(--ink-2)]"
+					>
+						&nbsp;&nbsp;&quot;amountEgp&quot;: {f.demo.amount},
+					</div>
+					<div
 						data-seq="balance-line"
 						data-state="on"
 						className="text-[var(--ink)]"
 					>
-						&nbsp;&nbsp;&quot;balanceEgp&quot;:{" "}
+						&nbsp;&nbsp;&quot;balanceAfter&quot;:{" "}
 						<span
 							data-seq="balance-value"
 							data-state="on"
@@ -267,11 +275,11 @@ function ResponsePanel({ step, f }: PanelProps) {
 						,
 					</div>
 					<div
-						data-seq="status-field"
+						data-seq="currency-field"
 						data-state="on"
-						className="text-[var(--ink)]"
+						className="text-[var(--ink-2)]"
 					>
-						&nbsp;&nbsp;&quot;status&quot;: &quot;COMPLETED&quot;
+						&nbsp;&nbsp;&quot;currency&quot;: &quot;{f.demo.currency}&quot;
 					</div>
 					<div
 						data-seq="close"
@@ -302,15 +310,15 @@ function FixPanel({ step, f }: PanelProps) {
 			step={step}
 			caption="after the fix"
 			chip="scoped lookup"
-			note="The fix I wrote and merged, shown in outline."
+			note="The call that closes it, from the fix that landed after the review."
 		>
 			{/* The statement that closes the finding writes itself as the beat
 			    arrives, so the reader watches it happen instead of reading a
 			    picture of it. The text is in the markup either way. */}
-			<TypedCode lines={f.fixSnippet} accentLines={3} />
+			<TypedCode lines={f.fixSnippet} accentLines={[0]} />
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
-				The owner is part of the lookup. A number from another customer
-				returns nothing, because there is nothing of theirs to return.
+				The account is loaded, then handed to the guard with the caller&apos;s
+				own id. A mismatch denies and audits, and the debit is never reached.
 			</p>
 		</Frame>
 	);
@@ -427,8 +435,9 @@ function ProofPanel({ step, f }: PanelProps) {
 				</div>
 			</BeatRun>
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
-				The suite runs on every merge. I wrote the test; if the check
-				disappears, the build fails on the line the hero marks.
+				The suite runs on every merge. I asked for this test in the review
+				and it landed with the fix; if the check disappears, the build fails
+				on the line the hero marks.
 			</p>
 		</Frame>
 	);
@@ -474,6 +483,7 @@ export default function FindingWalkthrough({
 	finding: f,
 	level = 2,
 	permalink = false,
+	followed = false,
 }: {
 	/** The finding to walk through. The console itself is the same for all. */
 	finding: Finding;
@@ -481,6 +491,8 @@ export default function FindingWalkthrough({
 	level?: 1 | 2;
 	/** Show the way to the finding's permanent page. Off on that page. */
 	permalink?: boolean;
+	/** Something follows this section: end it on a section break, not a page end. */
+	followed?: boolean;
 }) {
 	// The headline is the page's own heading where this section is the page,
 	// and the beats step down from it without skipping a level.
@@ -884,7 +896,11 @@ export default function FindingWalkthrough({
 			data-arrived="false"
 			className={
 				"walk relative z-10 mx-auto max-w-6xl px-6 " +
-				(level === 1 ? "pb-20 pt-10 md:pb-28 md:pt-12" : "py-20 md:py-28")
+				(level === 1
+					? followed
+						? "pb-6 pt-10 md:pb-8 md:pt-12"
+						: "pb-20 pt-10 md:pb-28 md:pt-12"
+					: "py-20 md:py-28")
 			}
 		>
 			{/* The live arrangement is in the markup rather than applied after
@@ -1037,8 +1053,7 @@ export default function FindingWalkthrough({
 					{f.scope}. This is one of {counts.closed} findings closed against the
 					assessment, {counts.critical} of them rated critical. I reviewed the
 					code before merge and rated the severities. The application is not
-					mine; the review is mine, and so is the regression test at the end
-					of this page.
+					mine; the review, the rating and the merge are.
 				</p>
 				{permalink ? (
 					<Link
