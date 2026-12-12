@@ -1,5 +1,5 @@
 "use client";
-import { Terminal, Shield, Code, Database, Globe, Layers } from "lucide-react";
+import { Terminal, Shield, Code, Database, Globe, Layers, Bug } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import findings from "@/data/findings";
 import ProjectCard from "./ProjectCard";
@@ -47,6 +47,18 @@ const projects: Project[] = [
 		tags: ["Burp Suite Professional", "Manual Testing"],
 	},
 	{
+		icon: Bug,
+		title: "Mass Assignment Lab: OWASP API #6",
+		desc: "An intentionally vulnerable Express API showing how mass assignment escalates a customer to admin, and the whitelist that closes it.",
+		bullets: [
+			"The profile endpoint merged the whole request body with Object.assign, so adding \"role\": \"admin\" to a PATCH escalated a normal user to admin in one request",
+			"The fix binds only name and email, so the same request comes back with role untouched",
+			"Authenticated with a valid JWT throughout: the flaw is which fields get bound, not a broken token check",
+		],
+		link: "https://github.com/M07ammadSayed/mass-assignment-lab",
+		tags: ["Node.js", "Express", "JWT", "OWASP API Top 10"],
+	},
+	{
 		icon: Layers,
 		title: "Hardened Node.js Runtime",
 		desc: "Secure containerization workflow for a Node.js application, focusing on attack surface reduction.",
@@ -54,6 +66,7 @@ const projects: Project[] = [
 			"Migrated to Alpine Linux, reducing image size by 83% and minimizing CVEs",
 			"Prevented privilege escalation by running containers as non-root",
 			"Integrated Trivy for automated vulnerability detection",
+			"A Jenkinsfile gates the image with Trivy, failing the build on HIGH or CRITICAL findings before it can be pushed",
 			"Configured Express.js security middleware (helmet, rate limiting, sanitization)",
 		],
 		link: "https://github.com/M07ammadSayed/secure-node-docker-lab",
@@ -98,6 +111,12 @@ export default function Projects() {
 						<ProjectCard {...project} />
 					</DrawIn>
 				))}
+				{/* An odd card count leaves the last row half empty, and the grid's own
+				    background would fill that cell with a hairline slab. One ground-
+				    coloured cell keeps the row looking like a row. */}
+				{projects.length % 2 === 1 && (
+					<div aria-hidden="true" className="hidden bg-[var(--ground)] md:block" />
+				)}
 			</div>
 		</section>
 	);
