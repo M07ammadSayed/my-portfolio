@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { onBeatArrival, prefersReducedMotion } from "@/components/beatArrival";
 
 /**
  * The decisive code, written the way the terminal at the top of the page
@@ -37,7 +38,7 @@ export default function TypedCode({
 	useEffect(() => {
 		const pre = preRef.current;
 		if (!pre) return;
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (prefersReducedMotion()) return;
 
 		const panel = pre.closest<HTMLElement>("[data-beat-panel]");
 		if (!panel) return;
@@ -136,46 +137,10 @@ export default function TypedCode({
 			frame = window.requestAnimationFrame(tick);
 		};
 
-		const pinned = window.matchMedia(
-			"(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-		);
-
-		let release = () => {};
-
-		if (pinned.matches) {
-			// The console reports which beat it is on; this panel types on the
-			// frame it becomes that beat.
-			if (panel.dataset.active === "true") {
-				begin();
-			} else {
-				const watcher = new MutationObserver(() => {
-					if (panel.dataset.active !== "true") return;
-					watcher.disconnect();
-					begin();
-				});
-				watcher.observe(panel, {
-					attributes: true,
-					attributeFilter: ["data-active"],
-				});
-				release = () => watcher.disconnect();
-			}
-		} else {
-			// Stacked: the panel is on the page already, so it types as it
-			// comes up from below, a little before it is in view.
-			const watcher = new IntersectionObserver(
-				(entries) => {
-					for (const entry of entries) {
-						if (!entry.isIntersecting) continue;
-						watcher.disconnect();
-						begin();
-						return;
-					}
-				},
-				{ rootMargin: "0px 0px 200px 0px" },
-			);
-			watcher.observe(panel);
-			release = () => watcher.disconnect();
-		}
+		// The same trigger the other executing beats use: on the wide layout,
+		// the frame the console switches to this panel; stacked, the panel
+		// coming up from below, a little before it is in view.
+		const release = onBeatArrival(panel, begin);
 
 		return () => {
 			release();

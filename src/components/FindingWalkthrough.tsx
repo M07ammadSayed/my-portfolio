@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
+import BeatRun, { type BeatStep } from "@/components/BeatRun";
 import TypedCode from "@/components/TypedCode";
 import { exhibit } from "@/data/exhibit";
 import { beats, demo, trace, fixSnippet } from "@/data/finding";
@@ -100,7 +101,7 @@ function RequestPanel({ step }: { step: number }) {
 				<div className="mono text-[11.5px] leading-[1.9]">
 					<div className="text-[var(--ink-3)]">{"{"}</div>
 					<div className="-mx-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5">
-						<span className="text-[var(--ink)]">
+						<span data-packet="request" className="text-[var(--ink)]">
 							&quot;accountNumber&quot;: &quot;{demo.requestedAccount}&quot;
 						</span>
 						<span className="ml-auto text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
@@ -123,6 +124,25 @@ function RequestPanel({ step }: { step: number }) {
 }
 
 /* --- 02: the gap ---------------------------------------------------- */
+/**
+ * When each step of the trace resolves. The step that should have compared
+ * owner to caller is reached and then holds dark through the rest of the run:
+ * the handler went on and loaded the account, which is the finding. Only when
+ * the trace is over does that row resolve to its verdict.
+ */
+const TRACE_RUN: BeatStep[] = [
+	{ seq: "trace-0", at: 0, state: "run" },
+	{ seq: "trace-0", at: 230, state: "done" },
+	{ seq: "trace-1", at: 290, state: "run" },
+	{ seq: "trace-1", at: 520, state: "done" },
+	{ seq: "trace-2", at: 580, state: "gap" },
+	{ seq: "trace-3", at: 680, state: "run" },
+	{ seq: "trace-3", at: 910, state: "done" },
+	{ seq: "trace-4", at: 970, state: "run" },
+	{ seq: "trace-4", at: 1200, state: "done" },
+	{ seq: "trace-2", at: 1700, state: "missed" },
+];
+
 function TracePanel({ step }: { step: number }) {
 	return (
 		<Frame
@@ -131,47 +151,36 @@ function TracePanel({ step }: { step: number }) {
 			chip="no ownership check"
 			note="Reconstruction of the defect from the review notes, not the application's source."
 		>
-			<div className="mono text-[11px]">
-				{trace.map((row) => {
+			{/* The trace runs when the beat arrives: each step lights as it is
+			    reached, and the step that never ran never lights. The wording of
+			    every step is the review's, unchanged. */}
+			<BeatRun plan={TRACE_RUN} className="mono text-[11px]">
+				{trace.map((row, i) => {
 					const missing = row.state === "missing";
 					return (
 						<div
 							key={row.step}
+							data-seq={`trace-${i}`}
+							data-state={missing ? "missed" : "done"}
 							className={
-								"flex items-baseline gap-3 border-b border-[var(--hairline)] py-2 last:border-b-0 " +
+								"walk-trace-row flex items-baseline gap-3 border-b border-[var(--hairline)] py-2 last:border-b-0 " +
 								(missing
-									? "-mx-2 border-l-2 border-dashed border-[var(--accent)] bg-[var(--accent-soft)] px-2"
+									? "walk-trace-miss -mx-2 border-l-2 border-dashed px-2"
 									: "")
 							}
 						>
-							<span
-								className={
-									missing ? "text-[var(--accent)]" : "text-[var(--ink-2)]"
-								}
-							>
-								{row.step}
-							</span>
-							<span
-								className={
-									"ml-auto " +
-									(missing ? "text-[var(--accent)]" : "text-[var(--ink)]")
-								}
-							>
-								{row.detail}
-							</span>
+							<span className="walk-trace-step">{row.step}</span>
+							<span className="walk-trace-detail ml-auto">{row.detail}</span>
 							<span
 								aria-hidden="true"
-								className={
-									"w-3 shrink-0 text-right " +
-									(missing ? "text-[var(--accent)]" : "text-[var(--ink-3)]")
-								}
+								className="walk-seq-mark w-3 shrink-0 text-right"
 							>
 								{missing ? "✕" : "✓"}
 							</span>
 						</div>
 					);
 				})}
-			</div>
+			</BeatRun>
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
 				Step 3 is the whole finding: the account was loaded for a caller who
 				does not own it, and nothing asked the question.
@@ -181,6 +190,22 @@ function TracePanel({ step }: { step: number }) {
 }
 
 /* --- 03: the response ----------------------------------------------- */
+/**
+ * The payload as it came back: the envelope, then the body field by field,
+ * with the balance landing in the field the server wrote it into. The line
+ * that reads the response for the reader lands last, once the body is closed.
+ */
+const RESPONSE_RUN: BeatStep[] = [
+	{ seq: "status", at: 0, state: "on" },
+	{ seq: "open", at: 150, state: "on" },
+	{ seq: "account", at: 300, state: "on" },
+	{ seq: "balance-line", at: 450, state: "on" },
+	{ seq: "balance-value", at: 620, state: "landed" },
+	{ seq: "status-field", at: 800, state: "on" },
+	{ seq: "close", at: 950, state: "on" },
+	{ seq: "verdict", at: 1150, state: "on" },
+];
+
 function ResponsePanel({ step }: { step: number }) {
 	return (
 		<Frame
@@ -189,25 +214,75 @@ function ResponsePanel({ step }: { step: number }) {
 			chip="customer B"
 			note="Synthetic values. The shape of the response is from the review."
 		>
-			<div className="mono text-[11.5px] leading-[1.9]">
-				<div className="text-[var(--accent)]">HTTP/1.1 200 OK</div>
-				<div className="mt-1 text-[var(--ink-3)]">{"{"}</div>
-				<div className="text-[var(--ink)]">
-					&nbsp;&nbsp;&quot;accountNumber&quot;: &quot;{demo.requestedAccount}&quot;,
+			{/* The body is the payload, not a picture of one: the fields are the
+			    response's own, in the order it sends them, and the balance lands
+			    in the body rather than being printed there. */}
+			<BeatRun plan={RESPONSE_RUN} className="walk-response">
+				<div className="mono text-[11.5px] leading-[1.9]">
+					<div
+						data-seq="status"
+						data-state="on"
+						className="text-[var(--accent)]"
+					>
+						HTTP/1.1 200 OK
+					</div>
+					<div
+						data-seq="open"
+						data-state="on"
+						className="mt-1 text-[var(--ink-3)]"
+					>
+						{"{"}
+					</div>
+					<div
+						data-seq="account"
+						data-state="on"
+						className="text-[var(--ink)]"
+					>
+						<span data-packet="response">
+							&nbsp;&nbsp;&quot;accountNumber&quot;:{" "}
+							&quot;{demo.requestedAccount}&quot;,
+						</span>
+					</div>
+					<div
+						data-seq="balance-line"
+						data-state="on"
+						className="text-[var(--ink)]"
+					>
+						&nbsp;&nbsp;&quot;balanceEgp&quot;:{" "}
+						<span
+							data-seq="balance-value"
+							data-state="on"
+							className="walk-balance"
+						>
+							{demo.balance}
+						</span>
+						,
+					</div>
+					<div
+						data-seq="status-field"
+						data-state="on"
+						className="text-[var(--ink)]"
+					>
+						&nbsp;&nbsp;&quot;status&quot;: &quot;COMPLETED&quot;
+					</div>
+					<div
+						data-seq="close"
+						data-state="on"
+						className="text-[var(--ink-3)]"
+					>
+						{"}"}
+					</div>
 				</div>
-				<div className="text-[var(--ink)]">
-					&nbsp;&nbsp;&quot;balanceEgp&quot;: {demo.balance},
+				<div
+					data-seq="verdict"
+					data-state="on"
+					className="mt-4 border-t border-[var(--hairline)] pt-3"
+				>
+					<p className="mono text-[11px] leading-[1.7] text-[var(--ink-3)]">
+						customer A asked. customer B&apos;s balance came back.
+					</p>
 				</div>
-				<div className="text-[var(--ink)]">
-					&nbsp;&nbsp;&quot;status&quot;: &quot;COMPLETED&quot;
-				</div>
-				<div className="text-[var(--ink-3)]">{"}"}</div>
-			</div>
-			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<p className="mono text-[11px] leading-[1.7] text-[var(--ink-3)]">
-					customer A asked. customer B&apos;s balance came back.
-				</p>
-			</div>
+			</BeatRun>
 		</Frame>
 	);
 }
@@ -234,6 +309,18 @@ function FixPanel({ step }: { step: number }) {
 }
 
 /* --- 05: the status code -------------------------------------------- */
+/**
+ * Two different questions, the same answer: each row asks, and the 404 lands
+ * in it. Nothing to time but the arrival, because that is the whole point of
+ * the beat: the two answers are indistinguishable.
+ */
+const STATUS_RUN: BeatStep[] = [
+	{ seq: "status-0", at: 0, state: "on" },
+	{ seq: "status-0-code", at: 260, state: "landed" },
+	{ seq: "status-1", at: 560, state: "on" },
+	{ seq: "status-1-code", at: 820, state: "landed" },
+];
+
 function StatusPanel({ step }: { step: number }) {
 	const rows = [
 		{ label: "account exists, belongs to customer B", value: demo.requestedAccount },
@@ -246,24 +333,36 @@ function StatusPanel({ step }: { step: number }) {
 			chip="404 · not 403"
 			note="403 would have answered a different question: does this account exist."
 		>
-			<div className="space-y-3.5">
-				{rows.map((row) => (
-					<div key={row.value}>
-						<div className="mono text-[11px] text-[var(--ink-3)]">{row.label}</div>
-						<div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-							<span className="mono text-[11.5px] text-[var(--ink)]">
-								{row.value}
-							</span>
-							<span aria-hidden="true" className="text-[var(--ink-3)]">
-								→
-							</span>
-							<span className="mono text-[11.5px] text-[var(--accent)]">
-								404 {demo.error}
-							</span>
+			<BeatRun plan={STATUS_RUN} className="walk-status">
+				<div className="space-y-3.5">
+					{rows.map((row, i) => (
+						<div
+							key={row.value}
+							data-seq={`status-${i}`}
+							data-state="on"
+						>
+							<div className="mono text-[11px] text-[var(--ink-3)]">
+								{row.label}
+							</div>
+							<div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+								<span className="mono text-[11.5px] text-[var(--ink)]">
+									{row.value}
+								</span>
+								<span aria-hidden="true" className="text-[var(--ink-3)]">
+									→
+								</span>
+								<span
+									data-seq={`status-${i}-code`}
+									data-state="landed"
+									className="walk-status-code mono text-[11.5px] text-[var(--accent)]"
+								>
+									404 {demo.error}
+								</span>
+							</div>
 						</div>
-					</div>
-				))}
-			</div>
+					))}
+				</div>
+			</BeatRun>
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
 				<p className="text-[12px] leading-[1.65] text-[var(--ink-3)]">
 					Same status, same body, both times. The response cannot tell the two
@@ -275,6 +374,16 @@ function StatusPanel({ step }: { step: number }) {
 }
 
 /* --- 06: the proof -------------------------------------------------- */
+/** The assertions pass one after another, in the order the test makes them. */
+const PROOF_RUN: BeatStep[] = [
+	{ seq: "assert-0", at: 0, state: "run" },
+	{ seq: "assert-0", at: 280, state: "passed" },
+	{ seq: "assert-1", at: 360, state: "run" },
+	{ seq: "assert-1", at: 640, state: "passed" },
+	{ seq: "assert-2", at: 720, state: "run" },
+	{ seq: "assert-2", at: 1000, state: "passed" },
+];
+
 function ProofPanel({ step }: { step: number }) {
 	const asserts = [
 		"404, not 403, on a cross-customer withdrawal",
@@ -288,15 +397,27 @@ function ProofPanel({ step }: { step: number }) {
 			chip={`${exhibit.finding.id} · ${exhibit.finding.severity}`}
 			note={`${exhibit.file} · line ${exhibit.mark}. The hero shows that line; this is what it asserts.`}
 		>
-			<div className="mono text-[11.5px] leading-[1.95]">
-				<div className="text-[var(--ink-3)]">{exhibit.finding.name}</div>
-				{asserts.map((line) => (
-					<div key={line} className="flex items-baseline gap-2.5">
-						<span className="text-[var(--accent)]">assert</span>
-						<span className="text-[var(--ink)]">{line}</span>
-					</div>
-				))}
-			</div>
+			{/* The assertions tick as the suite passes them, so the proof of the
+			    fix lands as evidence instead of as text. */}
+			<BeatRun plan={PROOF_RUN} className="walk-proof">
+				<div className="mono text-[11.5px] leading-[1.95]">
+					<div className="text-[var(--ink-3)]">{exhibit.finding.name}</div>
+					{asserts.map((line, i) => (
+						<div
+							key={line}
+							data-seq={`assert-${i}`}
+							data-state="passed"
+							className="flex items-baseline gap-2.5"
+						>
+							<span className="text-[var(--accent)]">assert</span>
+							<span className="text-[var(--ink)]">{line}</span>
+							<span aria-hidden="true" className="walk-seq-mark ml-auto pl-3">
+								✓
+							</span>
+						</div>
+					))}
+				</div>
+			</BeatRun>
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
 				The suite runs on every merge. If the check disappears, the build
 				fails on the line the hero marks.
@@ -315,14 +436,21 @@ const PANELS = [
 ];
 
 /**
- * SEC-02, walked through. Scroll is the only input.
+ * SEC-02, walked through. Scroll picks the beat; three of the beats then run.
  *
  * The component writes three numbers as it scrolls: --p, how far the section
  * has travelled; --q, how far one beat has travelled past the reading line;
  * and --pin, how far the console has been pushed down to stay in view. Every
- * moving thing below is a function of those, so nothing runs on a timer and
- * nothing moves at a speed of its own. The DOM is written directly rather than
- * through React state: a scroll frame must not wait for a render.
+ * frame that moves with the reader is a function of those, so nothing drifts
+ * against the scrollbar. The DOM is written directly rather than through React
+ * state: a scroll frame must not wait for a render.
+ *
+ * The trace, the response and the test execute on top of that. Each runs once,
+ * on the frame its beat becomes the one being read, timed from its own start
+ * rather than from the scroll position: a reader who stops mid-beat watches it
+ * finish, and one who scrolls back over it finds the result instead of a
+ * replay. Which beat the console shows is still the scroll measurement alone,
+ * so a run cannot put the console a beat away from the text being read.
  *
  * Wide screen: the console holds position and the beats cross-fade beside it.
  * Narrow screen, or a visitor who asked for less motion: the same DOM becomes
@@ -330,6 +458,7 @@ const PANELS = [
  */
 export default function FindingWalkthrough() {
 	const sectionRef = useRef<HTMLElement | null>(null);
+	const packetRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		const section = sectionRef.current;
@@ -412,6 +541,60 @@ export default function FindingWalkthrough() {
 			);
 			section.style.setProperty("--pin", pin.toFixed(1) + "px");
 
+			// The packet. Its position is a function of s like everything else
+			// that moves with the reader: it lifts out of the request body,
+			// runs down the console's gutter while the handler is on screen,
+			// and comes back up into the response body. Nothing about it is on
+			// a timer, so it can never be ahead of the beat being read.
+			if (packet && packetPath) {
+				const { fromX, fromY, toX, toY, dip } = packetPath;
+				// The console's left gutter: wide enough at every width the
+				// pinned layout runs at for the chip to travel beside the frame
+				// without covering a line of the panel.
+				const gutter = -72;
+				// The response builds on its own clock, so a reader who covers
+				// two beats in one flick would otherwise land the value in a body
+				// that is still empty. The packet waits at the edge of the body
+				// until the line it belongs to is on the page, then goes in. If
+				// the console is not on the response at all, its run has not
+				// started and may never start, so there is nothing to wait for.
+				// `current` and not the attribute: this runs before the active
+				// panel is written below, so on the frame the console arrives at
+				// the response the attribute still says the beat before it.
+				const onResponse = current === 2;
+				const armed = packetRun?.dataset.run === "on";
+				const built =
+					!packetWait ||
+					!onResponse ||
+					(armed && packetWait.dataset.state !== "idle");
+				const span = built ? s : Math.min(s, 1.7);
+				if (!built) request();
+				const at = (a: number, b: number) => clamp01((span - a) / (b - a));
+				const ease = (v: number) => v * v * (3 - 2 * v);
+				let x: number;
+				let y: number;
+				if (span < 0.45) {
+					x = fromX + (gutter - fromX) * ease(at(0.18, 0.45));
+					y = fromY;
+				} else if (span < 1.05) {
+					x = gutter;
+					y = fromY + (dip - fromY) * ease(at(0.45, 1.05));
+				} else if (span < 1.7) {
+					x = gutter;
+					y = dip + (toY - dip) * ease(at(1.05, 1.7));
+				} else {
+					y = toY;
+					x = gutter + (toX - gutter) * ease(at(1.7, 1.95));
+				}
+				const alpha = Math.min(
+					ease(at(0.18, 0.34)),
+					1 - ease(at(1.82, 1.98)),
+				);
+				packet.style.setProperty("--px", x.toFixed(1) + "px");
+				packet.style.setProperty("--py", y.toFixed(1) + "px");
+				packet.style.setProperty("--pa", alpha.toFixed(3));
+			}
+
 			texts.forEach((el, i) => {
 				el.style.setProperty("--a", alphas[i].alpha.toFixed(3));
 				el.style.setProperty("--q", alphas[i].q.toFixed(4));
@@ -424,7 +607,44 @@ export default function FindingWalkthrough() {
 			if (!frame) frame = window.requestAnimationFrame(measure);
 		};
 
+		// Where the packet starts, where it ends, and how far down it has to go
+		// in between, in the console's own coordinates. Measured once: the
+		// figure carries the pin, so these do not move as the page scrolls.
+		const packet = packetRef.current;
+		const packetFigure = packet?.parentElement ?? null;
+		const packetFrom = section.querySelector<HTMLElement>(
+			'[data-packet="request"]',
+		);
+		const packetTo = section.querySelector<HTMLElement>(
+			'[data-packet="response"]',
+		);
+		const packetWait = section.querySelector<HTMLElement>(
+			'[data-seq="account"]',
+		);
+		const packetRun = section.querySelector<HTMLElement>(".walk-response");
+		let packetPath: {
+			fromX: number;
+			fromY: number;
+			toX: number;
+			toY: number;
+			dip: number;
+		} | null = null;
+
 		section.dataset.live = "true";
+
+		if (packet && packetFigure && packetFrom && packetTo) {
+			const frame = packetFigure.getBoundingClientRect();
+			const from = packetFrom.getBoundingClientRect();
+			const to = packetTo.getBoundingClientRect();
+			packetPath = {
+				fromX: from.left - frame.left + 6,
+				fromY: from.top + from.height / 2 - frame.top,
+				toX: to.left - frame.left + 6,
+				toY: to.top + to.height / 2 - frame.top,
+				dip: frame.height - 14,
+			};
+		}
+
 		measure();
 
 		// The arrival cue. One shot, the first time the section's own header
@@ -543,6 +763,19 @@ export default function FindingWalkthrough() {
 										</div>
 									</div>
 								</div>
+								{/* The account number the caller supplied, carried
+								    from the request body to the response body. It
+								    belongs to the console, not to a beat, so it
+								    lives beside the panels and outlives all of them. */}
+								{i === 0 ? (
+									<div
+										ref={packetRef}
+										aria-hidden="true"
+										className="walk-packet mono"
+									>
+										{demo.requestedAccount}
+									</div>
+								) : null}
 							</figure>
 						</Fragment>
 					);

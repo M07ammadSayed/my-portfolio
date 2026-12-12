@@ -16,6 +16,13 @@
 	--hairline-2: #2a2e33;
 	--accent: #e8a33d;
 	--accent-soft: rgba(232, 163, 61, 0.12);
+	/* Two states a trace can be in, and only those two: a step that ran, and
+	   the one that never did. Both are pulled down to sit inside the
+	   instrument palette. The accent stays the colour of motion; these are
+	   the colour of a verdict, and nothing else on the page uses them. */
+	--pass: #6fb08c;
+	--fail: #d2685c;
+	--fail-soft: rgba(210, 104, 92, 0.12);
 }
 
 /* --- Core Setup --- */
@@ -291,12 +298,16 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 /* ------------------------------------------------------------------
    SEC-02 walkthrough
 
-   Scroll is the only input. The component writes three numbers onto the
-   section as it scrolls: --p, how far the section has travelled, --q, how
-   far one beat has travelled past the reading line, and --pin, how far the
-   console has been pushed down to stay in view. Everything that moves below
-   is a function of those, so nothing runs on a timer and nothing moves at a
-   speed of its own.
+   Scroll picks the beat. The component writes three numbers onto the section
+   as it scrolls: --p, how far the section has travelled, --q, how far one
+   beat has travelled past the reading line, and --pin, how far the console
+   has been pushed down to stay in view. Everything that moves with the
+   reader is a function of those, so nothing drifts against the scrollbar.
+
+   Three beats then execute inside the frame the scroll picks: the trace
+   resolves, the response assembles, the test ticks. Those run on their own
+   clock from the frame their beat arrives, and hold their finished state
+   afterwards. See "The beats that execute" below.
 
    Wide screens get a held console with the beats crossing beside it. Narrow
    screens, and anyone who asks for less motion, get the same DOM as one
@@ -512,5 +523,188 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	.walk[data-arrived="true"] .walk-settle {
 		animation: walk-settle-in 640ms cubic-bezier(0.25, 0.1, 0, 1) 160ms
 			backwards;
+	}
+}
+
+/* --- The beats that execute -------------------------------------------
+   Three panels run when their beat arrives: the trace resolves step by step,
+   the response assembles field by field, the test ticks. The markup ships
+   every row in its finished state and the script moves it to a state name;
+   this is what each name looks like.
+
+   No state touches a box. It changes colour, opacity and transform only, so
+   the console keeps the height the pin is measured against and nothing below
+   a row moves while it runs.
+
+   A row the plan does not address is left in the state the HTML carries, so
+   with scripting off the panel is the finished result. With reduced motion
+   asked for, the run never arms at all, and if it is asked for mid-run the
+   rows fall back to the state the HTML carries. */
+[data-seq] {
+	transition:
+		opacity 0.24s linear,
+		color 0.24s linear,
+		background-color 0.3s linear,
+		transform 0.34s cubic-bezier(0.25, 0.1, 0, 1);
+}
+
+/* The mark a step leaves when it has run, and the one it leaves when it
+   never did. */
+.walk-seq-mark {
+	color: var(--pass);
+}
+
+.walk-trace-step {
+	color: var(--ink-2);
+}
+
+.walk-trace-detail {
+	color: var(--ink);
+}
+
+/* The step that never ran, once the trace is over. */
+.walk-trace-miss {
+	border-left-color: var(--fail);
+	background-color: var(--fail-soft);
+}
+
+.walk-trace-miss .walk-trace-step,
+.walk-trace-miss .walk-trace-detail,
+.walk-trace-miss .walk-seq-mark {
+	color: var(--fail);
+}
+
+/* The packet is only ever a second copy of a number the page already shows
+   in two bodies, so without motion it is simply not there. */
+.walk-packet {
+	display: none;
+}
+
+/* The value keeps its width while it is in flight, so the line does not grow
+   as the number lands. */
+.walk-balance {
+	margin: 0 -3px;
+	padding: 0 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* The rows go back to the start of the run in one frame with the
+	   transitions off, so the panel does not visibly un-finish itself. */
+	[data-run="arming"] [data-seq] {
+		transition: none;
+	}
+
+	/* Not reached yet, and reached but never run: dark, and the mark has not
+	   landed. The two look the same on purpose. */
+	.walk-trace-row[data-state="idle"],
+	.walk-trace-row[data-state="gap"] {
+		opacity: 0.34;
+	}
+
+	.walk-trace-row[data-state="idle"] .walk-seq-mark,
+	.walk-trace-row[data-state="gap"] .walk-seq-mark,
+	.walk-trace-row[data-state="run"] .walk-seq-mark {
+		opacity: 0;
+	}
+
+	/* Being reached: the row lights, and takes a faint wash for as long as it
+	   is the step in flight. */
+	.walk-trace-row[data-state="run"] {
+		background-color: rgba(236, 237, 237, 0.055);
+	}
+
+	/* While the trace runs, the missing row is only a row that has not
+	   resolved: no colour and no frame, so nothing gives the ending away. */
+	.walk-trace-miss[data-state="idle"],
+	.walk-trace-miss[data-state="gap"] {
+		border-left-color: transparent;
+		background-color: transparent;
+	}
+
+	.walk-trace-miss[data-state="idle"] .walk-trace-step,
+	.walk-trace-miss[data-state="idle"] .walk-trace-detail,
+	.walk-trace-miss[data-state="gap"] .walk-trace-step,
+	.walk-trace-miss[data-state="gap"] .walk-trace-detail {
+		color: var(--ink-2);
+	}
+
+	/* The response: a line is either on the page or it has not arrived. The
+	   rise is a transform, so the body keeps its height while it fills. */
+	.walk-response [data-seq][data-state="idle"] {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	.walk-balance[data-state="idle"] {
+		visibility: hidden;
+	}
+
+	/* The balance lands with a wash that fades: the value arriving in the
+	   body, not the value being counted. */
+	.walk-balance[data-state="landed"] {
+		animation: walk-land 720ms cubic-bezier(0.25, 0.1, 0, 1) both;
+	}
+
+	/* The test: an assertion is dark until its turn, and carries its tick
+	   once it has passed. */
+	.walk-proof [data-seq][data-state="idle"] {
+		opacity: 0.34;
+	}
+
+	.walk-proof [data-seq][data-state="idle"] .walk-seq-mark,
+	.walk-proof [data-seq][data-state="run"] .walk-seq-mark {
+		opacity: 0;
+	}
+
+	/* The status code: the row is on the page, and the answer lands in it. */
+	.walk-status [data-seq][data-state="idle"] {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	.walk-status-code[data-state="idle"] {
+		visibility: hidden;
+	}
+
+	.walk-status-code[data-state="landed"] {
+		animation: walk-land 620ms cubic-bezier(0.25, 0.1, 0, 1) both;
+	}
+
+}
+
+/* The packet. One element beside the panels rather than a copy in each,
+   because the value is one value: it lifts out of the request body, travels
+   the console's gutter while the handler is on screen, and comes back in
+   through the response body's own line. Its path is written by the same
+   measurement that moves the beats, so it stops when the reader stops and can
+   never be ahead of the beat being read. It only exists in the held layout,
+   where there is a gutter to travel in. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	.walk[data-live="true"] .walk-packet {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: block;
+		padding: 1px 5px;
+		border: 1px solid var(--accent);
+		background: var(--panel-2);
+		color: var(--ink);
+		font-size: 9.5px;
+		line-height: 1.5;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: var(--pa, 0);
+		transform: translate(var(--px, 0px), var(--py, 0px)) translateY(-50%);
+		will-change: transform, opacity;
+	}
+}
+
+@keyframes walk-land {
+	from {
+		background-color: var(--accent-soft);
+	}
+	to {
+		background-color: transparent;
 	}
 }
