@@ -11,7 +11,7 @@ const BASE = "https://muhammadsayyid.vercel.app";
 
 const TITLE = "Findings | Muhammad Sayyid";
 const DESCRIPTION =
-	"Security findings from code review and penetration testing, each written up in full: the request, the check that was missing, the fix, and the test that holds it.";
+	"Security findings from code review and penetration testing, written up in full: the request, the check that was missing, the fix, and the test that holds it.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -23,8 +23,26 @@ export const metadata: Metadata = {
 		url: `${BASE}/findings`,
 		siteName: "Muhammad Sayyid",
 		type: "website",
+		images: [
+			{
+				url: "/og-image.png",
+				width: 1200,
+				height: 630,
+				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+			},
+		],
 	},
-	twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+	twitter: {
+		card: "summary_large_image",
+		title: TITLE,
+		description: DESCRIPTION,
+		images: [
+			{
+				url: "/og-image.png",
+				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+			},
+		],
+	},
 };
 
 export default function FindingsIndex() {
@@ -48,7 +66,7 @@ export default function FindingsIndex() {
 
 				<p className="label mt-10">Findings</p>
 				<h1 className="mt-3 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
-					Every finding, written up in full.
+					One of six, written up in full.
 				</h1>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
 					Each of these is a review of code I did not write. The write-up is
@@ -66,7 +84,7 @@ export default function FindingsIndex() {
 					}
 				>
 					{walkthroughs.map((finding) => (
-						<FindingCard key={finding.slug} finding={finding} />
+						<FindingCard key={finding.slug} finding={finding} level={2} />
 					))}
 				</div>
 

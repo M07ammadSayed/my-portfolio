@@ -55,7 +55,8 @@ export default function Findings() {
 
 			<p className="mono mt-6 max-w-3xl text-[10.5px] leading-[1.7] text-[var(--ink-3)]">
 				Every write-up here is a review of code I did not write. The finding,
-				the fix and the test are the part I did.
+				the fix and the regression test are the part I did: I wrote the test
+				myself.
 			</p>
 		</section>
 	);

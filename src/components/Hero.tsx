@@ -7,7 +7,7 @@ import DrawIn from "@/components/DrawIn";
 import findings from "@/data/findings";
 
 const facts = [
-	{ label: "Findings shipped", value: `${findings.closed} · ${findings.critical} critical`, note: "DVBank REST API, severity-rated by me" },
+	{ label: "Findings closed", value: `${findings.closed} · ${findings.critical} critical`, note: "DVBank REST API, severity-rated by me" },
 	{ label: "Review surface", value: "Java 21", note: "Spring Boot 3.5, reviewed before merge" },
 	{ label: "Container", value: "83% smaller", note: "1 GB to 170 MB, non-root, Trivy in the build" },
 ];
@@ -26,12 +26,21 @@ export default function Hero() {
 							Muhammad Sayyid · Application Security Engineer
 						</p>
 
-						<h1 className="mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
-							Securing
-							<br />
-							<DigitalTitle />
-							<br />
-							Applications
+						{/* The heading's name is fixed text, so a screen reader hears the
+						    same words on every frame of the rotation and never hears the
+						    word mid-turn. What the eye follows is decoration and stays out
+						    of the accessibility tree. */}
+						<h1
+							aria-label="Securing applications"
+							className="mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
+						>
+							<span aria-hidden="true">
+								Securing
+								<br />
+								<DigitalTitle />
+								<br />
+								Applications
+							</span>
 						</h1>
 
 						<p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">

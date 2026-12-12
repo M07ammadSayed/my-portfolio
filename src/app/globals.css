@@ -343,13 +343,6 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 		padding: 0;
 	}
 
-	/* Before the first frame of script runs, the beats are the whole story:
-	   no console is shown and nothing overlaps. The height matches the grid
-	   below it, so turning the console on does not move the page. */
-	.walk[data-live="false"] .walk-panel {
-		display: none;
-	}
-
 	.walk[data-live="true"] .walk-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);

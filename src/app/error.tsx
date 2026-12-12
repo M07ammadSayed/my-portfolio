@@ -27,7 +27,7 @@ export default function Error({
 				<p className="mt-4 max-w-md text-[15px] leading-[1.7] text-[var(--ink-2)]">
 					{offline
 						? "The page could not reach the network. It will load again once the connection is back."
-						: "This page failed to render. Reloading usually fixes it, and the failure has been logged."}
+						: "This page failed to render. Reloading usually fixes it. The error itself is in your browser's console."}
 				</p>
 				<button
 					type="button"

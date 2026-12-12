@@ -32,7 +32,14 @@ export default function Exhibit() {
 										: "flex border-l-2 border-transparent"
 								}
 							>
-								<span className="w-9 shrink-0 select-none pr-2 text-right text-[var(--ink-3)]">
+								<span
+									className={
+										"w-9 shrink-0 select-none pr-2 text-right " +
+										(marked
+											? "text-[var(--ink-2)]"
+											: "text-[var(--ink-3)]")
+									}
+								>
 									{line.n}
 								</span>
 								<span

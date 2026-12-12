@@ -1,4 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+// A 404 is not a page of the site: it is not indexed, it has no canonical
+// address of its own, and it does not carry the homepage's title or
+// description. Everything here overrides what the root layout would
+// otherwise hand it.
+const TITLE = "404: page not found | Muhammad Sayyid";
+const DESCRIPTION =
+	"This address is not one of mine. Everything I have written up is on the home page.";
+
+export const metadata: Metadata = {
+	title: TITLE,
+	description: DESCRIPTION,
+	alternates: { canonical: null },
+	openGraph: { title: TITLE, description: DESCRIPTION },
+	twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+};
 
 export default function NotFound() {
 	return (

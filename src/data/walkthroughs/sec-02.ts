@@ -19,11 +19,11 @@ const sec02: Finding = {
 	severity: "Critical",
 	title: "One request, two customers.",
 	summary:
-		"The withdraw endpoint authenticated the caller, then acted on the account number in the body. It answered 200 OK with the balance of an account the caller does not own.",
+		"The withdraw endpoint authenticated the caller, then acted on the account number in the body: it answered 200 OK with another customer's balance.",
 	lede: "The withdraw endpoint authenticated the caller, then acted on the account number in the body. This is the request, the check that was missing, and the answer after the fix.",
 	scope: "DEPI banking system · 4-person team",
 	honesty:
-		"Reconstructed from my review notes. Account numbers and balances are synthetic. The regression test at the end is verbatim from the repository.",
+		"Reconstructed from my review notes. Account numbers and balances are synthetic. The regression test at the end is mine, verbatim from the repository.",
 	proof: {
 		file: exhibit.file,
 		mark: exhibit.mark,
@@ -69,7 +69,7 @@ const sec02: Finding = {
 			id: "proof",
 			label: "06 · the proof",
 			title: "A test that fails if it comes back.",
-			body: "The fix shipped with a regression test: customer A withdraws from customer B's account, the suite asserts 404 with ACCOUNT_NOT_FOUND, then asserts the balance did not move. It runs on every merge.",
+			body: "The fix shipped with a regression test I wrote: customer A withdraws from customer B's account, the suite asserts 404 with ACCOUNT_NOT_FOUND, then asserts the balance did not move. It runs on every merge.",
 			notice: "Verbatim from the repository.",
 		},
 	},

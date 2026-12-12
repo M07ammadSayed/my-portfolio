@@ -33,7 +33,7 @@ export default function ScrollToTop() {
 	return (
 		<button
 			type="button"
-			aria-label="Scroll to top"
+			aria-label="Back to top"
 			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 			tabIndex={visible ? 0 : -1}
 			className={

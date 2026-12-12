@@ -4,10 +4,7 @@ const rows = [
 	{
 		label: "Contrast",
 		value: metrics.contrast.toFixed(1) + ":1",
-		detail:
-			"worst text on the page, " +
-			metrics.contrastPair.replace(/--/g, "").replace(" on ", " on ") +
-			", WCAG 2.1",
+		detail: "the dimmest text on the page, against the card it sits on, WCAG 2.1",
 	},
 	{
 		label: "JS shipped",
@@ -52,7 +49,7 @@ export default function MetricsRail({
 						<dt className="mono text-[11px] text-[var(--ink-3)]">
 							{row.label}
 							{!compact && (
-								<span className="mt-0.5 block text-[10px] leading-[1.5] opacity-70">
+								<span className="mt-0.5 block text-[10px] leading-[1.5]">
 									{row.detail}
 								</span>
 							)}

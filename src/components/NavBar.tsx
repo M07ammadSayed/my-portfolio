@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { Github, Linkedin, Menu, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
@@ -156,14 +157,13 @@ export default function NavBar() {
 							: "border-[var(--hairline)] bg-[var(--ground)]/45 backdrop-blur-md"
 					}`}
 				>
-					<button
-						type="button"
+					<Link
+						href="/"
 						className="mono px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
-						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-						aria-label="Scroll to top"
+						aria-label="Muhammad Sayyid, home"
 					>
 						&lt;0xMS /&gt;
-					</button>
+					</Link>
 
 					<div className="hidden md:flex gap-0.5">
 						{NAV_ITEMS.map((item) => (

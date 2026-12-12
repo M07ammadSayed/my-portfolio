@@ -64,7 +64,7 @@ function Frame({
 			<div className="flex-1 px-4 py-4 md:px-5 md:py-5">{children}</div>
 			{note ? (
 				<div className="border-t border-[var(--hairline)] px-4 py-2.5 md:px-5">
-					<p className="mono text-[10.5px] leading-[1.65] text-[var(--ink-3)]">
+					<p className="mono break-words text-[10.5px] leading-[1.65] text-[var(--ink-3)]">
 						{note}
 					</p>
 				</div>
@@ -294,7 +294,7 @@ function FixPanel({ step, f }: PanelProps) {
 			step={step}
 			caption="after the fix"
 			chip="scoped lookup"
-			note="The shape of the fix, from the review. Not the application's source."
+			note="The fix I wrote and merged, shown in outline."
 		>
 			{/* The statement that closes the finding writes itself as the beat
 			    arrives, so the reader watches it happen instead of reading a
@@ -419,8 +419,8 @@ function ProofPanel({ step, f }: PanelProps) {
 				</div>
 			</BeatRun>
 			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
-				The suite runs on every merge. If the check disappears, the build
-				fails on the line the hero marks.
+				The suite runs on every merge. I wrote the test; if the check
+				disappears, the build fails on the line the hero marks.
 			</p>
 		</Frame>
 	);
@@ -472,8 +472,10 @@ export default function FindingWalkthrough({
 	/** Show the way to the finding's permanent page. Off on that page. */
 	permalink?: boolean;
 }) {
-	// The headline is the page's own heading where this section is the page.
+	// The headline is the page's own heading where this section is the page,
+	// and the beats step down from it without skipping a level.
 	const Heading = level === 1 ? "h1" : "h2";
+	const BeatHeading = level === 1 ? "h2" : "h3";
 
 	const sectionRef = useRef<HTMLElement | null>(null);
 	const packetRef = useRef<HTMLDivElement | null>(null);
@@ -752,9 +754,9 @@ export default function FindingWalkthrough({
 							>
 								<div data-beat-content="" className="walk-content">
 								<p className="label">{beat.label}</p>
-								<h3 className="mt-3 text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
+								<BeatHeading className="mt-3 text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
 									{beat.title}
-								</h3>
+								</BeatHeading>
 								<p className="mt-4 max-w-[46ch] text-[14.5px] leading-[1.75] text-[var(--ink-2)]">
 									{beat.body}
 								</p>
@@ -805,7 +807,8 @@ export default function FindingWalkthrough({
 					{f.scope}. This is one of {counts.closed} findings closed against the
 					assessment, {counts.critical} of them rated critical. I reviewed the
 					code before merge and rated the severities. The application is not
-					mine; the review and the test are the part I did.
+					mine; the review is mine, and so is the regression test at the end
+					of this page.
 				</p>
 				{permalink ? (
 					<Link

@@ -21,7 +21,15 @@ function severityClass(severity: string) {
 	}
 }
 
-export default function FindingCard({ finding }: { finding: Finding }) {
+export default function FindingCard({
+	finding,
+	level = 3,
+}: {
+	finding: Finding;
+	/** 2 on the findings index, where the page's h1 is the only heading above it. */
+	level?: 2 | 3;
+}) {
+	const Heading = level === 2 ? "h2" : "h3";
 	return (
 		<Link
 			href={`/findings/${finding.slug}`}
@@ -47,9 +55,9 @@ export default function FindingCard({ finding }: { finding: Finding }) {
 				</span>
 			</div>
 
-			<h3 className="mt-5 text-[clamp(1.1rem,1.8vw,1.35rem)] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]">
+			<Heading className="mt-5 text-[clamp(1.1rem,1.8vw,1.35rem)] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]">
 				{finding.title}
-			</h3>
+			</Heading>
 			<p className="mb-6 mt-3 max-w-[54ch] text-[13px] leading-[1.7] text-[var(--ink-2)]">
 				{finding.summary}
 			</p>

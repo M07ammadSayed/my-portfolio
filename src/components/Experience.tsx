@@ -28,7 +28,7 @@ const notes = [
 	},
 	{
 		label: "Applied security work",
-		body: "Hands-on offensive work through independent research, including full black-box penetration tests of live applications.",
+		body: "Hands-on offensive work through independent research, including a full black-box penetration test of a live application.",
 	},
 ];
 

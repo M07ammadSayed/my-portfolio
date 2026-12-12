@@ -15,6 +15,13 @@
  *    against every surface token with the WCAG 2.1 formula. Not the best pair:
  *    the worst one, because that is the one a reader can fail on.
  *
+ * The token grid only sees ink at full strength, and the page can still draw a
+ * token at an opacity: ink-3 at 70% over a panel is 2.97:1 while every pair in
+ * the grid passes. So the grid is not the whole check any more. Every class in
+ * the components that sets a palette colour and reduces its opacity is measured
+ * too, blended over the surface, and the build fails if any of them lands under
+ * 4.5. An inactive control is exempt: WCAG 1.4.3 does not apply to text in one.
+ *
  * `--verify` re-measures and exits non-zero on drift. The build runs it after
  * the final pass, so the page can never show a figure the build did not make.
  */
@@ -50,6 +57,21 @@ function contrast(a, b) {
 	const x = luminance(a);
 	const y = luminance(b);
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** `a` of `fg` painted over `bg`: the colour the reader actually sees. */
+function blend(fg, bg, a) {
+	const f = fg.replace("#", "");
+	const b = bg.replace("#", "");
+	const channels = [0, 2, 4].map((i) =>
+		Math.round(
+			a * parseInt(f.slice(i, i + 2), 16) +
+				(1 - a) * parseInt(b.slice(i, i + 2), 16),
+		)
+			.toString(16)
+			.padStart(2, "0"),
+	);
+	return "#" + channels.join("");
 }
 
 const gzipBytes = (rel) => {
@@ -89,6 +111,83 @@ for (const i of inks) {
 		const ratio = contrast(token(i), token(s));
 		if (ratio < worst.ratio) worst = { ratio, ink: i, surface: s };
 	}
+}
+
+/**
+ * Text the token grid cannot see: a palette colour drawn at an opacity. Every
+ * element in the components that dims palette text is measured as the reader
+ * sees it, blended over the surface, and anything under 4.5 fails the build.
+ *
+ * What it reads is the class strings, so it sees a token and the opacity the
+ * element draws it at, whichever element in the file the colour comes from.
+ * States that only exist under a pointer or a focus ring (hover:opacity-90)
+ * and inactive controls are not static text and are left alone; an element
+ * drawn at zero is not rendered text at all.
+ */
+function dimmedText() {
+	const files = [];
+	(function walk(dir) {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const p = path.join(dir, entry.name);
+			if (entry.isDirectory()) walk(p);
+			else if (/\.tsx?$/.test(entry.name)) files.push(p);
+		}
+	})(path.join(root, "src"));
+
+	const palette = /text-\[var\(--(ink|ink-2|ink-3|accent|pass|fail)\)\]/;
+	// A static opacity utility: no hover:, focus:, group-*, disabled: or data- variant.
+	const dimmed = /(?:^|[\s"'`])opacity-(\d{1,3})(?![\w-])/;
+	const found = [];
+
+	for (const file of files) {
+		const lines = read(file).split("\n");
+		lines.forEach((line, i) => {
+			const dim = line.match(dimmed);
+			if (!dim) return;
+			if (/(?:hover|focus|active|group|peer|disabled|aria-|data-)[\w-]*:/.test(line)) return;
+			const alpha = Number(dim[1]) / 100;
+			if (alpha >= 1 || alpha === 0) return;
+
+			// The colour this element paints: its own, or the nearest one above
+			// it, which is where an inherited colour comes from.
+			let colour = line.match(palette);
+			for (let back = i; !colour && back > Math.max(0, i - 40); back -= 1) {
+				colour = lines[back - 1]?.match(palette) ?? null;
+			}
+			if (!colour) return;
+
+			for (const surface of surfaces) {
+				const ratio = contrast(
+					blend(token(colour[1]), token(surface), alpha),
+					token(surface),
+				);
+				if (ratio < 4.5) {
+					found.push(
+						path.relative(root, file) +
+							":" +
+							(i + 1) +
+							" draws --" +
+							colour[1] +
+							" at " +
+							Math.round(alpha * 100) +
+							"% over --" +
+							surface +
+							" = " +
+							ratio.toFixed(2) +
+							":1",
+					);
+					break;
+				}
+			}
+		});
+	}
+	return found;
+}
+
+const dimmed = dimmedText();
+if (dimmed.length) {
+	console.error("text drawn under 4.5:1:\n  " + dimmed.join("\n  "));
+	process.exit(1);
 }
 
 const { framework, app } = routeScripts();

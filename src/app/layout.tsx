@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import InstallPrompt from "@/components/InstallPrompt";
 import TerminalIntro from "@/components/TerminalIntro";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -24,7 +23,7 @@ const jetbrainsMono = JetBrains_Mono({
 // meta, the Open Graph card and the Twitter card. Keep the three in step by
 // reading DESCRIPTION, never by editing a copy of it.
 const DESCRIPTION =
-	"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js applications, with the findings to show for it.";
+	"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js apps.";
 
 export const metadata: Metadata = {
 	title: "Muhammad Sayyid | Application Security Engineer",
@@ -71,7 +70,6 @@ export const metadata: Metadata = {
 		creator: "@M07ammad_Sayed",
 	},
 	alternates: { canonical: "https://muhammadsayyid.vercel.app" },
-	robots: { index: true, follow: true },
 	icons: {
 		icon: [
 			{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
@@ -187,7 +185,6 @@ export default async function RootLayout({
 				{children}
 				<Analytics />
 				<SpeedInsights />
-				<InstallPrompt />
 				<ServiceWorkerRegister />
 				<Script
 					src="https://www.googletagmanager.com/gtag/js?id=G-WGWDPQMLKR"

@@ -2,6 +2,7 @@
 import { Github, Linkedin, Mail, Phone, MessageCircle } from "lucide-react";
 import DrawIn from "./DrawIn";
 import MetricsRail from "./MetricsRail";
+import InstallPrompt from "./InstallPrompt";
 
 const EMAIL = "msayed.ms2005@gmail.com";
 const MAILTO = "mailto:" + EMAIL + "?subject=Contact%20from%20Portfolio";
@@ -71,11 +72,13 @@ export default function Footer() {
 				<DrawIn delay={100}>
 					<MetricsRail />
 					<p className="mono mt-4 text-[10px] leading-[1.7] text-[var(--ink-3)]">
-						Every number on this page is measured from the build
-						itself. Nothing here is typed in by hand.
+						The three figures in the rail above are measured from the
+						build. Nothing there is typed in by hand.
 					</p>
 				</DrawIn>
 			</div>
+
+			<InstallPrompt />
 
 			<div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
 				<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">
