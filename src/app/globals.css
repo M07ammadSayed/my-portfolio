@@ -750,6 +750,10 @@ html[data-intro="on"] .ms-nav-pill {
 	transition: opacity 180ms cubic-bezier(.2,.72,.3,1);
 }
 
+.ms-menu-panel {
+	border-radius: 18px;
+}
+
 .ms-menu-panel > * {
 	opacity: 0;
 	transition: opacity 85ms ease-in;
@@ -775,4 +779,29 @@ html[data-intro="on"] .ms-nav-pill {
 	.ms-menu-panel > *, .ms-menu-panel[data-open="true"] > * {
 		transition: none !important;
 	}
+}
+
+/* One terminal-style acknowledgement at reveal, not a persistent neon frame.
+   The accent paints over the existing border only; the pill never resizes. */
+.ms-nav-pill::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 24%;
+	height: 1px;
+	pointer-events: none;
+	opacity: 0;
+	background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html:not([data-intro="on"]) .ms-nav-pill::after {
+		animation: ms-nav-edge-ack 300ms cubic-bezier(.2,.72,.3,1) both;
+	}
+}
+
+@keyframes ms-nav-edge-ack {
+	0% { opacity: 0; transform: scaleX(.82); }
+	32% { opacity: .68; transform: scaleX(1); }
+	100% { opacity: 0; transform: scaleX(1); }
 }
