@@ -6,7 +6,6 @@ import { Analytics } from "@vercel/analytics/next";
 import TerminalIntro from "@/components/TerminalIntro";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { headers } from "next/headers";
 import Script from "next/script";
 
 const inter = Inter({
@@ -97,14 +96,11 @@ export const viewport: Viewport = {
 	viewportFit: "cover",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
-	const headerList = await headers();
-	const nonce = headerList.get("x-nonce") || "";
-
 	const jsonLd = {
 		"@context": "https://schema.org",
 		"@graph": [
@@ -164,7 +160,6 @@ export default async function RootLayout({
 					href="https://www.googletagmanager.com"
 				/>
 				<script
-					nonce={nonce}
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 				/>
@@ -182,7 +177,7 @@ export default async function RootLayout({
 			>
 				{/* First in the body so the parser meets it before the page it
 				    covers: the intro is either the first frame or not there. */}
-				<TerminalIntro nonce={nonce} />
+				<TerminalIntro />
 				{children}
 				<InstallPrompt />
 				<Analytics />
@@ -191,12 +186,10 @@ export default async function RootLayout({
 				<Script
 					src="https://www.googletagmanager.com/gtag/js?id=G-WGWDPQMLKR"
 					strategy="lazyOnload"
-					nonce={nonce}
 				/>
 				<Script
 					id="google-analytics"
 					strategy="lazyOnload"
-					nonce={nonce}
 				>{`
                     window.dataLayer = window.dataLayer || [];
                     function gtag(){dataLayer.push(arguments);}

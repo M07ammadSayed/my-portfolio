@@ -72,7 +72,7 @@ const STEPS: { at: number; line: number; chars: number }[] = [];
 const TYPED_MS = STEPS.length ? STEPS[STEPS.length - 1].at : 0;
 const TOTAL_MS = TYPED_MS + HOLD_MS;
 
-export default function TerminalIntro({ nonce }: { nonce?: string }) {
+export default function TerminalIntro() {
 	const pathname = usePathname();
 	const [typed, setTyped] = useState({ line: 0, chars: 0 });
 	const [exit, setExit] = useState<"idle" | "text" | "ground">("idle");
@@ -231,7 +231,6 @@ export default function TerminalIntro({ nonce }: { nonce?: string }) {
 			    all. It is the only thing that decides whether the overlay
 			    shows; with scripting off the CSS keeps it hidden. */}
 			<script
-				nonce={nonce}
 				dangerouslySetInnerHTML={{
 					__html: `try{if(!sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.dataset.intro="on"}catch(e){}`,
 				}}

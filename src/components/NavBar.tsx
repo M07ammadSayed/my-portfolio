@@ -27,6 +27,7 @@ export default function NavBar() {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [isScrolled, setIsScrolled] = useState(false);
 	const menuToggle = useRef<HTMLButtonElement>(null);
+	const menuPanel = useRef<HTMLDivElement>(null);
 
 	// The nav is shared by every page. On any page but the homepage the
 	// sections it names are not here, so the link has to carry the reader back
@@ -51,20 +52,57 @@ export default function NavBar() {
 
 	useEffect(() => {
 		if (!isMobileMenuOpen) return;
+		const panel = menuPanel.current;
 		const desktop = window.matchMedia("(min-width: 768px)");
 		const onResize = () => {
 			if (desktop.matches) setIsMobileMenuOpen(false);
 		};
+		// The open panel is the only thing on the page that can be reached:
+		// focus moves into it on open, Tab and Shift+Tab wrap inside it, and
+		// Escape closes it and puts focus back on the control that opened it.
+		const items = () =>
+			Array.from(
+				panel?.querySelectorAll<HTMLElement>(
+					'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+				) ?? [],
+			).filter((el) => el.offsetWidth > 0 || el.offsetHeight > 0);
 		const onKey = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
 				setIsMobileMenuOpen(false);
 				menuToggle.current?.focus();
+				return;
+			}
+			if (event.key !== "Tab" || !panel) return;
+			const focusable = items();
+			if (focusable.length === 0) {
+				event.preventDefault();
+				panel.focus({ preventScroll: true });
+				return;
+			}
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			const active = document.activeElement as HTMLElement | null;
+			if (!active || !panel.contains(active)) {
+				event.preventDefault();
+				(event.shiftKey ? last : first).focus();
+				return;
+			}
+			if (event.shiftKey && active === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && active === last) {
+				event.preventDefault();
+				first.focus();
 			}
 		};
 		desktop.addEventListener("change", onResize);
 		window.addEventListener("keydown", onKey);
 		onResize();
+		const enter = window.requestAnimationFrame(() => {
+			items()[0]?.focus({ preventScroll: true });
+		});
 		return () => {
+			window.cancelAnimationFrame(enter);
 			desktop.removeEventListener("change", onResize);
 			window.removeEventListener("keydown", onKey);
 		};
@@ -259,7 +297,17 @@ export default function NavBar() {
 							aria-hidden="true"
 							className="ms-menu-backdrop fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
 						/>
-						<div id="mobile-nav-panel" data-open={isMobileMenuOpen} inert={!isMobileMenuOpen} aria-hidden={!isMobileMenuOpen} className="ms-menu-panel fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
+						<div
+							id="mobile-nav-panel"
+							ref={menuPanel}
+							role="dialog"
+							aria-modal="true"
+							aria-label="Menu"
+							tabIndex={-1}
+							data-open={isMobileMenuOpen}
+							inert={!isMobileMenuOpen}
+							aria-hidden={!isMobileMenuOpen}
+							className="ms-menu-panel fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
 							{NAV_ITEMS.map((item, index) => (
 								<a
 									key={item}

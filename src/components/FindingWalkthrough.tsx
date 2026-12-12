@@ -509,6 +509,45 @@ export default function FindingWalkthrough({
 
 		let frame = 0;
 
+		// The docked console sizes its band to the content of the beat on
+		// screen instead of a fixed 516px: a short panel leaves no dead space
+		// under it, and the beat's own text is on screen sooner. Each panel's
+		// own height is measured once by letting it take its content height;
+		// the measurement is taken and put back inside one frame, so nothing is
+		// painted at the temporary size.
+		let dockHeights: number[] = [];
+		const measureDock = () => {
+			dockHeights = panels.map((panel) => {
+				const fade = panel.querySelector<HTMLElement>(".walk-fade");
+				const settle = panel.querySelector<HTMLElement>(".walk-settle");
+				const drift = panel.querySelector<HTMLElement>(".walk-drift");
+				const frameEl = drift?.firstElementChild as HTMLElement | null;
+				if (!fade || !settle || !drift || !frameEl) return 420;
+				const saved = [
+					panel.style.height,
+					fade.style.height,
+					settle.style.height,
+					drift.style.height,
+				];
+				panel.style.height = "auto";
+				fade.style.height = "auto";
+				settle.style.height = "auto";
+				drift.style.height = "auto";
+				const height = Math.round(frameEl.getBoundingClientRect().height);
+				panel.style.height = saved[0];
+				fade.style.height = saved[1];
+				settle.style.height = saved[2];
+				drift.style.height = saved[3];
+				return height;
+			});
+			section.style.setProperty("--dock-first", dockHeights[0] + "px");
+		};
+		if (isDocked()) measureDock();
+		// The reading line is the tallest band, so a boundary between two beats
+		// cannot make the console flicker: the band under it may be shorter
+		// than this, but never taller.
+		const dockMax = dockHeights.length ? Math.max(...dockHeights) : 420;
+
 		const measure = () => {
 			frame = 0;
 
@@ -523,7 +562,7 @@ export default function FindingWalkthrough({
 			// edge is a constant, not something to read off a rect that this
 			// same frame is about to move. Reading the rect would compare the
 			// beats against where the console was one frame ago.
-			const dockBottom = docked ? DOCK_TOP + panels[0].offsetHeight : 0;
+			const dockBottom = docked ? DOCK_TOP + 96 + dockMax : 0;
 			const line = window.innerHeight * READING_LINE;
 			const box = section.getBoundingClientRect();
 			const rects = texts.map((el) => el.getBoundingClientRect());
@@ -601,6 +640,9 @@ export default function FindingWalkthrough({
 				clamp01((line - box.top) / Math.max(box.height, 1)).toFixed(4),
 			);
 			section.style.setProperty("--pin", pin.toFixed(1) + "px");
+			if (docked && dockHeights[current] !== undefined) {
+				section.style.setProperty("--dock-h", dockHeights[current] + "px");
+			}
 
 			// The packet. Its position is a function of s like everything else
 			// that moves with the reader: it lifts out of the request body,
@@ -758,11 +800,18 @@ export default function FindingWalkthrough({
 		};
 		for (const row of toggles) row.addEventListener("click", toggle);
 
+		const onResize = () => {
+			if (isDocked()) measureDock();
+			request();
+		};
 		window.addEventListener("scroll", request, { passive: true });
-		window.addEventListener("resize", request);
+		window.addEventListener("resize", onResize);
 		// The sections above arrive with their own chunks and the fonts settle
 		// after first paint; measure again once the page has stopped moving.
-		const late = window.setTimeout(request, 900);
+		const late = window.setTimeout(() => {
+			if (isDocked()) measureDock();
+			request();
+		}, 900);
 
 		return () => {
 			if (frame) window.cancelAnimationFrame(frame);
@@ -770,7 +819,7 @@ export default function FindingWalkthrough({
 			arrival.disconnect();
 			for (const row of toggles) row.removeEventListener("click", toggle);
 			window.removeEventListener("scroll", request);
-			window.removeEventListener("resize", request);
+			window.removeEventListener("resize", onResize);
 		};
 	}, []);
 
@@ -779,13 +828,47 @@ export default function FindingWalkthrough({
 			ref={sectionRef}
 			id="finding"
 			aria-labelledby="finding-title"
-			data-live="false"
+			data-live="true"
 			data-arrived="false"
 			className={
 				"walk relative z-10 mx-auto max-w-6xl px-6 " +
 				(level === 1 ? "pb-20 pt-10 md:pb-28 md:pt-12" : "py-20 md:py-28")
 			}
 		>
+			{/* The live arrangement is in the markup rather than applied after
+			    hydration: the first frame is the frame the section settles in, so
+			    the console never collapses and nothing below it moves. A visitor
+			    without scripting keeps the stacked column, where every console is
+			    on the page. */}
+			<noscript>
+				<style>{`
+					.walk[data-live="true"] .walk-grid { display: block; }
+					.walk[data-live="true"] .walk-text {
+						display: block;
+						min-height: 0;
+						padding: 2.5rem 0 1.5rem;
+						opacity: 1;
+					}
+					.walk[data-live="true"] .walk-panel {
+						display: block;
+						position: static;
+						z-index: auto;
+						height: auto;
+						min-height: 21rem;
+						padding-top: 0;
+						margin: 0 0 2.75rem;
+						transform: none;
+					}
+					.walk[data-live="true"] .walk-fade,
+					.walk[data-live="true"] .walk-drift {
+						opacity: 1;
+						transform: none;
+						overflow: visible;
+					}
+					.walk[data-live="true"] .walk-open { display: none; }
+				`}</style>
+			</noscript>
+
 			<div className="walk-head max-w-3xl">
 				<p className="label">{f.id} · walkthrough</p>
 				<Heading

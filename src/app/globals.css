@@ -843,7 +843,7 @@ html[data-intro="on"] .ms-nav-pill {
 	}
 
 	.walk[data-live="true"] .walk-text:nth-of-type(1) {
-		padding-top: 420px;
+		padding-top: var(--dock-first, 420px);
 	}
 
 	.walk[data-live="true"] .walk-panel {
@@ -856,7 +856,11 @@ html[data-intro="on"] .ms-nav-pill {
 		/* The panel starts at the top of the screen and keeps its own height
 		   clear of the nav inside it, so the beat scrolling past above the
 		   console has nowhere to show through. */
-		height: 516px;
+		/* The band is the nav's 96px plus the content of the console on
+		   screen, written by the measurement in FindingWalkthrough: a short
+		   panel leaves no dead space under it and the beat's own text is on
+		   screen sooner. */
+		height: calc(96px + var(--dock-h, 420px));
 		padding-top: 96px;
 		box-sizing: border-box;
 		min-height: 0;
