@@ -18,7 +18,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack && node scripts/metrics.mjs && next build --webpack && node scripts/sw-version.mjs",
+    "build": "node scripts/build.mjs",
     "start": "next start",
     "lint": "next lint",
     "metrics:verify": "node scripts/metrics.mjs --verify"

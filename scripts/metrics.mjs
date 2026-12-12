@@ -22,8 +22,13 @@
  * too, blended over the surface, and the build fails if any of them lands under
  * 4.5. An inactive control is exempt: WCAG 1.4.3 does not apply to text in one.
  *
- * `--verify` re-measures and exits non-zero on drift. The build runs it after
- * the final pass, so the page can never show a figure the build did not make.
+ * `--verify` re-measures and exits non-zero on drift. scripts/build.mjs runs
+ * this after every build and builds again while the numbers move, so the page
+ * can never show a figure the build did not make.
+ *
+ * Exit codes: 0 measured, 1 the contrast gate found text under 4.5:1, 2 this
+ * build could not be measured. The build treats 2 as a warning and keeps the
+ * numbers it has; 1 is a result and fails the build as it always has.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -37,9 +42,19 @@ const nextDir = path.join(root, ".next");
 const read = (p) => fs.readFileSync(p, "utf8");
 const json = (p) => JSON.parse(read(p));
 
+/**
+ * A measurement the build output cannot give us is a warning, not a build
+ * failure: metrics.json keeps what it has and the build still ships. Exit 2
+ * is what says that, so scripts/build.mjs can tell it from the contrast gate.
+ */
+function cannotMeasure(what) {
+	console.error("metrics: could not measure " + what + "; keeping src/data/metrics.json as it is");
+	process.exit(2);
+}
+
 function token(name) {
 	const m = read(cssPath).match(new RegExp("--" + name + ":\\s*(#[0-9a-fA-F]{3,8})"));
-	if (!m) throw new Error("token --" + name + " not found in globals.css");
+	if (!m) cannotMeasure("token --" + name + " in globals.css");
 	return m[1];
 }
 
@@ -83,19 +98,27 @@ const gzipBytes = (rel) => {
 function routeScripts() {
 	const buildManifest = path.join(nextDir, "build-manifest.json");
 	if (!fs.existsSync(buildManifest)) {
-		throw new Error("no .next/build-manifest.json: run next build first");
+		cannotMeasure(".next/build-manifest.json: there is no build output to measure");
 	}
-	const framework = json(buildManifest).rootMainFiles || [];
 
-	const clientRef = path.join(nextDir, "server/app/page_client-reference-manifest.js");
-	const routeChunks = fs.existsSync(clientRef)
-		? [...read(clientRef).matchAll(/static\/chunks\/[A-Za-z0-9._/-]*?\.js/g)].map((m) => m[0])
-		: [];
+	let framework = [];
+	let routeChunks = [];
+	let asyncChunks = [];
+	try {
+		framework = json(buildManifest).rootMainFiles || [];
 
-	const loadablePath = path.join(nextDir, "react-loadable-manifest.json");
-	const asyncChunks = fs.existsSync(loadablePath)
-		? Object.values(json(loadablePath)).flatMap((entry) => entry.files || [])
-		: [];
+		const clientRef = path.join(nextDir, "server/app/page_client-reference-manifest.js");
+		routeChunks = fs.existsSync(clientRef)
+			? [...read(clientRef).matchAll(/static\/chunks\/[A-Za-z0-9._/-]*?\.js/g)].map((m) => m[0])
+			: [];
+
+		const loadablePath = path.join(nextDir, "react-loadable-manifest.json");
+		asyncChunks = fs.existsSync(loadablePath)
+			? Object.values(json(loadablePath)).flatMap((entry) => entry.files || [])
+			: [];
+	} catch (error) {
+		cannotMeasure("the build manifests: " + error.message);
+	}
 
 	const app = [...new Set([...routeChunks, ...asyncChunks])].filter(
 		(f) => !framework.includes(f),
@@ -217,7 +240,10 @@ const measured = {
 
 const verify = process.argv.includes("--verify");
 const previous = fs.existsSync(outPath) ? json(outPath) : null;
-const keys = ["contrast", "jsKb", "cssKb"];
+// Every field, not just the three the rail prints: the detail line carries the
+// framework and app split, and a stale split under a fresh total is the same
+// bug in a smaller font.
+const keys = Object.keys(measured);
 const drift = previous ? keys.filter((k) => previous[k] !== measured[k]) : keys;
 
 if (verify && drift.length) {
