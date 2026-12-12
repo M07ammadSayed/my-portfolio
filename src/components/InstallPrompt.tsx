@@ -1,116 +1,109 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { Download, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
 	prompt: () => Promise<void>;
 	userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-// The card sits in the footer, in the page's own flow, so there is nothing for
-// it to cover at any width. It is offered once per visit and dismissed with a
-// click; a dismissal silences it for a while rather than forever, because one
-// stray click should not cost a visitor the feature for good. The stored value
-// is the time of dismissal in milliseconds.
 const DISMISS_KEY = "ms-install-prompt-dismissed";
-const DISMISS_DAYS = 30;
+const DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
 
-function recentlyDismissed(): boolean {
+function recentlyDismissed() {
 	try {
-		const stored = window.localStorage.getItem(DISMISS_KEY);
-		if (!stored) return false;
-		const at = Number(stored);
-		// Anything that is not a recent timestamp is treated as expired. That
-		// includes the old permanent "1" flag, so visitors who dismissed the
-		// card before this change see it again.
-		if (!Number.isFinite(at) || at <= 0) return false;
-		return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+		const at = Number(window.localStorage.getItem(DISMISS_KEY));
+		return Number.isFinite(at) && at > 0 && Date.now() - at < DISMISS_MS;
 	} catch {
 		return false;
 	}
 }
 
 export default function InstallPrompt() {
-	const [deferredPrompt, setDeferredPrompt] =
-		useState<BeforeInstallPromptEvent | null>(null);
+	const [offer, setOffer] = useState<BeforeInstallPromptEvent | null>(null);
+	const [expanded, setExpanded] = useState(false);
 	const [dismissed, setDismissed] = useState(false);
+	const trigger = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
-		if (window.matchMedia("(display-mode: standalone)").matches) return;
-
-		// Storage can throw in private mode; the card is not important enough
-		// to break the page for it.
-		if (recentlyDismissed()) return;
-
-		const handleBeforeInstallPrompt = (e: Event) => {
-			e.preventDefault();
-			setDeferredPrompt(e as BeforeInstallPromptEvent);
+		const standalone = window.matchMedia("(display-mode: standalone)");
+		if (standalone.matches) return;
+		const onOffer = (event: Event) => {
+			if (standalone.matches) return;
+			event.preventDefault();
+			if (!recentlyDismissed()) setOffer(event as BeforeInstallPromptEvent);
 		};
-
-		window.addEventListener(
-			"beforeinstallprompt",
-			handleBeforeInstallPrompt
-		);
-
+		const onInstalled = () => setOffer(null);
+		window.addEventListener("beforeinstallprompt", onOffer);
+		window.addEventListener("appinstalled", onInstalled);
 		return () => {
-			window.removeEventListener(
-				"beforeinstallprompt",
-				handleBeforeInstallPrompt
-			);
+			window.removeEventListener("beforeinstallprompt", onOffer);
+			window.removeEventListener("appinstalled", onInstalled);
 		};
 	}, []);
 
 	const dismiss = () => {
+		setOffer(null);
 		setDismissed(true);
 		try {
 			window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
 		} catch {
-			// ignore
+			// The current page still stays dismissed if storage is blocked.
 		}
 	};
 
-	const handleInstallClick = async () => {
-		if (!deferredPrompt) return;
-
+	const install = async () => {
+		if (!offer) return;
+		// A browser install offer is single-use, even if the user declines.
+		setOffer(null);
+		setExpanded(false);
 		try {
-			await deferredPrompt.prompt();
-			const { outcome } = await deferredPrompt.userChoice;
-
-			if (outcome === "accepted") {
-				setDeferredPrompt(null);
-				dismiss();
-			}
+			await offer.prompt();
+			if ((await offer.userChoice).outcome === "dismissed") dismiss();
 		} catch (error) {
 			console.error("Install prompt failed:", error);
 		}
 	};
 
-	const visible = Boolean(deferredPrompt) && !dismissed;
+	if (!offer || dismissed) return null;
 
-	return visible ? (
-		<div className="mt-12 flex flex-col gap-3 border border-[var(--hairline-2)] bg-[var(--panel)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-			<div className="min-w-0">
-				<p className="mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--accent)]">
-					Install
-				</p>
-				<p className="mt-1 text-[0.8rem] text-[var(--ink-2)]">
-					Add this page to your device. It works offline.
-				</p>
+	return (
+		<aside
+			aria-label="Install portfolio"
+			className="pointer-events-none fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] right-[calc(5.5rem_+_env(safe-area-inset-right))] z-[80] max-w-sm"
+			onKeyDown={(event) => {
+				if (expanded && event.key === "Escape") {
+					setExpanded(false);
+					trigger.current?.focus();
+				}
+			}}
+		>
+			<button
+				ref={trigger}
+				type="button"
+				aria-expanded={expanded}
+				aria-controls="portfolio-install-card"
+				onClick={() => setExpanded((open) => !open)}
+				className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--hairline-2)] bg-[var(--panel)] px-3.5 mono text-xs text-[var(--accent)] shadow-md hover:border-[var(--accent)]"
+			>
+				<Download size={14} aria-hidden="true" />
+				Install app
+			</button>
+			<div
+				id="portfolio-install-card"
+				hidden={!expanded}
+				className="pointer-events-auto absolute bottom-[calc(100%_+_.5rem)] left-0 w-full max-h-[max(6rem,calc(100dvh_-_11rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom)))] overflow-y-auto overscroll-contain rounded-lg border border-[var(--hairline-2)] bg-[var(--panel)] p-3 shadow-xl"
+			>
+				<div className="flex items-center justify-between gap-2">
+					<p className="mono text-xs uppercase tracking-widest text-[var(--accent)]">Install app</p>
+					<button type="button" onClick={dismiss} aria-label="Hide install offer for 30 days" className="grid min-h-11 min-w-11 place-items-center text-[var(--ink-2)] hover:text-[var(--ink)]">
+						<X size={18} aria-hidden="true" />
+					</button>
+				</div>
+				<p className="pb-2 text-xs leading-relaxed text-[var(--ink-2)]">Add this page to your device. It works offline.</p>
+				<button type="button" onClick={install} className="min-h-11 rounded border border-[var(--accent)] px-3 mono text-xs uppercase text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ground)]">Install</button>
 			</div>
-			<div className="flex shrink-0 items-center justify-between gap-2">
-				<button
-					onClick={handleInstallClick}
-					className="border border-[var(--accent)] px-3 py-1.5 mono text-[0.7rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
-				>
-					Install
-				</button>
-				<button
-					onClick={dismiss}
-					aria-label="Close install prompt"
-					className="px-2 py-1.5 text-[0.9rem] leading-none text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
-				>
-					✕
-				</button>
-			</div>
-		</div>
-	) : null;
+		</aside>
+	);
 }

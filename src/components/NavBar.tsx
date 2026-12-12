@@ -1,8 +1,8 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Github, Linkedin, Menu, X } from "lucide-react";
+import { Github, Linkedin } from "lucide-react";
 import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
 
@@ -26,6 +26,7 @@ export default function NavBar() {
 	const [activeSection, setActiveSection] = useState("about");
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [isScrolled, setIsScrolled] = useState(false);
+	const menuToggle = useRef<HTMLButtonElement>(null);
 
 	// The nav is shared by every page. On any page but the homepage the
 	// sections it names are not here, so the link has to carry the reader back
@@ -39,10 +40,33 @@ export default function NavBar() {
 		setMounted(true);
 	}, []);
 
-	useEffect(() => {
-		document.body.style.overflow = isMobileMenuOpen ? "hidden" : "unset";
+	useLayoutEffect(() => {
+		if (!isMobileMenuOpen) return;
+		const saved = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
 		return () => {
-			document.body.style.overflow = "unset";
+			document.body.style.overflow = saved;
+		};
+	}, [isMobileMenuOpen]);
+
+	useEffect(() => {
+		if (!isMobileMenuOpen) return;
+		const desktop = window.matchMedia("(min-width: 768px)");
+		const onResize = () => {
+			if (desktop.matches) setIsMobileMenuOpen(false);
+		};
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setIsMobileMenuOpen(false);
+				menuToggle.current?.focus();
+			}
+		};
+		desktop.addEventListener("change", onResize);
+		window.addEventListener("keydown", onKey);
+		onResize();
+		return () => {
+			desktop.removeEventListener("change", onResize);
+			window.removeEventListener("keydown", onKey);
 		};
 	}, [isMobileMenuOpen]);
 
@@ -59,14 +83,17 @@ export default function NavBar() {
 			if (!document.getElementById(id)) return;
 			e.preventDefault();
 			setIsMobileMenuOpen(false);
-			setTimeout(() => {
+			requestAnimationFrame(() => {
 				const element = document.getElementById(id);
 				if (element) {
 					const offset =
 						element.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
-					window.scrollTo({ top: offset, behavior: "smooth" });
+					window.scrollTo({
+						top: offset,
+						behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+					});
 				}
-			}, 100);
+			});
 		},
 		[],
 	);
@@ -146,7 +173,7 @@ export default function NavBar() {
 	return (
 		<>
 			<nav
-				className="fixed top-[calc(1.25rem_+_env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
+				className="ms-nav-pill fixed top-[calc(1.25rem_+_env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
 				role="navigation"
 				aria-label="Main navigation"
 			>
@@ -204,11 +231,17 @@ export default function NavBar() {
 					<button
 						type="button"
 						className="flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-[var(--ink)] md:hidden"
-						onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+						ref={menuToggle}
+						onClick={() => setIsMobileMenuOpen((open) => !open)}
+						aria-controls="mobile-nav-panel"
 						aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
 						aria-expanded={isMobileMenuOpen}
 					>
-						{isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+						<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="ms-menu-toggle" aria-hidden="true">
+							<path d="M4 6h16" />
+							<path d="M4 12h16" />
+							<path d="M4 18h16" />
+						</svg>
 					</button>
 				</div>
 			</nav>
@@ -216,47 +249,52 @@ export default function NavBar() {
 			{mounted &&
 				typeof document !== "undefined" &&
 				createPortal(
-					isMobileMenuOpen ? (
-						<>
-							<div
-								onClick={() => setIsMobileMenuOpen(false)}
-								className="fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
-							/>
-							<div className="fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
-								{NAV_ITEMS.map((item) => (
-									<a
-										key={item}
-										href={hrefFor(item)}
-										onClick={(e) => {
-											handleNavClick(e, item);
-											setIsMobileMenuOpen(false);
-										}}
-										className={`flex min-h-[44px] items-center justify-center p-3.5 text-center text-sm font-medium capitalize transition-colors duration-200 ${
-											activeSection === item
-												? "text-[var(--accent)]"
-												: "text-[var(--ink-2)] hover:text-[var(--ink)]"
-										}`}
-									>
-										{item}
-									</a>
-								))}
-								<div className="mt-2 flex justify-center gap-6 border-t border-[var(--hairline)] pt-3 pb-2">
-									<SocialLink
-										href="https://github.com/M07ammadSayed"
-										icon={Github}
-										label="Visit GitHub Profile"
-										aria-label="GitHub Profile"
-									/>
-									<SocialLink
-										href="https://www.linkedin.com/in/muhammad-sayyid/"
-										icon={Linkedin}
-										label="Visit LinkedIn Profile"
-										aria-label="LinkedIn Profile"
-									/>
-								</div>
+					<>
+						<div
+							onClick={() => {
+								setIsMobileMenuOpen(false);
+								menuToggle.current?.focus();
+							}}
+							data-open={isMobileMenuOpen}
+							aria-hidden="true"
+							className="ms-menu-backdrop fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
+						/>
+						<div id="mobile-nav-panel" data-open={isMobileMenuOpen} inert={!isMobileMenuOpen} aria-hidden={!isMobileMenuOpen} className="ms-menu-panel fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
+							{NAV_ITEMS.map((item, index) => (
+								<a
+									key={item}
+									data-index={index}
+									href={hrefFor(item)}
+									onClick={(e) => {
+										handleNavClick(e, item);
+										setIsMobileMenuOpen(false);
+										menuToggle.current?.focus({ preventScroll: true });
+									}}
+									className={`flex min-h-[44px] items-center justify-center p-3.5 text-center text-sm font-medium capitalize transition-colors duration-200 ${
+										activeSection === item
+											? "text-[var(--accent)]"
+											: "text-[var(--ink-2)] hover:text-[var(--ink)]"
+									}`}
+								>
+									{item}
+								</a>
+							))}
+							<div className="mt-2 flex justify-center gap-6 border-t border-[var(--hairline)] pt-3 pb-2">
+								<SocialLink
+									href="https://github.com/M07ammadSayed"
+									icon={Github}
+									label="Visit GitHub Profile"
+									aria-label="GitHub Profile"
+								/>
+								<SocialLink
+									href="https://www.linkedin.com/in/muhammad-sayyid/"
+									icon={Linkedin}
+									label="Visit LinkedIn Profile"
+									aria-label="LinkedIn Profile"
+								/>
 							</div>
-						</>
-					) : null,
+						</div>
+					</>,
 					document.body,
 				)}
 		</>

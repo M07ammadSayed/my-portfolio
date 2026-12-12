@@ -2,7 +2,6 @@
 import { Github, Linkedin, Mail, Phone, MessageCircle } from "lucide-react";
 import DrawIn from "./DrawIn";
 import MetricsRail from "./MetricsRail";
-import InstallPrompt from "./InstallPrompt";
 
 const EMAIL = "msayed.ms2005@gmail.com";
 const MAILTO = "mailto:" + EMAIL + "?subject=Contact%20from%20Portfolio";
@@ -77,8 +76,6 @@ export default function Footer() {
 					</p>
 				</DrawIn>
 			</div>
-
-			<InstallPrompt />
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
 				<p className="mono text-[10px] uppercase tracking-[0.16em] text-[var(--ink-3)]">

@@ -701,3 +701,78 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 		background-color: transparent;
 	}
 }
+
+/* Navigation: animate paint, not the fixed boxes or their tap targets. */
+.ms-nav-pill {
+	opacity: 1;
+	transition: opacity 180ms cubic-bezier(.2,.72,.3,1);
+}
+
+html[data-intro="on"] .ms-nav-pill {
+	opacity: 0;
+	/* Match the intro overlay fallback if the page never hydrates. */
+	animation: ms-nav-intro-failsafe 0s linear 5s forwards;
+}
+
+@keyframes ms-nav-intro-failsafe {
+	to { opacity: 1; }
+}
+
+.ms-menu-toggle path {
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 160ms cubic-bezier(.2,.72,.3,1), opacity 100ms ease-out;
+}
+
+[aria-expanded="true"] > .ms-menu-toggle path:first-child {
+	transform: translateY(6px) rotate(45deg);
+}
+
+[aria-expanded="true"] > .ms-menu-toggle path:nth-child(2) {
+	opacity: 0;
+}
+
+[aria-expanded="true"] > .ms-menu-toggle path:last-child {
+	transform: translateY(-6px) rotate(-45deg);
+}
+
+.ms-menu-backdrop, .ms-menu-panel {
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 120ms ease-in, visibility 0s linear 120ms;
+}
+
+.ms-menu-backdrop[data-open="true"], .ms-menu-panel[data-open="true"] {
+	visibility: visible;
+	opacity: 1;
+	pointer-events: auto;
+	transition: opacity 180ms cubic-bezier(.2,.72,.3,1);
+}
+
+.ms-menu-panel > * {
+	opacity: 0;
+	transition: opacity 85ms ease-in;
+}
+
+.ms-menu-panel[data-open="true"] > * {
+	opacity: 1;
+	transition: opacity 125ms ease-out;
+	transition-delay: 42ms;
+}
+
+.ms-menu-panel[data-open="true"] > [data-index="0"] { transition-delay: 0ms; }
+.ms-menu-panel[data-open="true"] > [data-index="1"] { transition-delay: 7ms; }
+.ms-menu-panel[data-open="true"] > [data-index="2"] { transition-delay: 14ms; }
+.ms-menu-panel[data-open="true"] > [data-index="3"] { transition-delay: 21ms; }
+.ms-menu-panel[data-open="true"] > [data-index="4"] { transition-delay: 28ms; }
+.ms-menu-panel[data-open="true"] > [data-index="5"] { transition-delay: 35ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	.ms-nav-pill, .ms-menu-toggle path,
+	.ms-menu-backdrop, .ms-menu-panel,
+	.ms-menu-backdrop[data-open="true"], .ms-menu-panel[data-open="true"],
+	.ms-menu-panel > *, .ms-menu-panel[data-open="true"] > * {
+		transition: none !important;
+	}
+}
