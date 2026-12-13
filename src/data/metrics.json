@@ -1,10 +1,10 @@
 {
  "contrast": 4.67,
  "contrastPair": "--ink-3 on --panel-2",
- "jsKb": 402.8,
+ "jsKb": 405.7,
  "jsFrameworkKb": 360.9,
- "jsAppKb": 41.8,
- "cssKb": 10.7,
+ "jsAppKb": 44.8,
+ "cssKb": 11.1,
  "files": 18,
  "measuredAt": "2026-12-13",
  "source": "home page JS and build CSS, gzipped"

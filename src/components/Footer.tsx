@@ -28,7 +28,7 @@ const channels = [
 
 export default function Footer() {
 	return (
-		<footer id="contact" className="relative z-20 mx-auto max-w-6xl px-6 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 md:pt-32">
+		<footer id="contact" data-scroll-avoid="" className="relative z-20 mx-auto max-w-6xl px-6 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 md:pt-32">
 			<div className="rule" />
 			<div className="mt-14 grid gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
 				<DrawIn>
