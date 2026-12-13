@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import RevealOnEnter from "@/components/RevealOnEnter";
 import type { ArticleBlock } from "@/data/walkthroughs/types";
 
 /**
@@ -136,23 +137,58 @@ export default function FindingArticle({
 	blocks,
 	id,
 	title = "The finding in full",
+	reveal = false,
 }: {
 	blocks: ArticleBlock[];
 	/** Anchor for the page, so the write-up can be linked to directly. */
 	id?: string;
 	/** The section's own heading. A write-up that covers more than one finding says so. */
 	title?: string;
+	/**
+	 * Let the headings arrive as the reader reaches them. Off by default: this
+	 * article also sits under the console on a finding's own page, where the
+	 * console is the thing that moves and the prose should hold still.
+	 */
+	reveal?: boolean;
 }) {
+	// The stagger the console gives its own four lines, kept for the headings:
+	// a section heading leads, the sub-headings under it step 60ms apart, and
+	// the fourth step is the last one used.
+	let step = 0;
+	const delays = blocks.map((block) => {
+		if (block.kind === "h") {
+			step = 0;
+			return 0;
+		}
+		if (block.kind === "h4") {
+			step = Math.min(step + 1, 3);
+			return step * 60;
+		}
+		return 0;
+	});
+
+	// Nothing is hidden until the script has armed it, so the attributes alone
+	// are inert on a page that does not render the reveal.
+	const arriving = (delay: number) =>
+		reveal
+			? {
+					"data-reveal": "",
+					style: { "--reveal-delay": `${delay}ms` } as React.CSSProperties,
+				}
+			: {};
+
 	return (
 		<section
 			id={id}
 			aria-labelledby="write-up-title"
 			className="relative z-10 mx-auto max-w-6xl px-6 pb-4 pt-2 md:pb-6"
 		>
+			{reveal && id ? <RevealOnEnter scope={`#${id}`} /> : null}
 			<div className="border-t border-[var(--hairline)] pt-10 md:pt-12">
 				<p className="label">the full write-up</p>
 				<h2
 					id="write-up-title"
+					{...arriving(0)}
 					className="mt-3 text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--ink)]"
 				>
 					{title}
@@ -166,6 +202,7 @@ export default function FindingArticle({
 							return (
 								<h3
 									key={i}
+									{...arriving(delays[i])}
 									className="mt-10 text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)] first:mt-0"
 								>
 									{block.text}
@@ -184,6 +221,7 @@ export default function FindingArticle({
 							return (
 								<h4
 									key={i}
+									{...arriving(delays[i])}
 									className="mt-8 text-[clamp(1.02rem,1.5vw,1.15rem)] font-semibold leading-[1.3] tracking-[-0.015em] text-[var(--ink)]"
 								>
 									{block.text}

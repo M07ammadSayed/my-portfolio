@@ -465,21 +465,53 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 
    Only the frame around the beats moves here. The beats themselves and the
    console's active panel are still driven by the scroll measurement alone,
-   so an arrival cannot put the console on a different beat from the text. */
-.walk[data-arrived="true"] .walk-head > * {
+   so an arrival cannot put the console on a different beat from the text.
+
+   The write-up page has no console and no beats, but it opens on the same
+   four lines in the same type, so it gets the same arrival: the markup
+   carries data-arrive instead of waiting for the observer, because there the
+   head is the first thing on the page. Same keyframes, same order, same
+   stagger, transform and opacity only. */
+.walk[data-arrived="true"] .walk-head > *,
+.walk-head[data-arrive="true"] > * {
 	animation: walk-arrive 560ms cubic-bezier(0.25, 0.1, 0, 1) backwards;
 }
 
-.walk[data-arrived="true"] .walk-head > *:nth-child(2) {
+.walk[data-arrived="true"] .walk-head > *:nth-child(2),
+.walk-head[data-arrive="true"] > *:nth-child(2) {
 	animation-delay: 60ms;
 }
 
-.walk[data-arrived="true"] .walk-head > *:nth-child(3) {
+.walk[data-arrived="true"] .walk-head > *:nth-child(3),
+.walk-head[data-arrive="true"] > *:nth-child(3) {
 	animation-delay: 120ms;
 }
 
-.walk[data-arrived="true"] .walk-head > *:nth-child(4) {
+.walk[data-arrived="true"] .walk-head > *:nth-child(4),
+.walk-head[data-arrive="true"] > *:nth-child(4) {
 	animation-delay: 180ms;
+}
+
+/* --- The write-up's sections arriving ---------------------------------
+   The head arrives once, on the frame the page is painted; the sections
+   under it arrive as the reader reaches them, on the same keyframes and the
+   same curve, with the 60ms step the console gives its own lines.
+
+   Nothing is hidden until the script has armed it, and the script arms only
+   a heading that is still below the fold. A heading already on screen never
+   flashes, and a visitor without scripting, or one who asked for less
+   motion, keeps every heading the server sent. Transform and opacity only,
+   so a heading arriving cannot move the prose under it. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-reveal][data-reveal-state="armed"] {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	[data-reveal][data-reveal-state="shown"] {
+		animation: walk-arrive 560ms cubic-bezier(0.25, 0.1, 0, 1)
+			var(--reveal-delay, 0ms) backwards;
+	}
 }
 
 .walk[data-arrived="true"] .walk-rail-fill {
@@ -994,8 +1026,12 @@ html[data-intro="on"] .ms-nav-pill {
 		min-height: calc(100svh - 96px - 420px);
 	}
 
+	/* The first beat also carries the console's whole band above it, not just
+	   the console's content: the band is the nav's 96px plus that content
+	   (see the panel's height below), and the first beat's label and heading
+	   sat 96px too high, behind the console, at every scroll position. */
 	.walk[data-live="true"] .walk-text:nth-of-type(1) {
-		padding-top: var(--dock-first, 420px);
+		padding-top: calc(96px + var(--dock-first, 420px));
 	}
 
 	.walk[data-live="true"] .walk-panel {

@@ -10,6 +10,15 @@ import type { WriteUp as WriteUpData } from "@/data/walkthroughs/types";
  * same type, and then the same article blocks that page keeps under it.
  *
  * Server component, no script. The headline inside it is the page's h1.
+ *
+ * The head carries the same arrival the console page's head has: the four
+ * lines rise in order, 0/60/120/180ms, on the keyframes the walkthrough uses.
+ * That page triggers it from an observer, because its head is four screens
+ * down. This page opens on its head, so it is on from the first frame and
+ * needs no script to say so.
+ *
+ * The article under it arrives the same way, one heading at a time, as the
+ * reader reaches each section.
  */
 export default function WriteUp({ finding }: { finding: WriteUpData }) {
 	return (
@@ -18,7 +27,7 @@ export default function WriteUp({ finding }: { finding: WriteUpData }) {
 				aria-labelledby="finding-title"
 				className="relative z-10 mx-auto max-w-6xl px-6 pb-2 pt-10 md:pt-12"
 			>
-				<div className="max-w-3xl">
+				<div className="walk-head max-w-3xl" data-arrive="true">
 					<p className="label">{finding.id} · write-up</p>
 					<h1
 						id="finding-title"
@@ -39,6 +48,7 @@ export default function WriteUp({ finding }: { finding: WriteUpData }) {
 				blocks={finding.article}
 				id="write-up"
 				title="The findings in full"
+				reveal
 			/>
 
 			<div className="mx-auto max-w-6xl px-6 pb-6">

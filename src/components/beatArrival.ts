@@ -6,7 +6,9 @@
  * should start with a beat hangs off it. On the stacked narrow layout every
  * panel is on the page at once, so there the trigger is the panel coming up
  * from below, a little before it is in view; the docked narrow layout holds a
- * single console, so it takes the pinned trigger instead.
+ * single console, so it takes the pinned trigger instead; and the short-screen
+ * layout keeps every console behind a disclosure row, so there the trigger is
+ * that row opening, the frame the console first becomes visible.
  *
  * This says when and nothing else: the caller decides what to run. It returns
  * a release function. A visitor who asked for less motion never hears from it,
@@ -24,8 +26,21 @@ const PINNED = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
 export const DOCKED =
 	"(max-width: 1023px) and (min-height: 720px) and (prefers-reduced-motion: no-preference)";
 
+/**
+ * The short-screen layout: too little height to hold a console and the beat it
+ * belongs to at once, so every console waits behind its own "show trace" row,
+ * closed until the reader opens it. Same breakpoint the stylesheet draws it at,
+ * and it is the rest of the narrow range the dock above does not cover.
+ */
+export const DISCLOSURE =
+	"(max-width: 1023px) and (max-height: 719px) and (prefers-reduced-motion: no-preference)";
+
 export function isDocked(): boolean {
 	return window.matchMedia(DOCKED).matches;
+}
+
+export function isDisclosure(): boolean {
+	return window.matchMedia(DISCLOSURE).matches;
 }
 
 export function prefersReducedMotion(): boolean {
@@ -53,6 +68,28 @@ export function onBeatArrival(
 			attributeFilter: ["data-active"],
 		});
 		return () => watcher.disconnect();
+	}
+
+	if (isDisclosure()) {
+		// Closed, the panel's console is display:none: there is nothing on screen
+		// to run in front of, and the row is on the page either way, so a trigger
+		// on the panel coming into view would run the whole beat behind a closed
+		// row and hand the reader a console that had already finished. The frame
+		// the console first becomes visible is the frame the row opens.
+		if (panel.dataset.open === "true") {
+			begin();
+			return () => {};
+		}
+		const opener = new MutationObserver(() => {
+			if (panel.dataset.open !== "true") return;
+			opener.disconnect();
+			begin();
+		});
+		opener.observe(panel, {
+			attributes: true,
+			attributeFilter: ["data-open"],
+		});
+		return () => opener.disconnect();
 	}
 
 	const watcher = new IntersectionObserver(
