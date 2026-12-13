@@ -32,28 +32,28 @@ const KEY = "ms-opening-v1";
 
 type Line = { text: string; src: string; ms: number };
 
-/* Durations measured from the clips themselves, not guessed: line-1 2.24s,
-   line-2 9.56s, line-3 9.44s, line-4 4.04s. */
+/* Durations measured from the clips themselves, not guessed: line-1 3.61s,
+   line-2 10.73s, line-3 13.97s, line-4 4.93s. */
 const LINES: Line[] = [
 	{
 		text: "I'm Muhammad Sayyid.",
 		src: "/voice/line-1.mp3",
-		ms: 2240,
+		ms: 3610,
 	},
 	{
 		text: "I'm an application security engineer. I read the code that moves money, and I find where it trusts the wrong person.",
 		src: "/voice/line-2.mp3",
-		ms: 9560,
+		ms: 10730,
 	},
 	{
 		text: "Everything behind me is evidence. A bank API I attacked. A transaction system I reviewed before merge. The findings I filed.",
 		src: "/voice/line-3.mp3",
-		ms: 9440,
+		ms: 13970,
 	},
 	{
 		text: "I'm looking for an AppSec role. Take your time.",
 		src: "/voice/line-4.mp3",
-		ms: 4040,
+		ms: 4930,
 	},
 ];
 
@@ -112,6 +112,7 @@ export default function Opening() {
 				}
 			}
 		}
+		document.documentElement.classList.remove("ms-locked");
 		document.documentElement.removeAttribute("data-intro");
 		// Whatever happened under the scene, the visitor lands on the hero.
 		window.scrollTo(0, 0);
@@ -194,6 +195,10 @@ export default function Opening() {
 		}
 		played.current = 0;
 		startedAt.current = performance.now();
+		// Nothing behind the scene scrolls while it plays. The class is
+		// removed at the handoff, and the scroll position is restored to the
+		// top in the same frame, so the lock is never visible as a jump.
+		document.documentElement.classList.add("ms-locked");
 		setPhase("playing");
 
 		const tick = () => {

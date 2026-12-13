@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect } from "react";
 import type { CSSProperties } from "react";
 
 /**
@@ -35,6 +38,41 @@ const MARKS: { top: string; left?: string; right?: string; depth: string; turn?:
 ];
 
 export default function ParallaxScene() {
+	/* The pointer leans the room. Fine pointers only: on a phone there is no
+	   hover position to lean against, and a touch drag is the page scrolling.
+	   The value is damped toward the pointer once a frame and written as two
+	   custom properties, so the layers move without React or layout work. */
+	useEffect(() => {
+		// Touch-only devices get nothing: there is no hover position to lean
+		// against, and a drag is the page scrolling. Everything else leans.
+		const coarse = window.matchMedia("(pointer: coarse)").matches;
+		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (coarse || still) return;
+
+		const root = document.documentElement;
+		let wantX = 0, wantY = 0, atX = 0, atY = 0, frame = 0;
+		const tick = () => {
+			atX += (wantX - atX) * 0.07;
+			atY += (wantY - atY) * 0.07;
+			root.style.setProperty("--px", atX.toFixed(4));
+			root.style.setProperty("--py", atY.toFixed(4));
+			const settled = Math.abs(wantX - atX) < 0.0015 && Math.abs(wantY - atY) < 0.0015;
+			frame = settled ? 0 : window.requestAnimationFrame(tick);
+		};
+		const move = (event: PointerEvent) => {
+			wantX = (event.clientX / window.innerWidth - 0.5) * 2;
+			wantY = (event.clientY / window.innerHeight - 0.5) * 2;
+			if (!frame) frame = window.requestAnimationFrame(tick);
+		};
+		window.addEventListener("pointermove", move, { passive: true });
+		return () => {
+			window.removeEventListener("pointermove", move);
+			if (frame) window.cancelAnimationFrame(frame);
+			root.style.removeProperty("--px");
+			root.style.removeProperty("--py");
+		};
+	}, []);
+
 	return (
 		<>
 			<div className="ms-depth-scene" aria-hidden="true">

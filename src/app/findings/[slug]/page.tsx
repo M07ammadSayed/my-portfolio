@@ -9,8 +9,9 @@ import Footer from "@/components/Footer";
 import FindingWalkthrough from "@/components/FindingWalkthrough";
 import FindingArticle from "@/components/FindingArticle";
 import DepiConsole from "@/components/DepiConsole";
+import AttackerConsole from "@/components/AttackerConsole";
 import { exhibit } from "@/data/exhibit";
-import { allFindings, bySlug, isWriteUp } from "@/data/walkthroughs";
+import { allFindings, bySlug, featured, isWriteUp } from "@/data/walkthroughs";
 
 const BASE = "https://muhammadsayyid.vercel.app";
 
@@ -160,6 +161,12 @@ export default async function FindingPage({ params }: PageProps) {
 					) : null}
 				</>
 			)}
+
+			{/* The attacker console lives here, under the walkthrough, and only on
+			    the finding it replays. A reader who has come this far has the
+			    context to type a command; a visitor on the home page does not.
+			    Same component, same simulation labels, same behaviour. */}
+			{finding.slug === featured.slug ? <AttackerConsole /> : null}
 
 			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
 				<Link

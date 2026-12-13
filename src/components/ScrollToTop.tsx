@@ -4,8 +4,6 @@ import { ArrowUp } from "lucide-react";
 
 const R = 24;
 const C = 2 * Math.PI * R;
-/** How far the page must move before a direction counts as a direction. */
-const TURN = 6;
 /** Where the page counts as long enough to offer the control. */
 const START = 320;
 
@@ -17,9 +15,10 @@ const START = 320;
  * twelve o'clock as the page is read, so the control also says how far down the
  * page you are.
  *
- * It stays out of the way while you are reading. It arrives when you scroll
- * back up (and leaves when you scroll down again), and it steps aside entirely
- * while a surface that needs its corner is on screen: the console and the hero
+ * It is there for the whole page, not only on the way back up: past the first
+ * screen it is visible whatever direction the reader is moving, so it can be
+ * found when it is wanted. It steps aside entirely while a surface that needs
+ * its corner is on screen: the console and the hero
  * panel carry data-install-avoid for the install offer, and the footer carries
  * data-scroll-avoid because its measured figures are right-aligned under this
  * corner, so the same test keeps this control off their text. Reduced motion drops the
@@ -30,8 +29,6 @@ export default function ScrollToTop() {
 	const [progress, setProgress] = useState(0);
 	const button = useRef<HTMLButtonElement | null>(null);
 	const avoided = useRef<Element[]>([]);
-	const lastY = useRef(0);
-	const up = useRef(true);
 
 	useEffect(() => {
 		avoided.current = Array.from(
@@ -49,10 +46,6 @@ export default function ScrollToTop() {
 			const y = window.scrollY;
 			const max = document.documentElement.scrollHeight - window.innerHeight;
 			setProgress(max > 0 ? Math.min(1, y / max) : 0);
-
-			const delta = y - lastY.current;
-			if (Math.abs(delta) > TURN) up.current = delta < 0;
-			lastY.current = y;
 
 			// Does anything that owns this corner sit under the disc right now?
 			const el = button.current;
@@ -73,7 +66,7 @@ export default function ScrollToTop() {
 				}
 			}
 
-			setVisible(y > START && up.current && !taken);
+			setVisible(y > START && !taken);
 		};
 
 		const onScroll = () => {
