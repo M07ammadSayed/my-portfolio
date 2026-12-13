@@ -142,9 +142,11 @@ export default async function FindingPage({ params }: PageProps) {
 
 					{/* The long-form record under the console, for the finding that has
 					    one. A finding without an article is still a whole page: the
-					    console is the walkthrough, and this section simply is not there. */}
+					    console is the walkthrough, and this section simply is not there.
+					    Its headings arrive as the reader reaches them, the same way the
+					    write-up page's do. */}
 					{finding.article ? (
-						<FindingArticle blocks={finding.article} id="write-up" />
+						<FindingArticle blocks={finding.article} id="write-up" reveal />
 					) : null}
 				</>
 			)}
