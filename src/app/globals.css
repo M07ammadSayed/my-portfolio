@@ -779,25 +779,36 @@ html[data-intro="on"] #ms-opening[data-exit="ground"] {
    an anchor, and reduced motion drops the whole thing. */
 @supports (animation-timeline: view()) {
 	@media (prefers-reduced-motion: no-preference) {
-		main section .label,
-		main section h2,
-		main section h3,
-		main section article {
-			animation: ms-stage linear both;
+		/* Longhands, and the timeline in its own rule: the minifier folds a
+		   name and a timeline that share a rule into the animation shorthand,
+		   which Chrome cannot read yet, and the whole reveal dies quietly. */
+		[role="main"] section .label,
+		[role="main"] section h2,
+		[role="main"] section h3,
+		[role="main"] section article {
+			animation-name: ms-stage;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-range: entry 0% cover 38%;
+		}
+
+		[role="main"] section .label,
+		[role="main"] section h2,
+		[role="main"] section h3,
+		[role="main"] section article {
 			animation-timeline: view();
-			animation-range: entry 12% entry 62%;
 		}
 
-		main section article:nth-child(2) {
-			animation-range: entry 20% entry 70%;
+		[role="main"] section article:nth-child(2) {
+			animation-range: entry 0% cover 44%;
 		}
 
-		main section article:nth-child(3) {
-			animation-range: entry 28% entry 78%;
+		[role="main"] section article:nth-child(3) {
+			animation-range: entry 0% cover 50%;
 		}
 
-		main section article:nth-child(4) {
-			animation-range: entry 36% entry 86%;
+		[role="main"] section article:nth-child(4) {
+			animation-range: entry 0% cover 56%;
 		}
 
 		/* The hero is the first screen: it is already in view, so it does not
@@ -831,15 +842,22 @@ html[data-intro="on"] #ms-opening[data-exit="ground"] {
 @supports (animation-timeline: view()) {
 	@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
 		#about .grid > :first-child {
-			animation: ms-hero-copy linear both;
-			animation-timeline: view();
-			animation-range: exit 0% exit 100%;
+			animation-name: ms-hero-copy;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-range: exit 4% exit 96%;
 		}
 
 		#about .grid > :last-child {
-			animation: ms-hero-panel linear both;
+			animation-name: ms-hero-panel;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-range: exit 4% exit 96%;
+		}
+
+		#about .grid > :first-child,
+		#about .grid > :last-child {
 			animation-timeline: view();
-			animation-range: exit 0% exit 100%;
 		}
 	}
 }
