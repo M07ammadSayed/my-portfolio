@@ -6,6 +6,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import TerminalIntro from "@/components/TerminalIntro";
+import ReadingProgress from "@/components/ReadingProgress";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
@@ -178,6 +179,8 @@ export default function RootLayout({
 				{/* First in the body so the parser meets it before the page it
 				    covers: the intro is either the first frame or not there. */}
 				<TerminalIntro />
+				{/* Every page, console or not: how far down the reader is. */}
+				<ReadingProgress />
 				{children}
 				<InstallPrompt />
 				<Analytics />

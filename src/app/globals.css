@@ -373,10 +373,13 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	/* The console spans every beat's row, which is what gives it room to be
 	   held while six beats pass. --pin does the holding. */
 	/* One height for the console across all six beats, so the chrome holds
-	   still while the content changes inside it. */
+	   still while the content changes inside it. The floor is the panel
+	   frame's own 460px minimum: below it the frame would paint past the
+	   figure's box, and the console's real bottom edge would sit lower than
+	   the edge the layout, the pin and the caption below all measure from. */
 	.walk[data-live="true"] .walk-panel {
 		position: relative;
-		height: clamp(22rem, 52vh, 30rem);
+		height: clamp(28.75rem, 52vh, 30rem);
 		margin-bottom: 0;
 		transform: translateY(var(--pin, 0px));
 	}
@@ -389,6 +392,16 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	   console can never show a beat whose text is the readable one. */
 	.walk[data-live="true"] .walk-text {
 		opacity: var(--a, 1);
+	}
+
+	/* The console's track ends where the last beat's text ends. Every row is a
+	   viewport-tall frame with its beat centred in it, so the last row's own
+	   bottom sits half a frame below its last line. That empty half is given
+	   back to the page, which puts the caption that follows under the console's
+	   final edge instead of a row-height below it. The component measures it
+	   and writes --walk-tail; until it has, the row keeps its frame. */
+	.walk[data-live="true"] .walk-text:last-of-type {
+		margin-bottom: calc(-1 * var(--walk-tail, 0px));
 	}
 
 	/* Outgoing clears in 180ms, incoming arrives over 500ms, on the curve the
@@ -1165,5 +1178,28 @@ html[data-intro="on"] .ms-nav-pill {
 		overflow-wrap: break-word;
 		padding-inline: 8px;
 		margin-inline: -8px;
+	}
+}
+
+/* --- How far down the page ---------------------------------------------
+   A 2px hairline on the viewport's top edge, filled in the accent as the
+   reader descends. It is the walkthrough rail's language at page scale: a
+   hairline track, the accent for the part that has been read, no radius and
+   nothing decorative. It sits at the top edge, below the notch where there is
+   one, which clears the floating nav pill by the pill's own 20px inset on
+   every width. Fixed, so it can never move the page; a transform, so it can
+   never shift a box.
+
+   The fill follows the scrollbar on a 90ms linear tail. Anyone who asked for
+   less motion gets the same reading with no tail at all: the bar then moves
+   exactly as the page does and stops when it stops. */
+.read-progress-fill {
+	transition: transform 90ms linear;
+	will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.read-progress-fill {
+		transition: none;
 	}
 }

@@ -640,6 +640,9 @@ export default function FindingWalkthrough({
 		// The band the console is painting this frame, in px from the top of the
 		// screen: the docked selection writes it, and the panel reads it.
 		let dockBand = 0;
+		// The empty half-frame below the last beat's text, in px, as last
+		// written to the section. Written only when it moves.
+		let walkTail = -1;
 
 		const measure = () => {
 			frame = 0;
@@ -757,13 +760,31 @@ export default function FindingWalkthrough({
 			// viewport; a docked phone holds it directly under the nav, where
 			// the stylesheet reserves its height at the top of every beat.
 			const held = pinQuery.matches || docked;
+			// The last row is a viewport-tall frame with its beat centred in it,
+			// so half of that frame sits empty below the last line. The console's
+			// track ends where the text ends, not where the frame does: the row
+			// gives that empty half back to the page (--walk-tail), and the pin
+			// is clamped to the last line, so it releases as the last line is
+			// read instead of holding the console over a void. The docked phone
+			// layout is left exactly as it was.
+			const tail =
+				held && !docked
+					? Math.max(
+							0,
+							Math.round(
+								rects[count - 1].bottom - contentBottoms[count - 1],
+							),
+						)
+					: 0;
 			const pin = held
 				? (() => {
 						const top = docked
 							? DOCK_TOP
 							: Math.round(window.innerHeight * PIN_TOP_RATIO);
 						const areaTop = rects[0].top;
-						const areaBottom = rects[count - 1].bottom;
+						const areaBottom = docked
+							? rects[count - 1].bottom
+							: contentBottoms[count - 1];
 						const height = panels[current].offsetHeight;
 						const at = Math.min(Math.max(top, areaTop), areaBottom - height);
 						return Math.max(0, at - areaTop);
@@ -775,6 +796,10 @@ export default function FindingWalkthrough({
 				clamp01((line - box.top) / Math.max(box.height, 1)).toFixed(4),
 			);
 			section.style.setProperty("--pin", pin.toFixed(1) + "px");
+			if (tail !== walkTail) {
+				walkTail = tail;
+				section.style.setProperty("--walk-tail", tail + "px");
+			}
 			if (docked && dockBand > 0) {
 				section.style.setProperty(
 					"--dock-h",
@@ -1122,7 +1147,11 @@ export default function FindingWalkthrough({
 				})}
 			</div>
 
-			<div className="mt-14 border-t border-[var(--hairline)] pt-5 md:mt-6">
+			{/* The rule belongs to the caption, not to the console: the page's own
+			    step above a rule is 48px (the rail's md:mt-12, the section openers'
+			    md:pt-12), and the caption sits 20px under it, so the gap reads as the
+			    page starting again rather than as the bottom of the box. */}
+			<div className="mt-14 border-t border-[var(--hairline)] pt-5 md:mt-12">
 				<p className="max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
 					{spec.closing}
 				</p>
