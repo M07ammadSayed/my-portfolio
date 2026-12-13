@@ -1,5 +1,6 @@
 import { exhibit } from "@/data/exhibit";
 import article from "@/data/walkthroughs/sec-02-article";
+import { sec02Demo } from "@/data/walkthroughs/sec-02-demo";
 import type { Finding } from "@/data/walkthroughs/types";
 
 /**
@@ -76,18 +77,7 @@ const sec02: Finding = {
 			notice: "Verbatim from the repository.",
 		},
 	},
-	demo: {
-		endpoint: "POST /api/v1/transactions/withdraw",
-		contentType: "application/json",
-		caller: "customer A",
-		callerAccount: "ACC-A-0001",
-		requestedAccount: "ACC-B-0002",
-		unknownAccount: "ACC-Z-9999",
-		amount: "100.00",
-		balance: "5000.00",
-		currency: "EGP",
-		error: "ACCOUNT_NOT_FOUND",
-	},
+	demo: sec02Demo,
 	trace: [
 		{ step: "authenticate", detail: "customer A", state: "ok" },
 		{ step: "read accountNumber", detail: "ACC-B-0002", state: "ok" },

@@ -1,7 +1,7 @@
 "use client";
 import { Github, Download, ArrowDown } from "lucide-react";
 import DigitalTitle from "@/components/DigitalTitle";
-import Exhibit from "@/components/Exhibit";
+import HeroDemo from "@/components/HeroDemo";
 import MetricsRail from "@/components/MetricsRail";
 import DrawIn from "@/components/DrawIn";
 import findings from "@/data/findings";
@@ -20,58 +20,67 @@ export default function Hero() {
 			className="relative z-10 px-6 pb-16 pt-28 md:pb-24 md:pt-36"
 		>
 			<div className="mx-auto max-w-6xl">
-				<div className="grid items-start gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
-					<DrawIn now className="min-w-0">
-						<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
-							Muhammad Sayyid · Application Security Engineer
-						</p>
+				<div className="grid items-start gap-y-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-14">
+					{/* Two columns on a desktop, one on a phone. The wrappers are
+					    display:contents below lg, so their children become the grid
+					    items and can be ordered: on a phone the exchange comes straight
+					    after the heading, inside the first screen, and the copy follows
+					    it. At lg the wrappers are plain blocks again and the two columns
+					    are exactly what they were. */}
+					<div className="contents lg:block lg:min-w-0">
+						<DrawIn now className="order-1 min-w-0">
+							<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
+								Muhammad Sayyid · Application Security Engineer
+							</p>
 
-						{/* The heading's name is fixed text, so a screen reader hears the
-						    same words on every frame of the rotation and never hears the
-						    word mid-turn. What the eye follows is decoration and stays out
-						    of the accessibility tree. */}
-						<h1
-							aria-label="Securing applications"
-							className="mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
-						>
-							<span aria-hidden="true">
-								Securing
-								<br />
-								<DigitalTitle />
-								<br />
-								Applications
-							</span>
-						</h1>
-
-						<p className="mt-6 max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">
-							I test APIs in containerized and cloud-native environments.
-							I review code and harden Node.js and containerized
-							applications. A
-							full-stack background means I read application internals
-							the way the developer who wrote them does, from API design
-							to deployment security.
-						</p>
-
-						<div className="mt-8 flex flex-col gap-3 sm:flex-row">
-							<a
-								href="/Muhammad_Sayyid_Resume.pdf?v=2"
-								download="Muhammad_Sayyid_Resume.pdf"
-								target="_blank"
-								rel="me noopener noreferrer"
-								aria-label="Download CV (PDF)"
-								className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3 text-[13px] font-semibold text-[#0a0b0d] transition-opacity hover:opacity-90"
+							{/* The heading's name is fixed text, so a screen reader hears the
+							    same words on every frame of the rotation and never hears the
+							    word mid-turn. What the eye follows is decoration and stays out
+							    of the accessibility tree. */}
+							<h1
+								aria-label="Securing applications"
+								className="mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
 							>
-								<Download size={15} aria-hidden="true" /> Download CV
-							</a>
-							<a
-								href="https://github.com/M07ammadSayed"
-								target="_blank"
-								rel="me noopener noreferrer"
-								aria-label="GitHub profile"
-								className="inline-flex items-center justify-center gap-2 border border-[var(--hairline-2)] px-6 py-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-3)]"
-							>
-								<Github size={15} aria-hidden="true" /> View GitHub
-							</a>
+								<span aria-hidden="true">
+									Securing
+									<br />
+									<DigitalTitle />
+									<br />
+									Applications
+								</span>
+							</h1>
+						</DrawIn>
+
+						<DrawIn now delay={160} className="order-3 min-w-0 lg:mt-6">
+							<p className="max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">
+								I test APIs in containerized and cloud-native environments.
+								I review code and harden Node.js and containerized
+								applications. A
+								full-stack background means I read application internals
+								the way the developer who wrote them does, from API design
+								to deployment security.
+							</p>
+
+							<div className="mt-8 flex flex-col gap-3 sm:flex-row">
+								<a
+									href="/Muhammad_Sayyid_Resume.pdf?v=2"
+									download="Muhammad_Sayyid_Resume.pdf"
+									target="_blank"
+									rel="me noopener noreferrer"
+									aria-label="Download CV (PDF)"
+									className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3 text-[13px] font-semibold text-[#0a0b0d] transition-opacity hover:opacity-90"
+								>
+									<Download size={15} aria-hidden="true" /> Download CV
+								</a>
+								<a
+									href="https://github.com/M07ammadSayed"
+									target="_blank"
+									rel="me noopener noreferrer"
+									aria-label="GitHub profile"
+									className="inline-flex items-center justify-center gap-2 border border-[var(--hairline-2)] px-6 py-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-3)]"
+								>
+									<Github size={15} aria-hidden="true" /> View GitHub
+								</a>
 						</div>
 
 						{/* One line, and the whole reason the section below is reachable:
@@ -100,12 +109,14 @@ export default function Hero() {
 							Available for application security roles.
 						</p>
 					</DrawIn>
+					</div>
 
-					<div className="min-w-0">
-						<DrawIn now delay={120}>
-							<Exhibit />
+					<div className="contents lg:block lg:min-w-0">
+						<DrawIn now delay={120} className="order-2 min-w-0">
+							<HeroDemo />
 						</DrawIn>
-						<DrawIn now delay={200} className="mt-4">
+
+						<DrawIn now delay={200} className="order-4 min-w-0 lg:mt-4">
 							<MetricsRail compact />
 						</DrawIn>
 					</div>

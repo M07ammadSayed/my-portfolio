@@ -156,6 +156,33 @@ body {
 		transform: none;
 	}
 }
+/* --- Hero demo: the exchange prints --------------------------------
+   The hero's right column re-enacts SEC-02's request and response. Every row
+   is in the markup from the first paint; only its arrival is animated, and
+   only opacity and transform move, so the panel below it never reflows while
+   the sequence prints. Under reduced motion the rows are simply there. */
+.hero-demo-row {
+	animation: hero-demo-in 320ms cubic-bezier(0.25, 0.1, 0, 1) both;
+}
+
+/* The floor is the longer answer: seven rows at this panel's line height,
+   plus the 4px the marked row's own padding adds. The shorter answer sits in
+   the same box, so the control flips nothing under the panel. */
+.hero-demo-body {
+	min-height: calc(7 * 1.85em + 4px);
+}
+
+@keyframes hero-demo-in {
+	from {
+		opacity: 0;
+		transform: translateY(3px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
 .draw-line {
 	transform: scaleX(0);
 	transform-origin: left center;
@@ -290,6 +317,14 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	.animate-pulse,
 	.animate-ping {
 		animation: none !important;
+	}
+
+	/* The demo is a state, not a performance: with motion off every row is
+	   there from the first frame, in the state the control says. */
+	.hero-demo-row {
+		animation: none !important;
+		opacity: 1 !important;
+		transform: none !important;
 	}
 
 	.draw-in,
