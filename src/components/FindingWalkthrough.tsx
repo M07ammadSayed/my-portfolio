@@ -39,7 +39,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
    beats, so the console reads as one object advancing rather than six
    cards appearing.
    ------------------------------------------------------------------ */
-function Frame({
+export function Frame({
 	step,
 	caption,
 	chip,
@@ -455,6 +455,68 @@ const PANELS: React.ComponentType<PanelProps>[] = [
 ];
 
 /**
+ * One beat, as the engine sees it: what the text column says while the console
+ * is on that step. The engine never reads a finding, only these.
+ */
+export type ConsoleBeat = {
+	id: string;
+	label: string;
+	title: string;
+	body: string;
+	notice: string;
+};
+
+/**
+ * A console's content, with none of the machine in it.
+ *
+ * Six beats, like every console: the chrome prints the step as `01 / 06` and
+ * the docked band is measured for six, so a spec with a different count would
+ * still move correctly but would print the wrong total.
+ */
+export type WalkthroughSpec = {
+	/** Used for the panel ids and the way to a page of its own. */
+	slug: string;
+	/** The line above the headline, e.g. `SEC-02 · walkthrough`. */
+	id: string;
+	title: string;
+	lede: string;
+	honesty: string;
+	beats: ConsoleBeat[];
+	/** The console panel for a step. Elements, not component types: React must
+	    be able to match them across a render without remounting a run. */
+	renderPanel: (index: number) => React.ReactNode;
+	/** The chip that travels from the request body to the response body. */
+	packet?: string;
+	/** The sentence under the console. */
+	closing: React.ReactNode;
+};
+
+/** The console a finding describes: its six beats, and the panels that show them. */
+function specFromFinding(finding: Finding): WalkthroughSpec {
+	return {
+		slug: finding.slug,
+		id: finding.id,
+		title: finding.title,
+		lede: finding.lede,
+		honesty: finding.honesty,
+		beats: BEAT_ORDER.map((id) => ({ ...finding.beats[id] })),
+		renderPanel: (i) => {
+			const Panel = PANELS[i];
+			return Panel ? <Panel step={i + 1} f={finding} /> : null;
+		},
+		packet: finding.demo.requestedAccount,
+		closing: (
+			<>
+				{finding.scope}. This is one of {counts.closed} findings closed against
+				the assessment, {counts.critical} of them rated critical. I reviewed the
+				code before merge and rated the severities. The application is not mine;
+				the review, the rating and the merge are.
+			</>
+		),
+	};
+}
+
+/**
  * One finding, walked through. Scroll picks the beat; four of the beats then
  * run. The console is the same machine for every finding: the finding decides
  * what it says, never how it moves.
@@ -480,13 +542,19 @@ const PANELS: React.ComponentType<PanelProps>[] = [
  * less motion gets that column with every console on the page.
  */
 export default function FindingWalkthrough({
-	finding: f,
+	finding,
+	spec: given,
 	level = 2,
 	permalink = false,
 	followed = false,
 }: {
 	/** The finding to walk through. The console itself is the same for all. */
-	finding: Finding;
+	finding?: Finding;
+	/**
+	 * A console described directly, for a page that has no Finding to hand: a
+	 * write-up with its own beats and its own panels. One of the two is given.
+	 */
+	spec?: WalkthroughSpec;
 	/** 1 on a finding's own page, where its headline is the page's h1. */
 	level?: 1 | 2;
 	/** Show the way to the finding's permanent page. Off on that page. */
@@ -499,12 +567,18 @@ export default function FindingWalkthrough({
 	const Heading = level === 1 ? "h1" : "h2";
 	const BeatHeading = level === 1 ? "h2" : "h3";
 
+	// What the console says. A finding is one way to describe it; a write-up
+	// with beats of its own is the other.
+	const spec = given ?? (finding ? specFromFinding(finding) : null);
+	const beats = spec?.beats ?? [];
+	const count: number = beats.length || COUNT;
+
 	const sectionRef = useRef<HTMLElement | null>(null);
 	const packetRef = useRef<HTMLDivElement | null>(null);
 
 	useEffect(() => {
 		const section = sectionRef.current;
-		if (!section) return;
+		if (!section || !spec) return;
 
 		const texts = Array.from(
 			section.querySelectorAll<HTMLElement>("[data-beat-text]"),
@@ -629,14 +703,14 @@ export default function FindingWalkthrough({
 					// First measurement: the last block that has started, so
 					// landing mid-section shows the beat being read.
 					idx = 0;
-					for (let i = 0; i < COUNT; i += 1) {
+					for (let i = 0; i < count; i += 1) {
 						if (contentTops[i] <= bandFor(i)) idx = i;
 					}
 				}
 				for (let pass = 0; pass < 3; pass += 1) {
 					const band = heldBand(idx);
 					let next = -1;
-					for (let i = 0; i < COUNT; i += 1) {
+					for (let i = 0; i < count; i += 1) {
 						if (
 							contentTops[i] <= band &&
 							contentBottoms[i] > band
@@ -653,21 +727,21 @@ export default function FindingWalkthrough({
 				s = idx;
 			} else {
 				let below = 0;
-				for (let i = 0; i < COUNT; i += 1) {
+				for (let i = 0; i < count; i += 1) {
 					if (contentTops[i] <= line) below = i;
 				}
 				const gap =
-					below < COUNT - 1
+					below < count - 1
 						? contentTops[below + 1] - contentTops[below]
 						: contentTops[below] - contentTops[Math.max(below - 1, 0)] ||
 							rects[below].height;
 				const raw =
 					below + clamp01((line - contentTops[below]) / Math.max(gap, 1));
-				s = Math.max(0, Math.min(COUNT - 1, raw));
+				s = Math.max(0, Math.min(count - 1, raw));
 			}
-			const current = Math.min(COUNT - 1, Math.round(s));
+			const current = Math.min(count - 1, Math.round(s));
 
-			const alphas = BEAT_ORDER.map((_, i) => {
+			const alphas = beats.map((_, i) => {
 				const u = Math.min(Math.abs(s - i), 1);
 				const under = Math.pow(u, 1.8);
 				const over = Math.pow(1 - u, 1.8);
@@ -689,7 +763,7 @@ export default function FindingWalkthrough({
 							? DOCK_TOP
 							: Math.round(window.innerHeight * PIN_TOP_RATIO);
 						const areaTop = rects[0].top;
-						const areaBottom = rects[COUNT - 1].bottom;
+						const areaBottom = rects[count - 1].bottom;
 						const height = panels[current].offsetHeight;
 						const at = Math.min(Math.max(top, areaTop), areaBottom - height);
 						return Math.max(0, at - areaTop);
@@ -887,6 +961,8 @@ export default function FindingWalkthrough({
 		};
 	}, []);
 
+	if (!spec) return null;
+
 	return (
 		<section
 			ref={sectionRef}
@@ -938,41 +1014,39 @@ export default function FindingWalkthrough({
 			</noscript>
 
 			<div className="walk-head max-w-3xl">
-				<p className="label">{f.id} · walkthrough</p>
+				<p className="label">{spec.id} · walkthrough</p>
 				<Heading
 					id="finding-title"
 					className="mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]"
 				>
-					{f.title}
+					{spec.title}
 				</Heading>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
-					{f.lede}
+					{spec.lede}
 				</p>
 				<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--ink-3)]">
-					{f.honesty}
+					{spec.honesty}
 				</p>
 			</div>
 
 			<div className="mt-10 flex items-center gap-4 md:mt-12">
 				<div className="walk-rail relative h-px flex-1 bg-[var(--hairline)]">
 					<div className="walk-rail-fill absolute inset-0 origin-left bg-[var(--accent)]" />
-					{BEAT_ORDER.map((id, i) => (
+					{beats.map((beat, i) => (
 						<span
-							key={id}
+							key={beat.id}
 							aria-hidden="true"
 							className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-[var(--hairline-2)]"
-							style={{ left: ((i + 1) / COUNT) * 100 + "%" }}
+							style={{ left: ((i + 1) / count) * 100 + "%" }}
 						/>
 					))}
 				</div>
 			</div>
 
 			<div className="walk-grid mt-8 md:mt-2">
-				{BEAT_ORDER.map((id, i) => {
-					const Panel = PANELS[i];
-					const beat = f.beats[id];
+				{beats.map((beat, i) => {
 					return (
-						<Fragment key={id}>
+						<Fragment key={beat.id}>
 							<div
 								data-beat-text=""
 								style={{ gridRow: i + 1, gridColumn: 1 }}
@@ -998,7 +1072,7 @@ export default function FindingWalkthrough({
 								data-active={i === 0 ? "true" : "false"}
 								data-open="false"
 								style={{
-									gridRow: `1 / span ${COUNT}`,
+									gridRow: `1 / span ${count}`,
 									gridColumn: 2,
 								}}
 								className="walk-panel m-0"
@@ -1011,7 +1085,7 @@ export default function FindingWalkthrough({
 									type="button"
 									data-walk-open=""
 									aria-expanded="false"
-									aria-controls={`walk-panel-${f.slug}-${i}`}
+									aria-controls={`walk-panel-${spec.slug}-${i}`}
 									className="walk-open"
 								>
 									<span data-walk-open-label="">show trace</span>
@@ -1020,12 +1094,12 @@ export default function FindingWalkthrough({
 									</span>
 								</button>
 								<div
-									id={`walk-panel-${f.slug}-${i}`}
+									id={`walk-panel-${spec.slug}-${i}`}
 									className="walk-fade h-full"
 								>
 									<div className="walk-settle h-full">
 										<div className="walk-drift h-full">
-											<Panel step={i + 1} f={f} />
+											{spec.renderPanel(i)}
 										</div>
 									</div>
 								</div>
@@ -1033,13 +1107,13 @@ export default function FindingWalkthrough({
 								    from the request body to the response body. It
 								    belongs to the console, not to a beat, so it
 								    lives beside the panels and outlives all of them. */}
-								{i === 0 ? (
+								{i === 0 && spec.packet ? (
 									<div
 										ref={packetRef}
 										aria-hidden="true"
 										className="walk-packet mono"
 									>
-										{f.demo.requestedAccount}
+										{spec.packet}
 									</div>
 								) : null}
 							</figure>
@@ -1050,18 +1124,15 @@ export default function FindingWalkthrough({
 
 			<div className="mt-14 border-t border-[var(--hairline)] pt-5 md:mt-6">
 				<p className="max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
-					{f.scope}. This is one of {counts.closed} findings closed against the
-					assessment, {counts.critical} of them rated critical. I reviewed the
-					code before merge and rated the severities. The application is not
-					mine; the review, the rating and the merge are.
+					{spec.closing}
 				</p>
 				{permalink ? (
 					<Link
-						href={`/findings/${f.slug}`}
+						href={`/findings/${spec.slug}`}
 						className="mono group mt-4 inline-flex items-center gap-2 text-[11px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
 					>
 						<span aria-hidden="true">→</span>
-						{f.id} has a page of its own
+						{spec.id} has a page of its own
 					</Link>
 				) : null}
 			</div>

@@ -8,7 +8,7 @@ import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import FindingWalkthrough from "@/components/FindingWalkthrough";
 import FindingArticle from "@/components/FindingArticle";
-import WriteUp from "@/components/WriteUp";
+import DepiConsole from "@/components/DepiConsole";
 import { exhibit } from "@/data/exhibit";
 import { allFindings, bySlug, isWriteUp } from "@/data/walkthroughs";
 
@@ -131,7 +131,17 @@ export default async function FindingPage({ params }: PageProps) {
 
 			{/* The write-up itself. The headline inside it is this page's h1. */}
 			{isWriteUp(finding) ? (
-				<WriteUp finding={finding} />
+				<>
+					{/* The write-up walks its own six beats, two findings at a time,
+					    and keeps the whole article under them. */}
+					<DepiConsole finding={finding} />
+					<FindingArticle
+						blocks={finding.article}
+						id="write-up"
+						title="The findings in full"
+						reveal
+					/>
+				</>
 			) : (
 				<>
 					<FindingWalkthrough

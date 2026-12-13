@@ -37,7 +37,12 @@ export default function ScrollToTop() {
 			onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 			tabIndex={visible ? 0 : -1}
 			className={
-				"group fixed bottom-[max(2rem,env(safe-area-inset-bottom))] right-8 z-[90] flex h-11 w-11 items-center justify-center bg-[var(--ground)]/85 backdrop-blur-md transition-opacity duration-300 " +
+				// No background and no blur: the button's box is the ring's own
+				// 44px touch target, and a filled box behind a 1.5px ring reads as
+				// a black square wherever it floats over a card. The ring is the
+				// affordance, and --ink-3 on --panel-2 is the site's own measured
+				// 4.67:1 pair, so the contrast is the same without it.
+				"group fixed bottom-[max(2rem,env(safe-area-inset-bottom))] right-8 z-[90] flex h-11 w-11 items-center justify-center transition-opacity duration-300 " +
 				(visible ? "opacity-100" : "pointer-events-none opacity-0")
 			}
 		>

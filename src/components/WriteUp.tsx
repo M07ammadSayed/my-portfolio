@@ -1,13 +1,16 @@
+import DepiConsole from "@/components/DepiConsole";
 import FindingArticle from "@/components/FindingArticle";
 import type { WriteUp as WriteUpData } from "@/data/walkthroughs/types";
 
 /**
- * A finding written up without the console.
+ * A finding written up without the console: the headline, the article, and
+ * nothing that moves.
  *
- * The console walks one request through six beats, which is the right shape for
- * a finding that is one request. This page covers two findings, so it is the
- * headline and the write-up: the same head the console page opens with, in the
- * same type, and then the same article blocks that page keeps under it.
+ * Kept for a write-up that has no console of its own. The DEPI write-up has
+ * one now, so it renders DepiConsole instead and this component is not on any
+ * page. It is still the shape a prose-only write-up needs: the same head the
+ * console page opens with, in the same type, then the same article blocks that
+ * page keeps under it.
  *
  * Server component, no script. The headline inside it is the page's h1.
  *
@@ -16,9 +19,6 @@ import type { WriteUp as WriteUpData } from "@/data/walkthroughs/types";
  * That page triggers it from an observer, because its head is four screens
  * down. This page opens on its head, so it is on from the first frame and
  * needs no script to say so.
- *
- * The article under it arrives the same way, one heading at a time, as the
- * reader reaches each section.
  */
 export default function WriteUp({ finding }: { finding: WriteUpData }) {
 	return (
