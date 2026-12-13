@@ -192,45 +192,23 @@ body {
 	transform: scaleX(1);
 }
 
-/* --- Terminal intro: the first frame, once per session ----------------
+/* --- The opening: a figure that speaks for him, once a session ---------
    The markup ships with the page and one line of script decides whether it
-   is shown, so the first paint is either the intro or the page, never a
+   is shown, so the first paint is either the scene or the page, never a
    flash of one before the other. Hidden by default, which is also what a
    visitor with scripting off gets: no overlay, no page held hostage. If the
-   page never hydrates, the failsafe animation lets the page go anyway. */
-#ms-intro {
+   page never hydrates, the failsafe lets the page go anyway. */
+#ms-opening {
 	display: none;
 }
 
-html[data-intro="on"] #ms-intro {
+html[data-intro="on"] #ms-opening {
 	display: block;
 	background-color: var(--ground);
-	animation: ms-intro-failsafe 0s linear 5s forwards;
+	animation: ms-opening-failsafe 0s linear 42s forwards;
 }
 
-/* The exit, in two stages so that no frame ever carries two sets of text:
-   the terminal's own lines fade out while the ground is still black, then
-   the black ground dissolves and the page painted underneath is simply
-   there. The second stage is a ground dissolve, not a cross-fade of the
-   page. */
-#ms-intro .ms-intro-body {
-	transition: opacity 150ms linear;
-}
-
-#ms-intro[data-exit="text"] .ms-intro-body,
-#ms-intro[data-exit="ground"] .ms-intro-body {
-	opacity: 0;
-}
-
-/* Same weight as the rule above, which sets the ground colour: without the
-   html[data-intro] prefix this one loses on specificity and the ground never
-   moves. */
-html[data-intro="on"] #ms-intro[data-exit="ground"] {
-	background-color: transparent;
-	transition: background-color 200ms linear;
-}
-
-@keyframes ms-intro-failsafe {
+@keyframes ms-opening-failsafe {
 	to {
 		opacity: 0;
 		visibility: hidden;
@@ -238,12 +216,226 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	}
 }
 
-/* The block cursor. Under prefers-reduced-motion the global rule above ends
-   the animation on its first frame, which leaves a steady cursor: the right
-   answer for someone who asked for no blinking. */
-#ms-intro .ms-cursor {
+/* The exit, in two stages so no frame carries two sets of text: the scene
+   fades while the ground is still black, then the black dissolves and the
+   page painted underneath is simply there. */
+#ms-opening .ms-scene,
+#ms-opening .ms-stage-body {
+	transition: opacity 260ms linear;
+}
+
+#ms-opening[data-exit="scene"] .ms-scene,
+#ms-opening[data-exit="scene"] .ms-stage-body,
+#ms-opening[data-exit="ground"] .ms-scene,
+#ms-opening[data-exit="ground"] .ms-stage-body {
+	opacity: 0;
+}
+
+html[data-intro="on"] #ms-opening[data-exit="ground"] {
+	background-color: transparent;
+	transition: background-color 380ms linear;
+}
+
+/* The room: a drafting plane, a floor that recedes, and a few marks. All of
+   it hairlines. No colour is used as decoration; the accent is the figure's
+   light and nothing else. */
+#ms-opening .ms-scene {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	transform: scale(calc(0.97 + 0.055 * var(--p, 0)));
+	transform-origin: 50% 42%;
+	will-change: transform;
+}
+
+#ms-opening .ms-scene-plane {
+	position: absolute;
+	inset: -20%;
+	background-image:
+		linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+	background-size: 92px 92px;
+	opacity: 0.6;
+	-webkit-mask-image: radial-gradient(115% 85% at 50% 32%, #000 24%, transparent 76%);
+	mask-image: radial-gradient(115% 85% at 50% 32%, #000 24%, transparent 76%);
+	animation: ms-plane-drift 64s linear infinite;
+}
+
+@keyframes ms-plane-drift {
+	to {
+		transform: translate3d(-92px, -92px, 0);
+	}
+}
+
+#ms-opening .ms-scene-floor {
+	position: absolute;
+	left: -45%;
+	right: -45%;
+	bottom: -14%;
+	height: 48%;
+	background-image:
+		repeating-linear-gradient(to right, var(--hairline-2) 0 1px, transparent 1px 72px),
+		repeating-linear-gradient(to bottom, var(--hairline-2) 0 1px, transparent 1px 52px);
+	transform: perspective(460px) rotateX(67deg);
+	transform-origin: 50% 100%;
+	opacity: 0.4;
+	-webkit-mask-image: linear-gradient(to top, #000, transparent 88%);
+	mask-image: linear-gradient(to top, #000, transparent 88%);
+}
+
+#ms-opening .ms-scene-marks span {
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	border-left: 1px solid var(--hairline-2);
+	border-top: 1px solid var(--hairline-2);
+	opacity: 0.8;
+}
+
+#ms-opening .ms-scene-marks span:nth-child(1) { left: 7%; top: 18%; }
+#ms-opening .ms-scene-marks span:nth-child(2) { right: 9%; top: 24%; transform: rotate(90deg); }
+#ms-opening .ms-scene-marks span:nth-child(3) { left: 12%; bottom: 26%; transform: rotate(-90deg); }
+#ms-opening .ms-scene-marks span:nth-child(4) { right: 14%; bottom: 18%; transform: rotate(180deg); }
+#ms-opening .ms-scene-marks span:nth-child(5) { left: 50%; top: 8%; transform: rotate(45deg); opacity: 0.5; }
+
+/* The figure. Breathing is the whole body, the sway is the head on its neck,
+   the blink is the eyes and the scan is light crossing the face. Every one of
+   them ends on the global reduced-motion rule, which leaves the still frame. */
+#ms-opening .ms-camera {
+	/* The dolly: the frame starts wider than it ends and closes on the face as
+	   the sequence runs, never past 1.08, so nothing softens. */
+	transform: scale(calc(0.94 + 0.14 * var(--p, 0))) translateY(calc(var(--p, 0) * -6px));
+	transform-origin: 50% 62%;
+	will-change: transform;
+}
+
+/* The figure in the floor: the same art, mirrored and lifted out of the
+   ground, faded by the mask so it never draws a hard edge. */
+#ms-opening .ms-mirror {
+	opacity: 0.9;
+	filter: brightness(2.1);
+}
+
+#ms-opening .ms-figure {
+	height: clamp(320px, 60vh, 560px);
+	width: 100%;
+	max-width: 560px;
+	overflow: visible;
+	transform-origin: 50% 100%;
+	animation: ms-breathe 6.4s ease-in-out infinite alternate;
+}
+
+@keyframes ms-breathe {
+	from { transform: translate3d(0, 1.5px, 0) scale(0.9985); }
+	to { transform: translate3d(0, -2.5px, 0) scale(1.004); }
+}
+
+#ms-opening .ms-head {
+	transform-box: fill-box;
+	transform-origin: 50% 96%;
+	animation: ms-sway 9.5s ease-in-out infinite alternate;
+}
+
+@keyframes ms-sway {
+	from { transform: rotate(-1.2deg) translate3d(-1px, 0, 0); }
+	to { transform: rotate(1.2deg) translate3d(1px, 0, 0); }
+}
+
+#ms-opening .ms-eyes {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ms-blink 6.8s steps(1, end) infinite;
+}
+
+@keyframes ms-blink {
+	0%, 92%, 100% { transform: scaleY(1); }
+	94%, 96% { transform: scaleY(0.08); }
+}
+
+#ms-opening .ms-scan {
+	animation: ms-scan 5.6s linear infinite;
+}
+
+@keyframes ms-scan {
+	from { transform: translate3d(0, 0, 0); }
+	to { transform: translate3d(0, 176px, 0); }
+}
+
+#ms-opening .ms-voice rect {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+	animation: ms-voice 1.9s ease-in-out infinite;
+}
+
+#ms-opening[data-typing="true"] .ms-visor {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ms-pulse 0.44s ease-in-out infinite alternate;
+}
+
+@keyframes ms-pulse {
+	from { transform: scale(1); }
+	to { transform: scale(1.035); }
+}
+
+#ms-opening .ms-eyes {
+	opacity: 0.82;
+	transition: opacity 220ms linear;
+}
+
+#ms-opening[data-typing="true"] .ms-eyes {
+	opacity: 1;
+}
+
+#ms-opening[data-typing="true"] .ms-voice rect {
+	animation-duration: 0.52s;
+}
+
+#ms-opening .ms-voice rect:nth-child(2) { animation-delay: 0.28s; }
+#ms-opening .ms-voice rect:nth-child(3) { animation-delay: 0.56s; }
+
+@keyframes ms-voice {
+	0%, 100% { transform: scaleY(0.5); }
+	50% { transform: scaleY(1.3); }
+}
+
+#ms-opening .ms-halo {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ms-halo 150s linear infinite;
+}
+
+@keyframes ms-halo {
+	to { transform: rotate(360deg); }
+}
+
+/* The dialogue. One line on screen at a time, in the page's own voice: the
+   ink colour, not the accent. The block keeps its height so the figure does
+   not step up and down as lines wrap. */
+#ms-opening .ms-dialogue {
+	min-height: 6rem;
+	width: 100%;
+	max-width: 46rem;
+	margin-inline: auto;
+}
+
+#ms-opening .ms-dialogue p {
+	margin: 0;
+	max-width: 46rem;
+	font-size: clamp(1.02rem, 2.3vw, 1.42rem);
+	line-height: 1.5;
+	letter-spacing: -0.012em;
+	color: var(--ink);
+	text-wrap: pretty;
+}
+
+#ms-opening .ms-dialogue p + p {
+	margin-top: 0.55rem;
+}
+
+#ms-opening .ms-caret {
 	display: inline-block;
-	width: 0.5em;
+	width: 0.48em;
 	height: 1em;
 	margin-left: 0.12em;
 	vertical-align: -0.15em;
@@ -251,14 +443,292 @@ html[data-intro="on"] #ms-intro[data-exit="ground"] {
 	animation: ms-cursor-blink 1s steps(1, end) infinite;
 }
 
-@keyframes ms-cursor-blink {
-	0%,
-	49% {
-		opacity: 1;
+/* Controls: the page's own button language, small and mono, so Skip reads as
+   a way out rather than a splash-screen gimmick. */
+#ms-opening .ms-ctl {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 8px 12px;
+	border: 1px solid var(--hairline-2);
+	border-radius: 2px;
+	background: var(--panel);
+	color: var(--ink-2);
+	font-family: var(--font-mono), ui-monospace, monospace;
+	font-size: 11px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: color 160ms, border-color 160ms, background-color 160ms;
+}
+
+#ms-opening .ms-ctl:hover {
+	color: var(--ink);
+	border-color: var(--accent);
+}
+
+#ms-opening .ms-ctl-skip {
+	background: transparent;
+}
+
+#ms-opening .ms-ctl-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--ink-3);
+}
+
+#ms-opening .ms-ctl-dot[data-on="true"] {
+	background: var(--accent);
+}
+
+#ms-opening .ms-ctl-next {
+	background: var(--accent-soft);
+	border-color: rgba(232, 163, 61, 0.45);
+	color: var(--ink);
+}
+
+#ms-opening .ms-ctl-arrow {
+	transition: transform 200ms;
+}
+
+#ms-opening .ms-ctl-next:hover .ms-ctl-arrow {
+	transform: translateX(3px);
+}
+
+#ms-opening .ms-open-track {
+	margin-top: 1.15rem;
+	height: 1px;
+	background: var(--hairline);
+	overflow: hidden;
+}
+
+#ms-opening .ms-open-track span {
+	display: block;
+	height: 100%;
+	background: var(--accent);
+	transform-origin: left center;
+	transition: transform 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#ms-opening {
+		--p: 1;
 	}
-	50%,
-	100% {
-		opacity: 0;
+}
+
+@media (min-width: 768px) {
+	#ms-opening .ms-dialogue {
+		min-height: 6.6rem;
+	}
+}
+
+
+/* The gate: one prompt on a dark frame, because a browser will not play the
+   voice without a gesture. It is the only control the sequence has. */
+#ms-opening .ms-gate {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.1rem;
+	padding: 1.5rem;
+	text-align: center;
+}
+
+#ms-opening .ms-enter {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 16px 26px;
+	border: 1px solid var(--accent);
+	border-radius: 2px;
+	background: var(--accent);
+	color: #0a0b0d;
+	font-family: var(--font-mono), ui-monospace, monospace;
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: transform 200ms cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 200ms;
+	box-shadow: 0 0 0 0 rgba(232, 163, 61, 0.4);
+	animation: ms-gate-breathe 3.4s ease-in-out infinite;
+}
+
+#ms-opening .ms-enter:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 0 0 6px rgba(232, 163, 61, 0.12);
+}
+
+#ms-opening .ms-enter-dot {
+	width: 0;
+	height: 0;
+	border-left: 9px solid #0a0b0d;
+	border-top: 6px solid transparent;
+	border-bottom: 6px solid transparent;
+}
+
+@keyframes ms-gate-breathe {
+	0%, 100% { box-shadow: 0 0 0 0 rgba(232, 163, 61, 0.32); }
+	50% { box-shadow: 0 0 0 8px rgba(232, 163, 61, 0); }
+}
+
+#ms-opening .ms-gate-note {
+	opacity: 0.8;
+}
+
+/* Before the tap: the figure is there but unlit, and the words are not yet. */
+#ms-opening[data-phase="gate"] .ms-figure {
+	opacity: 0.28;
+	filter: saturate(0.6);
+	transition: opacity 400ms linear;
+}
+
+#ms-opening[data-phase="gate"] .ms-dialogue {
+	opacity: 0;
+}
+
+#ms-opening .ms-dialogue {
+	transition: opacity 400ms linear;
+}
+
+/* --- Depth: layers that move at their own rate -------------------------
+   The page is the fastest layer; everything behind it moves slower, so the
+   scroll reads as distance rather than as a flat sheet sliding past. All of
+   it is hairlines, in the same language as the rest of the instrument.
+
+   No scroll handler: the layers ride the browser's own scroll timeline, so
+   the compositor moves a transform and nothing measures the page per frame.
+   A browser without scroll timelines keeps the layers still, and under
+   reduced motion they are still by design. */
+.ms-depth-scene {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ms-depth-layer {
+	position: absolute;
+	inset: -12%;
+	will-change: transform;
+}
+
+.ms-depth-far {
+	background-image:
+		linear-gradient(to right, var(--hairline) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+	background-size: 68px 68px;
+	opacity: 0.45;
+	-webkit-mask-image: radial-gradient(92% 74% at 50% 38%, #000 8%, transparent 74%);
+	mask-image: radial-gradient(92% 74% at 50% 38%, #000 8%, transparent 74%);
+}
+
+.ms-depth-mid {
+	display: none;
+}
+
+.ms-depth-mid::before,
+.ms-depth-mid::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	background: var(--hairline-2);
+	opacity: 0.55;
+}
+
+.ms-depth-mid::before {
+	left: 11%;
+}
+
+.ms-depth-mid::after {
+	right: 11%;
+}
+
+.ms-depth-near {
+	background-image: radial-gradient(circle, var(--hairline-2) 1px, transparent 1px);
+	background-size: 148px 148px;
+	opacity: 0.55;
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+	mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+
+.ms-depth-marks {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.ms-depth-mark {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	border-left: 1px solid var(--hairline-2);
+	border-top: 1px solid var(--hairline-2);
+	opacity: 0.8;
+	rotate: var(--turn, 0deg);
+	will-change: transform;
+}
+
+@media (min-width: 768px) {
+	.ms-depth-mid {
+		display: block;
+	}
+}
+
+@supports (animation-timeline: scroll()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.ms-depth-layer {
+			animation-name: ms-depth-scroll;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+		}
+		/* Its own rule on purpose: the minifier folds an animation name and a
+		   timeline that share a rule into the animation shorthand, and a
+		   timeline in that shorthand is not understood yet. Separate rules
+		   keep it a longhand, which every browser that has it does read. */
+		.ms-depth-layer {
+			animation-timeline: scroll(root block);
+		}
+	}
+}
+
+@keyframes ms-depth-scroll {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		transform: translate3d(0, calc(var(--depth, 0.1) * -100vh), 0);
+	}
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.ms-depth-mark {
+			animation-name: ms-depth-view;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-range: cover 0% cover 100%;
+		}
+		.ms-depth-mark {
+			animation-timeline: view();
+		}
+	}
+}
+
+@keyframes ms-depth-view {
+	from {
+		transform: translate3d(0, calc(var(--depth, 0.5) * 110px), 0);
+	}
+	to {
+		transform: translate3d(0, calc(var(--depth, 0.5) * -110px), 0);
 	}
 }
 

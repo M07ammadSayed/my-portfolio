@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import TerminalIntro from "@/components/TerminalIntro";
+import Opening from "@/components/Opening";
 import ReadingProgress from "@/components/ReadingProgress";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -177,8 +177,8 @@ export default function RootLayout({
 				suppressHydrationWarning={true}
 			>
 				{/* First in the body so the parser meets it before the page it
-				    covers: the intro is either the first frame or not there. */}
-				<TerminalIntro />
+				    covers: the opening is either the first frame or not there. */}
+				<Opening />
 				{/* Every page, console or not: how far down the reader is. */}
 				<ReadingProgress />
 				{children}

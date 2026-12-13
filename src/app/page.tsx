@@ -1,5 +1,6 @@
 import nextDynamic from "next/dynamic";
 import PageManager from "@/components/PageManager";
+import ParallaxScene from "@/components/ParallaxScene";
 import NavBar from "@/components/NavBar";
 import Findings from "@/components/Findings";
 import { featured } from "@/data/walkthroughs";
@@ -24,6 +25,7 @@ const Footer = nextDynamic(() => import("@/components/Footer"), { ssr: true });
 export default function Portfolio() {
 	return (
 		<PageManager>
+			<ParallaxScene />
 			<NavBar />
 			<Hero />
 			<AttackerConsole />
