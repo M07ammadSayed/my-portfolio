@@ -4,8 +4,9 @@ import { ArrowUp } from "lucide-react";
 
 const R = 24;
 const C = 2 * Math.PI * R;
-/** Where the page counts as long enough to offer the control. */
-const START = 320;
+/** The control is there from the first scroll and leaves only at the very top,
+ *  so it never vanishes halfway through its own climb. */
+const START = 24;
 
 /**
  * Back to top: a solid disc with the page's progress drawn around its edge.
@@ -29,6 +30,8 @@ export default function ScrollToTop() {
 	const [progress, setProgress] = useState(0);
 	const button = useRef<HTMLButtonElement | null>(null);
 	const avoided = useRef<Element[]>([]);
+	/* pointerdown starts the climb; the click that follows must not restart it */
+	const climbing = useRef(false);
 
 	useEffect(() => {
 		avoided.current = Array.from(
@@ -94,18 +97,24 @@ export default function ScrollToTop() {
 	 * do not fight over the same frames.
 	 */
 	const toTop = () => {
+		if (climbing.current) return;
+		climbing.current = true;
 		const root = document.documentElement;
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const from = window.scrollY;
-		if (from <= 0) return;
+		if (from <= 0) {
+			climbing.current = false;
+			return;
+		}
 		if (still) {
 			root.style.scrollBehavior = "auto";
 			window.scrollTo(0, 0);
 			root.style.scrollBehavior = "";
+			climbing.current = false;
 			return;
 		}
 
-		const MS = 420;
+		const MS = 320;
 		const started = performance.now();
 		root.style.scrollBehavior = "auto";
 
@@ -117,6 +126,7 @@ export default function ScrollToTop() {
 				requestAnimationFrame(step);
 			} else {
 				root.style.scrollBehavior = "";
+				climbing.current = false;
 			}
 		};
 		requestAnimationFrame(step);
@@ -129,6 +139,7 @@ export default function ScrollToTop() {
 			aria-label="Back to top"
 			aria-hidden={!visible}
 			onClick={toTop}
+			onPointerDown={toTop}
 			tabIndex={visible ? 0 : -1}
 			className={
 				"group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0.85,0.25,1)] md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px] " +

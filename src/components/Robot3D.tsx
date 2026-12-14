@@ -45,12 +45,19 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		camera.position.set(0, 0.22, 7.3);
 		camera.lookAt(0, -0.25, 0);
 
-		const renderer = new THREE.WebGLRenderer({
-			antialias: true,
-			alpha: true,
-			powerPreference: "high-performance",
-		});
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		/* A machine without WebGL should cost the page nothing: no canvas, no
+		   broken box, the copy sits on the ground colour and the rest works. */
+		let renderer: THREE.WebGLRenderer;
+		try {
+			renderer = new THREE.WebGLRenderer({
+				antialias: true,
+				alpha: true,
+				powerPreference: "high-performance",
+			});
+		} catch {
+			return;
+		}
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 		renderer.toneMapping = THREE.ACESFilmicToneMapping;
 		renderer.toneMappingExposure = 1.0;
 		renderer.shadowMap.enabled = true;
@@ -71,7 +78,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const key = new THREE.DirectionalLight(0xfff0d8, 2.6);
 		key.position.set(-3.4, 4.2, 3.6);
 		key.castShadow = true;
-		key.shadow.mapSize.set(1024, 1024);
+		key.shadow.mapSize.set(512, 512);
 		key.shadow.bias = -0.0015;
 		scene.add(key);
 
@@ -239,7 +246,6 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			shellMaterial,
 		);
 		torso.scale.set(1, 1, 0.72);
-		torso.castShadow = true;
 		torso.receiveShadow = true;
 		scene.add(torso);
 
@@ -301,10 +307,22 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const observer = new ResizeObserver(resize);
 		observer.observe(el);
 
-		/* --- loop --- */
+		/* --- loop ---
+		   The figure is one screen of a long page, so it must not draw while it
+		   is off screen. A context that keeps being used after the element has
+		   left the viewport is the first one the browser takes back, and a
+		   canvas that lost its context is a white rectangle. So the loop runs
+		   only while the figure is intersecting and the tab is visible, and a
+		   lost context stops it and a restored one starts it again. */
 		let raf = 0;
+		let running = false;
+		let onScreen = true;
+		let tabVisible = !document.hidden;
 		const clock = new THREE.Clock();
+
 		const render = () => {
+			raf = 0;
+			if (!running) return;
 			const t = clock.getElapsedTime();
 			current.x += (target.x - current.x) * 0.06;
 			current.y += (target.y - current.y) * 0.06;
@@ -321,14 +339,64 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			renderer.render(scene, camera);
 			raf = requestAnimationFrame(render);
 		};
-		render();
+
+		const start = () => {
+			if (running || !onScreen || !tabVisible) return;
+			running = true;
+			raf = requestAnimationFrame(render);
+		};
+		const stop = () => {
+			running = false;
+			if (raf) cancelAnimationFrame(raf);
+			raf = 0;
+		};
+		const sync = () => {
+			if (onScreen && tabVisible) start();
+			else stop();
+		};
+
+		const canvas = renderer.domElement;
+		const onLost = (event: Event) => {
+			event.preventDefault();
+			stop();
+		};
+		const onRestored = () => {
+			sync();
+		};
+		canvas.addEventListener("webglcontextlost", onLost, false);
+		canvas.addEventListener("webglcontextrestored", onRestored, false);
+
+		const io = new IntersectionObserver(
+			(entries) => {
+				onScreen = entries.some((entry) => entry.isIntersecting);
+				sync();
+			},
+			{ rootMargin: "120px" },
+		);
+		io.observe(el);
+
+		const onVisibility = () => {
+			tabVisible = !document.hidden;
+			sync();
+		};
+		document.addEventListener("visibilitychange", onVisibility);
+
+		start();
 
 		return () => {
-			cancelAnimationFrame(raf);
+			stop();
+			io.disconnect();
+			document.removeEventListener("visibilitychange", onVisibility);
+			canvas.removeEventListener("webglcontextlost", onLost);
+			canvas.removeEventListener("webglcontextrestored", onRestored);
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
 			envRT.dispose();
 			pmrem.dispose();
+			/* dispose() frees three's objects; forceContextLoss() is what gives
+			   the browser its context back, and a leaked context is what makes
+			   the next mount draw nothing. */
+			renderer.forceContextLoss();
 			renderer.dispose();
 			scene.traverse((object) => {
 				if (object instanceof THREE.Mesh || object instanceof THREE.Sprite) {
