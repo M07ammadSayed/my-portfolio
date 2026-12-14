@@ -40,32 +40,45 @@ export default function Footer() {
 						the review, the fix and the test that holds it.
 					</p>
 
-					<ul className="m-0 mt-8 list-none p-0">
-						{channels.map((channel) => (
-							<li key={channel.label}>
-								<a
-									href={channel.href}
-									target={channel.href.startsWith("http") ? "_blank" : undefined}
-									rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}
-									className="group flex items-center gap-3 border-b border-[var(--hairline)] py-3 transition-colors hover:border-[var(--hairline-2)]"
-								>
-									<channel.icon
-										size={14}
-										aria-hidden="true"
-										className="shrink-0 text-[var(--ink-3)] transition-colors group-hover:text-[var(--accent)]"
-									/>
-									<span className="mono text-[12px] text-[var(--ink)]">
-										{channel.label}
-									</span>
-									<span className="label ml-auto">
-										{channel.note}
-									</span>
-								</a>
-							</li>
-						))}
+					{/* The address is the whole point of this block, so it is the one
+					    thing set large enough to read across a room and to copy
+					    without aiming. The other channels sit under it as cards, each
+					    with its value in full: a contact you have to hover to read is
+					    a contact nobody uses. */}
+					<a
+						href={MAILTO}
+						className="mono mt-8 inline-block border-b border-[var(--accent)]/30 pb-1 text-[clamp(0.95rem,1.9vw,1.3rem)] tracking-[-0.01em] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+					>
+						{EMAIL}
+					</a>
+
+					<ul className="m-0 mx-auto mt-7 grid max-w-2xl list-none grid-cols-1 gap-3 p-0 text-left sm:grid-cols-2">
+						{channels
+							.filter((channel) => channel.note !== "Email")
+							.map((channel) => (
+								<li key={channel.label}>
+									<a
+										href={channel.href}
+										target={channel.href.startsWith("http") ? "_blank" : undefined}
+										rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}
+										className="group flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)] px-4 py-4 transition-colors duration-300 hover:border-[var(--hairline-2)]"
+									>
+										<span className="flex items-center gap-2.5">
+											<channel.icon
+												size={17}
+												aria-hidden="true"
+												className="shrink-0 text-[var(--ink-3)] transition-colors duration-300 group-hover:text-[var(--accent)]"
+											/>
+											<span className="label">{channel.note}</span>
+										</span>
+										<span className="mono mt-2.5 break-words text-[12px] leading-[1.5] text-[var(--ink)]">
+											{channel.label}
+										</span>
+									</a>
+								</li>
+							))}
 					</ul>
 				</DrawIn>
-
 			</div>
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">

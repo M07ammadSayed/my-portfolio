@@ -14,16 +14,15 @@ const START = 24;
  * Filled, not a ring floating on nothing, because a filled object is something
  * a visitor can aim at, and the edge is the progress: the accent arc grows from
  * twelve o'clock as the page is read, so the control also says how far down the
- * page you are.
+ * page you are. It arrives with that arc drawing itself in, and while it climbs
+ * it keeps following the real scroll position, so the progress it shows is the
+ * progress that is happening.
  *
- * It is there for the whole page, not only on the way back up: past the first
- * screen it is visible whatever direction the reader is moving, so it can be
- * found when it is wanted. It steps aside entirely while a surface that needs
- * its corner is on screen: the console and the hero
- * panel carry data-install-avoid for the install offer, and the footer carries
- * data-scroll-avoid because its measured figures are right-aligned under this
- * corner, so the same test keeps this control off their text. Reduced motion drops the
- * transition and the smooth scroll, and the control is simply there.
+ * It steps aside entirely while a surface that needs its corner is on screen:
+ * the console and the hero panel carry data-install-avoid, and the footer and
+ * the try-it panel carry data-scroll-avoid, so the same test keeps this control
+ * off their text. Reduced motion drops the transitions and the climb, and the
+ * control is simply there.
  */
 export default function ScrollToTop() {
 	const [visible, setVisible] = useState(false);
@@ -35,9 +34,7 @@ export default function ScrollToTop() {
 
 	useEffect(() => {
 		avoided.current = Array.from(
-			document.querySelectorAll(
-				"[data-install-avoid], [data-scroll-avoid]",
-			),
+			document.querySelectorAll("[data-install-avoid], [data-scroll-avoid]"),
 		);
 	}, []);
 
@@ -88,35 +85,34 @@ export default function ScrollToTop() {
 	}, []);
 
 	/**
-	 * A fixed-length climb, not the browser's smooth scroll.
+	 * The climb back up.
 	 *
-	 * The native smooth scroll takes its duration from the distance, so from the
-	 * foot of a long page it runs for several seconds and reads as a dead
-	 * button. This always takes the same short beat, whatever the distance, and
-	 * it turns the document's own scroll-behavior off for the ride so the two
-	 * do not fight over the same frames.
+	 * Not the browser's smooth scroll: its duration grows with the distance, so
+	 * from the foot of a long page it runs for several seconds and reads as a
+	 * dead button. Not a fixed snap either, which from the same distance reads
+	 * as a jump cut. This takes a beat that scales gently with the distance and
+	 * stops growing at about a second, and it eases in and out so the start and
+	 * the landing both have somewhere to go. The document's own scroll-behavior
+	 * is turned off for the ride so the two do not fight over the same frames.
 	 */
 	const toTop = () => {
 		if (climbing.current) return;
-		climbing.current = true;
-		const root = document.documentElement;
-		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const from = window.scrollY;
-		if (from <= 0) {
-			climbing.current = false;
-			return;
-		}
-		if (still) {
-			root.style.scrollBehavior = "auto";
+		if (from <= 0) return;
+		climbing.current = true;
+
+		const root = document.documentElement;
+		root.style.scrollBehavior = "auto";
+
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			window.scrollTo(0, 0);
 			root.style.scrollBehavior = "";
 			climbing.current = false;
 			return;
 		}
 
-		const MS = 320;
+		const MS = Math.min(900, Math.max(480, 340 + from * 0.06));
 		const started = performance.now();
-		root.style.scrollBehavior = "auto";
 
 		const step = (now: number) => {
 			const p = Math.min(1, (now - started) / MS);
@@ -142,10 +138,10 @@ export default function ScrollToTop() {
 			onPointerDown={toTop}
 			tabIndex={visible ? 0 : -1}
 			className={
-				"group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0.85,0.25,1)] md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px] " +
+				"group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] transition-[opacity,transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px] " +
 				(visible
-					? "translate-y-0 scale-100 opacity-100 active:scale-90"
-					: "pointer-events-none translate-y-4 scale-90 opacity-0")
+					? "translate-y-0 scale-100 opacity-100 active:scale-90 hover:border-[var(--accent)]/60"
+					: "pointer-events-none translate-y-5 scale-90 opacity-0")
 			}
 		>
 			<svg
@@ -169,8 +165,8 @@ export default function ScrollToTop() {
 					strokeWidth="2"
 					strokeLinecap="round"
 					strokeDasharray={C}
-					strokeDashoffset={C * (1 - progress)}
-					className="stroke-[var(--accent)] transition-[stroke-dashoffset] duration-150 ease-linear"
+					strokeDashoffset={C * (1 - (visible ? progress : 0))}
+					className="stroke-[var(--accent)] transition-[stroke-dashoffset] duration-500 ease-out"
 				/>
 			</svg>
 			<ArrowUp
