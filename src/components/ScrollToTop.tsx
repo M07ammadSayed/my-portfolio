@@ -84,9 +84,42 @@ export default function ScrollToTop() {
 		};
 	}, []);
 
+	/**
+	 * A fixed-length climb, not the browser's smooth scroll.
+	 *
+	 * The native smooth scroll takes its duration from the distance, so from the
+	 * foot of a long page it runs for several seconds and reads as a dead
+	 * button. This always takes the same short beat, whatever the distance, and
+	 * it turns the document's own scroll-behavior off for the ride so the two
+	 * do not fight over the same frames.
+	 */
 	const toTop = () => {
+		const root = document.documentElement;
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+		const from = window.scrollY;
+		if (from <= 0) return;
+		if (still) {
+			root.style.scrollBehavior = "auto";
+			window.scrollTo(0, 0);
+			root.style.scrollBehavior = "";
+			return;
+		}
+
+		const MS = 420;
+		const started = performance.now();
+		root.style.scrollBehavior = "auto";
+
+		const step = (now: number) => {
+			const p = Math.min(1, (now - started) / MS);
+			const eased = 1 - Math.pow(1 - p, 3);
+			window.scrollTo(0, Math.round(from * (1 - eased)));
+			if (p < 1) {
+				requestAnimationFrame(step);
+			} else {
+				root.style.scrollBehavior = "";
+			}
+		};
+		requestAnimationFrame(step);
 	};
 
 	return (
@@ -100,7 +133,7 @@ export default function ScrollToTop() {
 			className={
 				"group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0.85,0.25,1)] md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px] " +
 				(visible
-					? "translate-y-0 scale-100 opacity-100"
+					? "translate-y-0 scale-100 opacity-100 active:scale-90"
 					: "pointer-events-none translate-y-4 scale-90 opacity-0")
 			}
 		>

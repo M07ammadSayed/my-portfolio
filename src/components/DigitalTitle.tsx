@@ -130,7 +130,7 @@ export default function DigitalTitle() {
 	}, [reduced]);
 
 	return (
-		<span className="relative inline-block text-left align-baseline">
+		<span className="relative inline-block text-center align-baseline">
 			{/* The ruler: every word in the same cell, invisible. It reserves the
 			    width of the longest word, so the line is the same width at every
 			    frame of every transition. */}
@@ -146,7 +146,7 @@ export default function DigitalTitle() {
 			    does not change while a word resolves. */}
 			<span
 				aria-hidden="true"
-				className="absolute inset-0 whitespace-nowrap text-[var(--ink)]"
+				className="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[var(--ink)]"
 			>
 				<span ref={node}>{titles[0]}</span>
 				{!reduced && (

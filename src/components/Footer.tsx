@@ -29,13 +29,13 @@ export default function Footer() {
 	return (
 		<footer id="contact" data-scroll-avoid="" className="relative z-20 mx-auto max-w-6xl px-6 pb-[max(4rem,env(safe-area-inset-bottom))] pt-24 md:pt-32">
 			<div className="rule" />
-			<div className="mt-14 grid gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
+			<div className="mx-auto mt-14 max-w-xl text-center">
 				<DrawIn>
 					<span className="label">Get in touch</span>
 					<h2 className="mt-3 text-[clamp(1.7rem,3.4vw,2.7rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--ink)]">
 						Let&apos;s talk AppSec.
 					</h2>
-					<p className="mt-4 max-w-md text-[14px] leading-[1.7] text-[var(--ink-2)]">
+					<p className="mx-auto mt-4 max-w-md text-[14px] leading-[1.7] text-[var(--ink-2)]">
 						Open to application security roles. The SEC-02 write-up shows
 						the review, the fix and the test that holds it.
 					</p>
