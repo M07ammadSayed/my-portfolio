@@ -1,3 +1,4 @@
+import Link from "next/link";
 import counts from "@/data/findings";
 import { allFindings } from "@/data/walkthroughs";
 import FindingCard from "./FindingCard";
@@ -52,6 +53,19 @@ export default function Findings() {
 					<FindingCard key={finding.slug} finding={finding} />
 				))}
 			</div>
+
+			<Link
+				href="/findings"
+				className="group mt-6 inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2.5 mono text-[11px] uppercase tracking-[0.13em] text-[var(--ink-2)] transition-colors duration-300 hover:border-[var(--hairline-2)] hover:text-[var(--ink)]"
+			>
+				All {counts.closed} findings
+				<span
+					aria-hidden="true"
+					className="text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-1"
+				>
+					→
+				</span>
+			</Link>
 
 			<p className="mono mt-6 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
 				Every write-up here is a review of code I did not write. The review,

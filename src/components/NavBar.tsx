@@ -15,6 +15,9 @@ const NAV_ITEMS = [
 	"contact",
 ] as const;
 
+/** The id is the anchor; the label is what a reader sees. */
+const NAV_LABELS: Record<string, string> = { finding: "Findings" };
+
 // Where a nav jump parks a section's top, and the reading line the active
 // item is measured against. The line has to sit below the jump offset, or a
 // jump would leave the previous item marked as current.
@@ -441,7 +444,7 @@ export default function NavBar() {
 											: "text-[var(--ink-3)] hover:text-[var(--ink)]"
 									}`}
 								>
-									<span className="relative z-10 capitalize">{item}</span>
+									<span className="relative z-10 capitalize">{NAV_LABELS[item] ?? item}</span>
 									<span aria-hidden="true" className="nav-rule" />
 								</a>
 							);
