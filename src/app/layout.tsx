@@ -127,7 +127,26 @@ export default function RootLayout({
 				"@type": "Person",
 				"@id": "https://muhammadsayyid.vercel.app/#person",
 				name: "Muhammad Sayyid",
-				alternateName: "M07ammadSayed",
+				// Every spelling of the name a person might search, so a search on
+				// any of them lands on the same entity. The Latin variants cover the
+				// transliterations an Egyptian name gets (Muhammad/Mohammed/Mohamed,
+				// Sayyid/Sayed), the two- and three-part forms, the full four-part
+				// name, and the Arabic. The handle is how the work is published.
+				alternateName: [
+					"Muhammad Sayyid",
+					"Mohammed Sayyid",
+					"Mohamed Sayyid",
+					"Muhammad Sayed",
+					"Mohammed Sayed",
+					"Mohamed Sayed",
+					"Muhammad Sayyid Ahmed",
+					"Mohammed Sayyid Ahmed",
+					"Mohamed Sayed Ahmed",
+					"Muhammad Sayyid Ahmed Ahmed Mohamed",
+					"Mohammed Sayed Ahmed Ahmed Mohamed",
+					"محمد سيد أحمد",
+					"M07ammadSayed",
+				],
 				url: "https://muhammadsayyid.vercel.app",
 				jobTitle: "Application Security Engineer",
 				sameAs: [
