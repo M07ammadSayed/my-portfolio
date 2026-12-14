@@ -111,12 +111,15 @@ export default function ScrollToTop() {
 			return;
 		}
 
-		const MS = Math.min(900, Math.max(480, 340 + from * 0.06));
+		const MS = Math.min(1150, Math.max(560, 420 + from * 0.07));
 		const started = performance.now();
 
 		const step = (now: number) => {
 			const p = Math.min(1, (now - started) / MS);
-			const eased = 1 - Math.pow(1 - p, 3);
+			// ease in and out, so the start of the ride is not a jerk and the
+			// landing is not a stop
+			const eased =
+				p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
 			window.scrollTo(0, Math.round(from * (1 - eased)));
 			if (p < 1) {
 				requestAnimationFrame(step);
@@ -166,7 +169,7 @@ export default function ScrollToTop() {
 					strokeLinecap="round"
 					strokeDasharray={C}
 					strokeDashoffset={C * (1 - (visible ? progress : 0))}
-					className="stroke-[var(--accent)] transition-[stroke-dashoffset] duration-500 ease-out"
+					className="stroke-[var(--accent)]"
 				/>
 			</svg>
 			<ArrowUp
