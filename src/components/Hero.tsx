@@ -8,7 +8,7 @@ import VisitorReadout from "@/components/VisitorReadout";
 import findings from "@/data/findings";
 
 const facts = [
-	{ label: "Findings closed", value: `${findings.closed} · ${findings.critical} critical`, note: "DVBank REST API, severity-rated by me" },
+	{ label: "Findings closed", value: `${findings.closed} · ${findings.critical} critical`, note: "DEPI capstone review, severity-rated by me" },
 	{ label: "Review surface", value: "Java 21", note: "Spring Boot 3.5, reviewed before merge" },
 	{ label: "Container", value: "83% smaller", note: "1 GB to 170 MB, non-root, Trivy in the build" },
 ];

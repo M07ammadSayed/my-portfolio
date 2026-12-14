@@ -1,7 +1,6 @@
 "use client";
 import { Terminal, Shield, Code, Database, Globe, Layers, Bug } from "lucide-react";
 import SectionHeader from "./SectionHeader";
-import findings from "@/data/findings";
 import ProjectCard from "./ProjectCard";
 import DrawIn from "./DrawIn";
 
@@ -20,8 +19,9 @@ const projects: Project[] = [
 		title: "DVBank: REST API Vulnerability Assessment",
 		desc: "Vulnerability assessment of a banking application's REST API that a four-person team built as an assessment target.",
 		bullets: [
-			`${findings.closed} findings, ${findings.critical} critical, ${findings.high} high and ${findings.blocking} blocking, including a JWT signature bypass, IDOR, stored XSS and business-logic flaws`,
+			"6 findings, 3 critical and 3 high, in a written report (WPT-001 to WPT-006): a missing JWT signature verification (CWE-347), account takeover through a password-reset IDOR, IDOR on transaction history and receipts, stored XSS through an SVG upload and through the transaction description, and a negative-amount transfer",
 			"Owned the vulnerability assessment and severity-rating phase for a four-person team",
+			"The report carries the methodology, the CVSS ratings and a proof-of-concept request per finding; shared on request",
 		],
 		tags: ["Burp Suite Professional", "JWT", "IDOR", "OWASP API Top 10"],
 	},

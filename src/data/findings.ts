@@ -1,5 +1,11 @@
 /**
- * The DVBank / DEPI assessment, counted once.
+ * The DEPI capstone review, counted once.
+ *
+ * This tally is the code review of the banking API (PR #28 and the commits
+ * that closed each finding), not the DVBank lab assessment: that one is a
+ * separate piece of work with its own written report, WPT-001 to WPT-006, and
+ * its own numbers on the DVBank card. The two are kept apart on purpose so a
+ * reader can check each against its own source.
  *
  * The hero states these numbers and the intro types them, and the project
  * card lists them as prose. They are one set of facts about one assessment,
