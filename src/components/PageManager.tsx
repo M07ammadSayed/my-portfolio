@@ -6,6 +6,14 @@ const ScrollToTop = dynamic(() => import("@/components/ScrollToTop"), {
 	ssr: false,
 });
 
+/* The install offer lives in the shell, not on one page: it is about the site
+   as an app, and a reader can land on a write-up first and never see the
+   homepage. It renders nothing until the browser says the site is installable,
+   and it steps aside where a console owns the bottom of the screen. */
+const InstallPrompt = dynamic(() => import("@/components/InstallPrompt"), {
+	ssr: false,
+});
+
 /**
  * The page shell.
  *
@@ -31,6 +39,7 @@ export default function PageManager({
 			className="relative isolate min-h-[100dvh] overflow-x-clip bg-[var(--ground)] text-[var(--ink-2)]"
 		>
 			<ScrollToTop />
+			<InstallPrompt />
 			{children}
 		</div>
 	);
