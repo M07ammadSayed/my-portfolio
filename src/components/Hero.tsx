@@ -5,6 +5,7 @@ import HeroDemo from "@/components/HeroDemo";
 import HeroFigure from "@/components/HeroFigure";
 import MetricsRail from "@/components/MetricsRail";
 import DrawIn from "@/components/DrawIn";
+import VisitorReadout from "@/components/VisitorReadout";
 import findings from "@/data/findings";
 
 const facts = [
@@ -18,9 +19,15 @@ export default function Hero() {
 		<section
 			id="about"
 			aria-label="About Me"
-			className="relative z-10 px-6 pb-16 pt-28 md:pb-24 md:pt-36"
+			className="relative z-10 px-6 pb-16 pt-24 md:pb-24 md:pt-24"
 		>
 			<div className="mx-auto max-w-6xl">
+				{/* What the page can already see, before it says anything about
+				    him. It sits above the grid, not inside it: the figure and the
+				    copy keep the exact geometry they had, and nothing covers
+				    anything. */}
+				<VisitorReadout />
+
 				<div className="relative grid items-start gap-y-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-14">
 					{/* The character. It is placed, not laid out: absolutely positioned
 					    against this grid, so nothing below it moves by a pixel. */}
