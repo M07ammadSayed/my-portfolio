@@ -32,7 +32,8 @@
     "next": "16.0.10",
     "react": "19.2.1",
     "react-dom": "19.2.1",
-    "tailwind-merge": "^3.4.0"
+    "tailwind-merge": "^3.4.0",
+    "three": "0.171.0"
   },
   "browserslist": [
     "last 2 Chrome versions",
@@ -45,6 +46,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.171.0",
     "autoprefixer": "^10.4.23",
     "baseline-browser-mapping": "^2.10.21",
     "eslint": "^9",

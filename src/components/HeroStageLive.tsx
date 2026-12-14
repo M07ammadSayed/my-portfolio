@@ -1,0 +1,197 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Github, Download, ArrowDown } from "lucide-react";
+import DigitalTitle from "@/components/DigitalTitle";
+import Robot3D from "@/components/Robot3D";
+
+/**
+ * The hero, as a stage.
+ *
+ * The figure is not a column beside the copy any more: it stands in the
+ * middle of the screen at full height, the section is three screens tall, and
+ * the copy moves through three beats over the top of it while the figure
+ * stays put. Each beat hands the figure a line, so the thing on screen is
+ * always talking about the thing you are reading.
+ *
+ * The pointer work is the same as the prototype: the eyes lead, the head
+ * follows in three dimensions, and the eyes make small movements of their own
+ * so the face is never quite still.
+ */
+
+const BEATS = 3;
+
+export default function HeroStageLive() {
+	const section = useRef<HTMLElement | null>(null);
+	const figure = useRef<HTMLDivElement | null>(null);
+	const [beat, setBeat] = useState(0);
+
+	/* Pointer: eyes lead, head follows, small saccades in between. */
+	useEffect(() => {
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (reduced) return;
+		let frame = 0;
+		let saccade = 0;
+
+		const onMove = (event: PointerEvent) => {
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				const node = figure.current;
+				if (!node) return;
+				const box = node.getBoundingClientRect();
+				const cx = box.left + box.width / 2;
+				const cy = box.top + box.height * 0.3;
+				const x = Math.max(-1, Math.min(1, (event.clientX - cx) / (window.innerWidth * 0.45)));
+				const y = Math.max(-1, Math.min(1, (event.clientY - cy) / (window.innerHeight * 0.45)));
+				node.style.setProperty("--eye-x", `${(x * 9).toFixed(2)}px`);
+				node.style.setProperty("--eye-y", `${(y * 5).toFixed(2)}px`);
+				node.style.setProperty("--ry", `${(x * 9).toFixed(2)}deg`);
+				node.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
+				node.style.setProperty("--shift", `${(x * 5).toFixed(2)}px`);
+			});
+		};
+
+		const tick = () => {
+			const node = figure.current;
+			if (node) {
+				const x = Math.max(-1, Math.min(1, Number.parseFloat(node.style.getPropertyValue("--eye-x")) / 9 || 0));
+				const y = Math.max(-1, Math.min(1, Number.parseFloat(node.style.getPropertyValue("--eye-y")) / 5 || 0));
+				node.style.setProperty("--eye-x", `${((x + (Math.random() - 0.5) * 0.22) * 9).toFixed(2)}px`);
+				node.style.setProperty("--eye-y", `${((y + (Math.random() - 0.5) * 0.16) * 5).toFixed(2)}px`);
+			}
+			saccade = window.setTimeout(tick, 1500 + Math.random() * 2200);
+		};
+		saccade = window.setTimeout(tick, 1800);
+
+		window.addEventListener("pointermove", onMove, { passive: true });
+		return () => {
+			window.removeEventListener("pointermove", onMove);
+			if (frame) cancelAnimationFrame(frame);
+			window.clearTimeout(saccade);
+		};
+	}, []);
+
+	/* Which of the three beats the reader is on. */
+	useEffect(() => {
+		let frame = 0;
+		const onScroll = () => {
+			if (frame) return;
+			frame = requestAnimationFrame(() => {
+				frame = 0;
+				const node = section.current;
+				if (!node) return;
+				const top = node.offsetTop;
+				const span = node.offsetHeight - window.innerHeight;
+				const p = span > 0 ? (window.scrollY - top) / span : 0;
+				const clamped = Math.max(0, Math.min(1, p));
+				setBeat(Math.min(BEATS - 1, Math.floor(clamped * BEATS)));
+			});
+		};
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	}, []);
+
+	const lines = [
+		"I'm Muhammad Sayyid. This is me, and everything after this is proof.",
+		"I test APIs in containerized and cloud-native environments, and I read the code that moves money.",
+		"Two findings written up in full. I'm looking for an application security role.",
+	];
+
+	return (
+		<section
+			id="about"
+			ref={section}
+			aria-label="About Me"
+			className="hero-stage relative z-10"
+		>
+			<div className="hero-stage-pin">
+				<div className="hero-figure" ref={figure} aria-hidden="true">
+					<div className="hero-figure-camera">
+						<Robot3D className="h-full w-full" />
+					</div>
+				</div>
+
+				<div className="hero-beats">
+					<div className="hero-beat" data-on={beat === 0 ? "true" : "false"}>
+						<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
+							Muhammad Sayyid · Application Security Engineer
+						</p>
+						<h1
+							aria-label="Securing applications"
+							className="mt-5 text-[clamp(1.75rem,3.4vw,2.9rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--ink)]"
+						>
+							<span aria-hidden="true">
+								Securing
+								<br />
+								<DigitalTitle />
+								<br />
+								Applications
+							</span>
+						</h1>
+					</div>
+
+					<div className="hero-beat" data-on={beat === 1 ? "true" : "false"}>
+						<p className="mx-auto max-w-xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-base">
+							I test APIs in containerized and cloud-native environments. I
+							review code and harden Node.js and containerized applications.
+							A full-stack background means I read application internals the
+							way the developer who wrote them does, from API design to
+							deployment security.
+						</p>
+						<div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+							<a
+								href="/Muhammad_Sayyid_Resume.pdf?v=2"
+								download="Muhammad_Sayyid_Resume.pdf"
+								target="_blank"
+								rel="me noopener noreferrer"
+								aria-label="Download CV (PDF)"
+								className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3 text-[13px] font-semibold text-[#0a0b0d] transition-opacity hover:opacity-90"
+							>
+								<Download size={15} aria-hidden="true" /> Download CV
+							</a>
+							<a
+								href="https://github.com/M07ammadSayed"
+								target="_blank"
+								rel="me noopener noreferrer"
+								aria-label="GitHub profile"
+								className="inline-flex items-center justify-center gap-2 border border-[var(--hairline-2)] px-6 py-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-3)]"
+							>
+								<Github size={15} aria-hidden="true" /> View GitHub
+							</a>
+						</div>
+					</div>
+
+					<div className="hero-beat" data-on={beat === 2 ? "true" : "false"}>
+						<a
+							href="#finding"
+							aria-label="SEC-02 walkthrough: one request, two customers, walked through beat by beat"
+							className="mx-auto flex max-w-xl items-start gap-3 text-left text-[13px] leading-[1.65] text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+						>
+							<ArrowDown size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-[var(--accent)]" />
+							<span>
+								<span className="mono mr-2 text-[11px] uppercase tracking-[0.15em] text-[var(--accent)]">
+									SEC-02
+								</span>
+								One request, two customers, walked through beat by beat.
+							</span>
+						</a>
+						<p className="mono mt-6 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+							Available for application security roles.
+						</p>
+					</div>
+				</div>
+
+				<p className="hero-stage-line" aria-live="polite">
+					{lines[beat]}
+				</p>
+			</div>
+		</section>
+	);
+}

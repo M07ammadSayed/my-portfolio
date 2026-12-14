@@ -1,4 +1,3 @@
-import InstallPrompt from "@/components/InstallPrompt";
 import { serializeJsonLd } from "@/lib/structured-data";
 import { TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
@@ -178,7 +177,6 @@ export default function RootLayout({
 				{/* Every page, console or not: how far down the reader is. */}
 				<ReadingProgress />
 				{children}
-				<InstallPrompt />
 				<Analytics />
 				<SpeedInsights />
 				<ServiceWorkerRegister />

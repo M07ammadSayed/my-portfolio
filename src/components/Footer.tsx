@@ -1,7 +1,6 @@
 "use client";
 import { Github, Linkedin, Mail, Phone, MessageCircle } from "lucide-react";
 import DrawIn from "./DrawIn";
-import MetricsRail from "./MetricsRail";
 
 const EMAIL = "msayed.ms2005@gmail.com";
 const MAILTO = "mailto:" + EMAIL + "?subject=Contact%20from%20Portfolio";
@@ -67,13 +66,6 @@ export default function Footer() {
 					</ul>
 				</DrawIn>
 
-				<DrawIn delay={100}>
-					<MetricsRail />
-					<p className="mono mt-4 text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
-						The three figures in the rail above are measured from the
-						build. Nothing there is typed in by hand.
-					</p>
-				</DrawIn>
 			</div>
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">

@@ -6,7 +6,7 @@ import Findings from "@/components/Findings";
 import { featured } from "@/data/walkthroughs";
 import Link from "next/link";
 
-const Hero = nextDynamic(() => import("@/components/Hero"), { ssr: true });
+const HeroStageLive = nextDynamic(() => import("@/components/HeroStageLive"), { ssr: true });
 const Skills = nextDynamic(() => import("@/components/Skills"), { ssr: true });
 const Experience = nextDynamic(() => import("@/components/Experience"), { ssr: true });
 const FindingWalkthrough = nextDynamic(
@@ -23,7 +23,7 @@ export default function Portfolio() {
 		<PageManager>
 			<ParallaxScene />
 			<NavBar />
-			<Hero />
+			<HeroStageLive />
 			<Skills />
 			<Experience />
 			<FindingWalkthrough finding={featured} permalink />

@@ -3,7 +3,6 @@ import { Github, Download, ArrowDown } from "lucide-react";
 import DigitalTitle from "@/components/DigitalTitle";
 import HeroDemo from "@/components/HeroDemo";
 import HeroFigure from "@/components/HeroFigure";
-import MetricsRail from "@/components/MetricsRail";
 import DrawIn from "@/components/DrawIn";
 import VisitorReadout from "@/components/VisitorReadout";
 import findings from "@/data/findings";
@@ -137,10 +136,6 @@ export default function Hero() {
 					<div className="contents lg:block lg:min-w-0">
 						<DrawIn now delay={120} className="order-2 min-w-0">
 							<HeroDemo />
-						</DrawIn>
-
-						<DrawIn now delay={200} className="order-4 min-w-0 lg:mt-4">
-							<MetricsRail compact />
 						</DrawIn>
 					</div>
 				</div>

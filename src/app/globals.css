@@ -1740,3 +1740,305 @@ body {
 		transition: none;
 	}
 }
+
+/* --- The stage prototype (/stage) ---------------------------------------
+   The robot at full height with the page moving past it. Nothing here is
+   scoped to the live hero: the ms-* classes are only styled through
+   .ms-hero-figure above, so the stage carries its own rules for the same
+   groups. */
+
+.stage {
+	position: relative;
+	background: var(--ground);
+	color: var(--ink-2);
+}
+
+.stage-figure {
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	display: grid;
+	place-items: end center;
+	pointer-events: none;
+	--eye-x: 0px;
+	--eye-y: 0px;
+	--rx: 0deg;
+	--ry: 0deg;
+	--shift: 0px;
+	perspective: 1600px;
+	perspective-origin: 50% 34%;
+}
+
+.stage-camera {
+	position: relative;
+	height: 80vh;
+	transform: translate3d(var(--shift), 0, 0);
+	transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.stage-camera svg {
+	display: block;
+	height: 100%;
+	width: auto;
+	overflow: visible;
+	transform-origin: 50% 100%;
+	animation: ms-breathe 6.4s ease-in-out infinite alternate;
+}
+
+.stage .ms-head {
+	transform-box: fill-box;
+	transform-origin: 50% 96%;
+	transform: rotateX(var(--rx)) rotateY(var(--ry));
+	transform-style: preserve-3d;
+	transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: transform;
+}
+
+.stage .robot-eye-track {
+	transform-box: fill-box;
+	transform-origin: center;
+	transform: translate3d(var(--eye-x), var(--eye-y), 0);
+	transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.stage .ms-eyes {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ms-blink 6.8s steps(1, end) infinite;
+	opacity: 0.86;
+}
+
+.stage .ms-scan {
+	animation: ms-scan 5.6s linear infinite;
+}
+
+.stage .ms-voice rect {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+	animation: ms-voice 1.9s ease-in-out infinite;
+}
+
+.stage .ms-halo {
+	opacity: 0.9;
+}
+
+.stage-plinth {
+	position: absolute;
+	bottom: 6vh;
+	width: min(52vw, 40rem);
+	height: 1px;
+	background: linear-gradient(to right, transparent, var(--hairline-2), transparent);
+}
+
+.stage-line {
+	position: fixed;
+	left: 50%;
+	bottom: 4.5vh;
+	z-index: 3;
+	transform: translateX(-50%);
+	width: min(52rem, calc(100vw - 3rem));
+	text-align: center;
+	font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+	line-height: 1.5;
+	color: var(--ink);
+	pointer-events: none;
+}
+
+.stage-caret {
+	display: inline-block;
+	width: 8px;
+	height: 1.05em;
+	margin-left: 2px;
+	translate: 0 2px;
+	background: var(--accent);
+	animation: stage-caret 1s steps(1, end) infinite;
+}
+
+@keyframes stage-caret {
+	0%, 49% { opacity: 1; }
+	50%, 100% { opacity: 0; }
+}
+
+.stage-flow {
+	position: relative;
+	z-index: 2;
+}
+
+.stage-beat {
+	display: grid;
+	align-content: start;
+	justify-items: center;
+	text-align: center;
+	min-height: 100vh;
+	padding: 10vh clamp(1.5rem, 6vw, 6rem) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stage-camera svg,
+	.stage .ms-scan,
+	.stage .ms-voice rect,
+	.stage .ms-eyes { animation: none; }
+	.stage-caret { animation: none; }
+}
+
+/* --- The hero as a stage ------------------------------------------------
+   Three screens tall. The figure is pinned in the middle for the whole of
+   it, and the copy moves through three beats over the top. Nothing covers
+   the figure and the figure covers nothing: the beats sit above it and the
+   line sits below it. */
+
+.hero-stage {
+	height: 320vh;
+}
+
+.hero-stage-pin {
+	position: sticky;
+	top: 0;
+	display: grid;
+	place-items: end center;
+	height: 100vh;
+	overflow: hidden;
+}
+
+.hero-figure {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	display: grid;
+	place-items: end center;
+	pointer-events: none;
+	--eye-x: 0px;
+	--eye-y: 0px;
+	--rx: 0deg;
+	--ry: 0deg;
+	--shift: 0px;
+	perspective: 1600px;
+	perspective-origin: 50% 34%;
+}
+
+.hero-figure-camera {
+	height: 58vh;
+	width: min(96vh, 100vw);
+	transform: translate3d(var(--shift), 7%, 0);
+	transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+	.hero-figure-camera {
+		height: 66vh;
+		width: min(112vh, 100vw);
+		transform: translate3d(var(--shift), 10%, 0);
+	}
+}
+
+/* the canvas sizes itself; these rules only ever applied to the old SVG */
+.hero-figure-camera canvas {
+	display: block;
+}
+
+.hero-figure-camera svg {
+	display: block;
+	height: 100%;
+	width: auto;
+	overflow: visible;
+	transform-origin: 50% 100%;
+	animation: ms-breathe 6.4s ease-in-out infinite alternate;
+}
+
+.hero-figure .ms-head {
+	transform-box: fill-box;
+	transform-origin: 50% 96%;
+	transform: rotateX(var(--rx)) rotateY(var(--ry));
+	transform-style: preserve-3d;
+	transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: transform;
+}
+
+.hero-figure .robot-eye-track {
+	transform-box: fill-box;
+	transform-origin: center;
+	transform: translate3d(var(--eye-x), var(--eye-y), 0);
+	transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-figure .ms-eyes {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ms-blink 6.8s steps(1, end) infinite;
+	opacity: 0.86;
+}
+
+.hero-figure .ms-scan {
+	animation: ms-scan 5.6s linear infinite;
+	opacity: 0.6;
+}
+
+.hero-figure .ms-voice rect {
+	transform-box: fill-box;
+	transform-origin: 50% 100%;
+	animation: ms-voice 1.9s ease-in-out infinite;
+}
+
+.hero-beats {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	height: 100%;
+}
+
+.hero-beat {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: start;
+	justify-items: center;
+	padding: 12vh clamp(1.25rem, 5vw, 3rem) 0;
+	text-align: center;
+	opacity: 0;
+	transform: translateY(12px);
+	transition:
+		opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+		transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+	pointer-events: none;
+}
+
+.hero-beat[data-on="true"] {
+	opacity: 1;
+	transform: none;
+	pointer-events: auto;
+}
+
+.hero-stage-line {
+	position: absolute;
+	left: 50%;
+	bottom: 3.5vh;
+	z-index: 3;
+	transform: translateX(-50%);
+	width: min(48rem, calc(100vw - 3rem));
+	text-align: center;
+	font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+	line-height: 1.5;
+	color: var(--ink);
+	pointer-events: none;
+}
+
+@media (max-width: 640px) {
+	.hero-figure-camera {
+		height: 52vh;
+	}
+	.hero-beat {
+		padding-top: 12vh;
+	}
+	.hero-stage-line {
+		bottom: 2.5vh;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-figure-camera svg,
+	.hero-figure .ms-scan,
+	.hero-figure .ms-voice rect,
+	.hero-figure .ms-eyes {
+		animation: none;
+	}
+}
