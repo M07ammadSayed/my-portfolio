@@ -170,11 +170,15 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* The two pills, set flush into the glass: the only saturated colour. */
 		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xffc76e, toneMapped: false });
 		const pillGeometry = new THREE.CapsuleGeometry(0.078, 0.16, 8, 24);
+		/* Kept so the eyes can blink: a pill is a capsule turned on its side, so
+		   its local x is the screen-vertical axis, and squashing x closes it. */
+		const eyes: THREE.Mesh[] = [];
 		for (const x of [-0.25, 0.25]) {
 			const pill = new THREE.Mesh(pillGeometry, pillMaterial);
 			pill.rotation.z = Math.PI / 2;
 			pill.position.set(x, 0, 0.1);
 			band.add(pill);
+			eyes.push(pill);
 		}
 
 		/* A soft additive halo behind each pill: bloom, without a post pass. */
@@ -194,6 +198,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			}
 			return new THREE.CanvasTexture(canvas);
 		})();
+		const halos: THREE.Sprite[] = [];
 		for (const x of [-0.27, 0.27]) {
 			const halo = new THREE.Sprite(
 				new THREE.SpriteMaterial({
@@ -208,6 +213,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			halo.scale.set(0.46, 0.32, 1);
 			halo.position.set(x, 0, 0.14);
 			band.add(halo);
+			halos.push(halo);
 		}
 
 		/* --- details that stop it reading as a snowman --- */
@@ -320,6 +326,19 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let tabVisible = !document.hidden;
 		const clock = new THREE.Clock();
 
+		/* --- the part that makes it a creature rather than a rig ---
+		   Tracking alone reads as a mechanism: the head answers the pointer and
+		   nothing else on the figure ever moves on its own. Three things fix
+		   that, and all three are small. It blinks, on an uneven timer so the
+		   rhythm never becomes a metronome. It breathes, in the shoulders as
+		   well as the head. And the first time it comes on screen it wakes: the
+		   eyes come up from dim, it nods once at whoever arrived, and then it
+		   settles into following the pointer. */
+		let nextBlink = 2.4;
+		let blinkStarted = -1;
+		let greeted = -1;
+		let seen = false;
+
 		const render = () => {
 			raf = 0;
 			if (!running) return;
@@ -327,14 +346,49 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			current.x += (target.x - current.x) * 0.06;
 			current.y += (target.y - current.y) * 0.06;
 
+			/* The greeting: a 1.1s wake, once, the first time it is looked at. */
+			if (!seen && onScreen) {
+				seen = true;
+				greeted = t;
+			}
+			const g = greeted < 0 ? 0 : Math.min(1, (t - greeted) / 1.1);
+			/* 0.18 dim while it has not been seen, rising to full as it wakes. */
+			const awake = greeted < 0 ? 0.18 : 0.18 + 0.82 * (1 - Math.pow(1 - g, 3));
+			const nod = greeted < 0 ? 0 : Math.sin(Math.PI * g) * 0.14;
+
 			const breathe = reduced ? 0 : Math.sin(t * 0.9) * 0.012;
 			headGroup.position.y = 0.6 + breathe;
 			headGroup.rotation.y = 0.09 + current.x * 0.34;
-			headGroup.rotation.x = current.y * 0.16;
+			headGroup.rotation.x = current.y * 0.16 + nod;
 			headGroup.rotation.z = -current.x * 0.05;
 
+			/* Shoulders take a share of the breath, so the whole bust moves and
+			   not just the head sitting on a still body. */
+			const chest = reduced ? 1 : 1 + Math.sin(t * 0.9 + 0.6) * 0.006;
+			torso.scale.set(1, chest, 0.72);
+
+			/* Blink: 160ms, closed and open, on a timer between 3.2 and 6s. */
+			let blink = 1;
+			if (!reduced) {
+				if (blinkStarted < 0 && t >= nextBlink) {
+					blinkStarted = t;
+					nextBlink = t + 3.2 + Math.random() * 2.8;
+				}
+				if (blinkStarted >= 0) {
+					const p = (t - blinkStarted) / 0.16;
+					if (p >= 1) blinkStarted = -1;
+					else blink = 1 - Math.sin(p * Math.PI) * 0.92;
+				}
+			}
+			for (const eye of eyes) eye.scale.x = blink;
+
 			const flicker = reduced ? 1 : 0.93 + Math.sin(t * 2.1) * 0.07;
-			pillMaterial.color.setRGB(flicker, 0.74 * flicker, 0.36 * flicker);
+			const lit = flicker * awake;
+			pillMaterial.color.setRGB(lit, 0.74 * lit, 0.36 * lit);
+			for (const halo of halos) {
+				(halo.material as THREE.SpriteMaterial).opacity =
+					0.62 * awake * (0.4 + 0.6 * blink);
+			}
 
 			renderer.render(scene, camera);
 			raf = requestAnimationFrame(render);
