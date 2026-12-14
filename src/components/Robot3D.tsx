@@ -346,19 +346,28 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			current.x += (target.x - current.x) * 0.06;
 			current.y += (target.y - current.y) * 0.06;
 
-			/* The greeting: a 1.1s wake, once, the first time it is looked at. */
+			/* The greeting, once, the first time it is looked at: it starts turned
+			   away as if it were busy, turns to whoever arrived in about half a
+			   second while its eyes come up, and nods once before it settles into
+			   following the pointer. Noticing someone reads as alive; a figure
+			   that was already facing you and then waves reads as a widget. */
 			if (!seen && onScreen) {
 				seen = true;
 				greeted = t;
 			}
-			const g = greeted < 0 ? 0 : Math.min(1, (t - greeted) / 1.1);
-			/* 0.18 dim while it has not been seen, rising to full as it wakes. */
-			const awake = greeted < 0 ? 0.18 : 0.18 + 0.82 * (1 - Math.pow(1 - g, 3));
-			const nod = greeted < 0 ? 0 : Math.sin(Math.PI * g) * 0.14;
+			const TURN_AWAY = 0.42;
+			const g = greeted < 0 ? 0 : Math.min(1, (t - greeted) / 0.55);
+			const ease = 1 - Math.pow(1 - g, 3);
+			const away = greeted < 0 ? TURN_AWAY : TURN_AWAY * (1 - ease);
+			/* 0.18 dim while it has not been seen, rising to full as it turns. */
+			const awake = greeted < 0 ? 0.18 : 0.18 + 0.82 * ease;
+			const nodP =
+				greeted < 0 ? 0 : Math.max(0, Math.min(1, (t - greeted - 0.45) / 0.5));
+			const nod = Math.sin(Math.PI * nodP) * 0.1;
 
 			const breathe = reduced ? 0 : Math.sin(t * 0.9) * 0.012;
 			headGroup.position.y = 0.6 + breathe;
-			headGroup.rotation.y = 0.09 + current.x * 0.34;
+			headGroup.rotation.y = 0.09 + current.x * 0.34 - away;
 			headGroup.rotation.x = current.y * 0.16 + nod;
 			headGroup.rotation.z = -current.x * 0.05;
 
