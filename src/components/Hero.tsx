@@ -2,6 +2,7 @@
 import { Github, Download, ArrowDown } from "lucide-react";
 import DigitalTitle from "@/components/DigitalTitle";
 import HeroDemo from "@/components/HeroDemo";
+import HeroFigure from "@/components/HeroFigure";
 import MetricsRail from "@/components/MetricsRail";
 import DrawIn from "@/components/DrawIn";
 import findings from "@/data/findings";
@@ -20,7 +21,10 @@ export default function Hero() {
 			className="relative z-10 px-6 pb-16 pt-28 md:pb-24 md:pt-36"
 		>
 			<div className="mx-auto max-w-6xl">
-				<div className="grid items-start gap-y-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-14">
+				<div className="relative grid items-start gap-y-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-14">
+					{/* The character. It is placed, not laid out: absolutely positioned
+					    against this grid, so nothing below it moves by a pixel. */}
+					<HeroFigure />
 					{/* Two columns on a desktop, one on a phone. The wrappers are
 					    display:contents below lg, so their children become the grid
 					    items and can be ordered: on a phone the exchange comes straight
@@ -28,7 +32,7 @@ export default function Hero() {
 					    it. At lg the wrappers are plain blocks again and the two columns
 					    are exactly what they were. */}
 					<div className="contents lg:block lg:min-w-0">
-						<DrawIn now className="order-1 min-w-0">
+						<DrawIn now className="relative order-1 min-w-0">
 							<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
 								Muhammad Sayyid · Application Security Engineer
 							</p>
@@ -49,6 +53,18 @@ export default function Hero() {
 									Applications
 								</span>
 							</h1>
+
+							{/* A phone's screen has no room for a caption beside the
+							    figure, so the line he is speaking is printed here,
+							    in the row the grid already leaves between the
+							    heading and the exchange card. HeroFigure writes
+							    the words into it; it takes no height of its own,
+							    so nothing below it moves. */}
+							<p
+								id="ms-hero-line"
+								className="ms-hero-line"
+								aria-hidden="true"
+							/>
 						</DrawIn>
 
 						<DrawIn now delay={160} className="order-3 min-w-0 lg:mt-6">

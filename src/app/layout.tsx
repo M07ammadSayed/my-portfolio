@@ -5,7 +5,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import Opening from "@/components/Opening";
 import ReadingProgress from "@/components/ReadingProgress";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -176,9 +175,6 @@ export default function RootLayout({
 				className={`${inter.className} ${jetbrainsMono.variable} bg-[var(--ground)] text-[var(--ink-2)] antialiased selection:bg-[var(--accent)]/30`}
 				suppressHydrationWarning={true}
 			>
-				{/* First in the body so the parser meets it before the page it
-				    covers: the opening is either the first frame or not there. */}
-				<Opening />
 				{/* Every page, console or not: how far down the reader is. */}
 				<ReadingProgress />
 				{children}
