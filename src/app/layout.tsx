@@ -133,6 +133,8 @@ export default function RootLayout({
 				sameAs: [
 					"https://github.com/M07ammadSayed",
 					"https://www.linkedin.com/in/muhammad-sayyid/",
+					"https://x.com/M07ammad_Sayed",
+					"https://khamsat.com/user/mohammad_sayed",
 				],
 				description:
 					"Application Security Engineer working on API security across containerized and cloud-native environments. Experienced in secure code review and hardening of Node.js applications.",
