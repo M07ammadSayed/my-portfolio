@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageManager from "@/components/PageManager";
 import NavBar from "@/components/NavBar";
+import ParallaxScene from "@/components/ParallaxScene";
 import Footer from "@/components/Footer";
 import FindingWalkthrough from "@/components/FindingWalkthrough";
 import FindingArticle from "@/components/FindingArticle";
@@ -108,6 +109,9 @@ export default async function FindingPage({ params }: PageProps) {
 
 	return (
 		<PageManager>
+			{/* the homepage's room, one step back, so a write-up reads as the
+			    same place rather than a second, flatter site */}
+			<ParallaxScene variant="quiet" />
 			<NavBar />
 
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">

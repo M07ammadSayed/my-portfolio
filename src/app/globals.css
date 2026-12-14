@@ -2042,3 +2042,26 @@ body {
 		animation: none;
 	}
 }
+
+/* --- Depth on the reading pages ----------------------------------------
+   The findings pages carry the same room as the homepage, one step back:
+   behind the content instead of around it, dimmer so it never competes with
+   a paragraph, and without the marks, which belong to the homepage's own
+   sections. The layers still ride the scroll timeline, so the page reads as
+   the same place rather than a second, flatter site. */
+.ms-depth-quiet {
+	z-index: -1;
+}
+
+.ms-depth-quiet .ms-depth-far {
+	opacity: 0.32;
+}
+
+.ms-depth-quiet .ms-depth-mid::before,
+.ms-depth-quiet .ms-depth-mid::after {
+	opacity: 0.4;
+}
+
+.ms-depth-quiet .ms-depth-near {
+	opacity: 0.34;
+}

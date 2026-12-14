@@ -37,7 +37,13 @@ const MARKS: { top: string; left?: string; right?: string; depth: string; turn?:
 	{ top: "93%", left: "11%", depth: "0.75", turn: "-90deg" },
 ];
 
-export default function ParallaxScene() {
+export default function ParallaxScene({
+	variant = "full",
+}: {
+	/* "quiet" is for the reading pages: the same room, dimmer, and without the
+	   marks that belong to the homepage's sections. */
+	variant?: "full" | "quiet";
+} = {}) {
 	/* The pointer leans the room. Fine pointers only: on a phone there is no
 	   hover position to lean against, and a touch drag is the page scrolling.
 	   The value is damped toward the pointer once a frame and written as two
@@ -75,7 +81,12 @@ export default function ParallaxScene() {
 
 	return (
 		<>
-			<div className="ms-depth-scene" aria-hidden="true">
+			<div
+				className={
+					"ms-depth-scene" + (variant === "quiet" ? " ms-depth-quiet" : "")
+				}
+				aria-hidden="true"
+			>
 				{LAYERS.map((layer) => (
 					<div
 						key={layer.className}
@@ -84,6 +95,7 @@ export default function ParallaxScene() {
 					/>
 				))}
 			</div>
+			{variant === "full" && (
 			<div className="ms-depth-marks" aria-hidden="true">
 				{MARKS.map((mark, index) => (
 					<span
@@ -101,6 +113,7 @@ export default function ParallaxScene() {
 					/>
 				))}
 			</div>
+			)}
 		</>
 	);
 }

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageManager from "@/components/PageManager";
 import NavBar from "@/components/NavBar";
+import ParallaxScene from "@/components/ParallaxScene";
 import Footer from "@/components/Footer";
 import FindingCard from "@/components/FindingCard";
 import counts from "@/data/findings";
@@ -59,6 +60,9 @@ export default function FindingsIndex() {
 
 	return (
 		<PageManager>
+			{/* the homepage's room, one step back, so following a card off the
+			    homepage does not land the reader in a flatter site */}
+			<ParallaxScene variant="quiet" />
 			<NavBar />
 
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">

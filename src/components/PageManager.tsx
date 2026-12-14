@@ -28,7 +28,7 @@ export default function PageManager({
 	return (
 		<div
 			role="main"
-			className="relative min-h-[100dvh] overflow-x-clip bg-[var(--ground)] text-[var(--ink-2)]"
+			className="relative isolate min-h-[100dvh] overflow-x-clip bg-[var(--ground)] text-[var(--ink-2)]"
 		>
 			<ScrollToTop />
 			{children}
