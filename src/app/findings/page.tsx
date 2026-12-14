@@ -7,6 +7,7 @@ import NavBar from "@/components/NavBar";
 import ParallaxScene from "@/components/ParallaxScene";
 import Footer from "@/components/Footer";
 import FindingCard from "@/components/FindingCard";
+import ClosedFindings from "@/components/ClosedFindings";
 import counts from "@/data/findings";
 import { allFindings } from "@/data/walkthroughs";
 
@@ -86,7 +87,7 @@ export default function FindingsIndex() {
 					the whole story of the finding: the request that carried it, the check
 					that was missing, the fix, and the test that fails if it comes back.{" "}
 					{unwritten > 0
-						? `${unwritten} of the ${counts.closed} findings closed against the assessment are still just rows in the report.`
+						? `The other ${unwritten} were closed in the review that blocked the merge. They have no write-up yet, so they are listed below with the surface, the rating and the commit that closed each one.`
 						: "All of them are here."}
 				</p>
 
@@ -101,10 +102,11 @@ export default function FindingsIndex() {
 					))}
 				</div>
 
+				<ClosedFindings />
+
 				<p className="mono mt-8 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
-					Severity is mine, rated during the review. Account numbers, balances
-					and payloads in the write-ups are synthetic, and each page says so
-					where they appear.
+					Account numbers, balances and payloads in the write-ups are
+					synthetic, and each page says so where they appear.
 				</p>
 			</div>
 

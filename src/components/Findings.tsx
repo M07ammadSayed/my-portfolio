@@ -38,7 +38,7 @@ export default function Findings() {
 					A card opens the full write-up: the request, the check that was
 					missing, the fix, and the test that holds it.{" "}
 					{unwritten > 0
-						? `${unwritten} of the ${counts.closed} findings closed against the assessment are still just rows in the report.`
+						? `The other ${unwritten} were closed in the same review; they are listed on the findings page with the surface and the commit that closed each one.`
 						: "All of them are written up."}
 				</p>
 			</div>

@@ -20,7 +20,7 @@ const projects: Project[] = [
 		title: "DVBank: REST API Vulnerability Assessment",
 		desc: "Vulnerability assessment of a banking application's REST API that a four-person team built as an assessment target.",
 		bullets: [
-			`${findings.closed} findings, ${findings.critical} critical and ${findings.high} high, including a JWT signature bypass, IDOR, stored XSS and business-logic flaws`,
+			`${findings.closed} findings, ${findings.critical} critical, ${findings.high} high and ${findings.blocking} blocking, including a JWT signature bypass, IDOR, stored XSS and business-logic flaws`,
 			"Owned the vulnerability assessment and severity-rating phase for a four-person team",
 		],
 		tags: ["Burp Suite Professional", "JWT", "IDOR", "OWASP API Top 10"],
