@@ -3,6 +3,7 @@ import PageManager from "@/components/PageManager";
 import ParallaxScene from "@/components/ParallaxScene";
 import NavBar from "@/components/NavBar";
 import Findings from "@/components/Findings";
+import TryIt from "@/components/TryIt";
 import { featured } from "@/data/walkthroughs";
 import Link from "next/link";
 
@@ -27,6 +28,7 @@ export default function Portfolio() {
 			<Skills />
 			<Experience />
 			<FindingWalkthrough finding={featured} permalink />
+			<TryIt />
 			<Findings />
 			<Projects />
 			<Footer />
