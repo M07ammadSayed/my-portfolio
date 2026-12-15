@@ -7,6 +7,10 @@ const C = 2 * Math.PI * R;
 /** The control is there from the first scroll and leaves only at the very top,
  *  so it never vanishes halfway through its own climb. */
 const START = 24;
+/** The line a section has to cross to be the one being read, in the same terms
+ *  the nav uses: the header is fixed over the page, so the reading line sits
+ *  just below it. */
+const READING_LINE = 124;
 
 /**
  * Back to top: a solid disc with the page's progress drawn around its edge.
@@ -18,24 +22,29 @@ const START = 24;
  * it keeps following the real scroll position, so the progress it shows is the
  * progress that is happening.
  *
- * It steps aside entirely while a surface that needs its corner is on screen:
- * the console and the hero panel carry data-install-avoid, and the footer and
- * the try-it panel carry data-scroll-avoid, so the same test keeps this control
- * off their text. Reduced motion drops the transitions and the climb, and the
- * control is simply there.
+ * It belongs to the page below the hero. The hero is where the work is shown
+ * rather than read, and a control for climbing back up has nothing to say
+ * there, so it is not on screen at all until the Skills section is the one
+ * being read; from that point it stays, through the findings, the projects and
+ * the contact block, so it is never missing at the moment the reader wants it.
+ * It used to step aside whenever a panel owned its corner, which took it away
+ * for most of the findings walkthrough and for the whole of the contact block.
+ * Reduced motion drops the transitions and the climb, and the control is
+ * simply there.
  */
 export default function ScrollToTop() {
 	const [visible, setVisible] = useState(false);
 	const [progress, setProgress] = useState(0);
 	const button = useRef<HTMLButtonElement | null>(null);
-	const avoided = useRef<Element[]>([]);
+	/* The hero, measured once: the control appears when the reader has left it.
+	   Its own box is asked for the boundary rather than a hard-coded height,
+	   because the hero is as tall as its pinned stage and its own copy. */
+	const hero = useRef<HTMLElement | null>(null);
 	/* pointerdown starts the climb; the click that follows must not restart it */
 	const climbing = useRef(false);
 
 	useEffect(() => {
-		avoided.current = Array.from(
-			document.querySelectorAll("[data-install-avoid], [data-scroll-avoid]"),
-		);
+		hero.current = document.getElementById("about");
 	}, []);
 
 	useEffect(() => {
@@ -47,26 +56,13 @@ export default function ScrollToTop() {
 			const max = document.documentElement.scrollHeight - window.innerHeight;
 			setProgress(max > 0 ? Math.min(1, y / max) : 0);
 
-			// Does anything that owns this corner sit under the disc right now?
-			const el = button.current;
-			let taken = false;
-			if (el) {
-				const box = el.getBoundingClientRect();
-				for (const other of avoided.current) {
-					const o = other.getBoundingClientRect();
-					if (
-						o.left < box.right + 8 &&
-						o.right > box.left - 8 &&
-						o.top < box.bottom + 8 &&
-						o.bottom > box.top - 8
-					) {
-						taken = true;
-						break;
-					}
-				}
-			}
+			// Past the hero, and only past it: on a page with no hero of its own
+			// (a findings write-up) the boundary is the top of the page, which is
+			// where the control has always lived.
+			const about = hero.current;
+			const heroEnd = about ? about.offsetTop + about.offsetHeight : 0;
 
-			setVisible(y > START && !taken);
+			setVisible(y > START && y + READING_LINE >= heroEnd);
 		};
 
 		const onScroll = () => {
@@ -140,12 +136,8 @@ export default function ScrollToTop() {
 			onClick={toTop}
 			onPointerDown={toTop}
 			tabIndex={visible ? 0 : -1}
-			className={
-				"group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] transition-[opacity,transform,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px] " +
-				(visible
-					? "translate-y-0 scale-100 opacity-100 active:scale-90 hover:border-[var(--accent)]/60"
-					: "pointer-events-none translate-y-5 scale-90 opacity-0")
-			}
+			data-visible={visible}
+			className="ms-to-top group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[90] flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--panel-2)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.9)] hover:border-[var(--accent)]/60 md:bottom-[max(2rem,env(safe-area-inset-bottom))] md:right-8 md:h-[52px] md:w-[52px]"
 		>
 			<svg
 				className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"

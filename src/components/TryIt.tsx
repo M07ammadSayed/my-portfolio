@@ -121,7 +121,7 @@ export default function TryIt() {
 						</p>
 					</div>
 
-					<div data-scroll-avoid="">
+					<div>
 						<div className="border border-[var(--hairline)] bg-[var(--panel)]">
 							<div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
 								<span className="mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">

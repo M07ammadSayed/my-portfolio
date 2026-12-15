@@ -1356,8 +1356,8 @@ body {
 	visibility: hidden;
 	opacity: 0;
 	pointer-events: none;
-	/* Closing: 140ms out, then the element leaves the page. */
-	transition: opacity 140ms cubic-bezier(.4, 0, .8, .6), visibility 0s linear 140ms;
+	/* Closing: 180ms out, then the element leaves the page. */
+	transition: opacity 180ms cubic-bezier(.4, 0, .8, .6), visibility 0s linear 180ms;
 }
 
 /* The page dims in behind the card and takes a little longer doing it than it
@@ -1366,22 +1366,22 @@ body {
 	visibility: visible;
 	opacity: 1;
 	pointer-events: auto;
-	transition: opacity 260ms cubic-bezier(.2, .72, .3, 1), visibility 0s;
+	transition: opacity 400ms cubic-bezier(.2, .72, .3, 1), visibility 0s;
 }
 
 .ms-menu-panel {
 	visibility: hidden;
 	opacity: 0;
 	pointer-events: none;
-	/* Closed: 6% small and 10px up, which is toward the pill it came from, so
+	/* Closed: 10% small and 16px up, which is toward the pill it came from, so
 	   the first frame of the opening is already the card's own direction of
 	   travel. The scale's origin is the toggle's centre, written by NavBar. */
 	transform-origin: var(--ms-menu-origin-x, 50%) top;
-	transform: translate3d(0, -10px, 0) scale(.94);
+	transform: translate3d(0, -16px, 0) scale(.9);
 	transition:
-		opacity 140ms cubic-bezier(.4, 0, .8, .6),
-		transform 180ms cubic-bezier(.4, 0, .9, .5),
-		visibility 0s linear 180ms;
+		opacity 160ms cubic-bezier(.4, 0, .8, .6),
+		transform 220ms cubic-bezier(.4, 0, .9, .5),
+		visibility 0s linear 220ms;
 	will-change: transform, opacity;
 }
 
@@ -1391,8 +1391,8 @@ body {
 	pointer-events: auto;
 	transform: translate3d(0, 0, 0) scale(1);
 	transition:
-		opacity 200ms cubic-bezier(.2, .72, .3, 1),
-		transform 320ms cubic-bezier(.16, .84, .24, 1),
+		opacity 300ms cubic-bezier(.2, .72, .3, 1),
+		transform 520ms cubic-bezier(.24, .66, .24, 1),
 		visibility 0s;
 }
 
@@ -1419,19 +1419,28 @@ body {
 
 .ms-menu-panel[data-open="true"] > :not(.nav-marker):not(.nav-marker-ghost) {
 	opacity: 1;
-	transition: opacity 180ms cubic-bezier(.2, .72, .3, 1) 40ms;
+	transition: opacity 260ms cubic-bezier(.2, .72, .3, 1) 120ms;
 }
 
 /* Each row starts a beat after the one above it and travels 14px, so the six
    read as one gesture instead of six. --ms-row-delay is the only thing that
    differs between them, and it is set on the open state only: the way out has
    no stagger at all. */
+.ms-menu-rows {
+	/* A row in flight is a transformed box, and a transformed box below its
+	   place grows the scroll area of the element that scrolls it: that is what
+	   put a scrollbar inside the card for the length of the opening. Clipping
+	   here keeps the flight out of that calculation. The rows paint nothing but
+	   their own text, and the text never reaches the edge the clip cuts at. */
+	overflow: clip;
+}
+
 .ms-menu-rows > a {
 	opacity: 0;
-	transform: translate3d(0, 14px, 0);
+	transform: translate3d(0, 22px, 0);
 	transition:
-		opacity 120ms cubic-bezier(.4, 0, .8, .6),
-		transform 120ms cubic-bezier(.4, 0, .9, .5),
+		opacity 140ms cubic-bezier(.4, 0, .8, .6),
+		transform 160ms cubic-bezier(.4, 0, .9, .5),
 		color 200ms ease;
 }
 
@@ -1439,17 +1448,17 @@ body {
 	opacity: 1;
 	transform: translate3d(0, 0, 0);
 	transition:
-		opacity 240ms cubic-bezier(.2, .72, .3, 1) var(--ms-row-delay, 0ms),
-		transform 300ms cubic-bezier(.16, .84, .24, 1) var(--ms-row-delay, 0ms),
+		opacity 300ms cubic-bezier(.2, .72, .3, 1) var(--ms-row-delay, 0ms),
+		transform 380ms cubic-bezier(.24, .66, .24, 1) var(--ms-row-delay, 0ms),
 		color 200ms ease;
 }
 
 .ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="0"] { --ms-row-delay: 0ms; }
-.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="1"] { --ms-row-delay: 24ms; }
-.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="2"] { --ms-row-delay: 48ms; }
-.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="3"] { --ms-row-delay: 72ms; }
-.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="4"] { --ms-row-delay: 96ms; }
-.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="5"] { --ms-row-delay: 120ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="1"] { --ms-row-delay: 32ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="2"] { --ms-row-delay: 64ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="3"] { --ms-row-delay: 96ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="4"] { --ms-row-delay: 128ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="5"] { --ms-row-delay: 160ms; }
 
 /* The box that marks the current row lands with the rows rather than before
    them: it is inside the card, so it would otherwise be the only thing at
@@ -1463,7 +1472,7 @@ body {
 .ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker,
 .ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker-ghost {
 	opacity: 1;
-	transition: opacity 160ms cubic-bezier(.2, .72, .3, 1) 90ms;
+	transition: opacity 220ms cubic-bezier(.2, .72, .3, 1) 100ms;
 }
 
 /* The control says what it is rather than swapping one icon for another: the
@@ -1472,7 +1481,7 @@ body {
    object changing instead of a cut. The overshoot is a little under 5% of the
    quarter turn, which is enough to feel and not enough to look loose. */
 [aria-expanded="true"] > .ms-menu-toggle path {
-	transition: transform 300ms cubic-bezier(.34, 1.4, .64, 1), opacity 140ms ease-out;
+	transition: transform 340ms cubic-bezier(.34, 1.4, .64, 1), opacity 140ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1484,6 +1493,48 @@ body {
 	.ms-menu-rows > .nav-marker, .ms-menu-rows > .nav-marker-ghost,
 	.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker,
 	.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker-ghost {
+		transition: none !important;
+	}
+}
+
+/* --- The go-up control: how it arrives and how it leaves ----------------
+
+   It belongs to the page below the hero: it is not on screen in the hero at
+   all, and from the Skills section down it stays there to the foot of the
+   page, contact included. Arriving is a lift from below its own corner and a
+   fade, half a second long, so it comes up out of the page instead of
+   blinking on; leaving drops it back the way it came and is quicker, because
+   a control on its way out should not keep the reader waiting. Transform and
+   opacity only, so no frame of either re-lays-out the page. */
+.ms-to-top {
+	transform: translate3d(0, 36px, 0) scale(.92);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 200ms cubic-bezier(.4, 0, .8, .6),
+		transform 240ms cubic-bezier(.4, 0, .9, .5),
+		border-color 200ms ease;
+}
+
+.ms-to-top[data-visible="true"] {
+	transform: translate3d(0, 0, 0) scale(1);
+	opacity: 1;
+	pointer-events: auto;
+	/* The lift leads and the fade follows a beat behind it, on a curve that
+	   spends its first third gathering rather than arriving: a control that is
+	   most of the way there before the reader has looked reads as a pop. */
+	transition:
+		opacity 320ms cubic-bezier(.2, .72, .3, 1) 60ms,
+		transform 480ms cubic-bezier(.32, .06, .26, 1),
+		border-color 200ms ease;
+}
+
+.ms-to-top[data-visible="true"]:active {
+	transform: translate3d(0, 0, 0) scale(.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ms-to-top, .ms-to-top[data-visible="true"] {
 		transition: none !important;
 	}
 }
