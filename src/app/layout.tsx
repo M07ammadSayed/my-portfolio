@@ -1,5 +1,13 @@
 import { serializeJsonLd } from "@/lib/structured-data";
-import { TWITTER_HANDLE } from "@/lib/site-metadata";
+import {
+	CONTENT_UPDATED,
+	NAME_ALTERNATES,
+	OG_CARD_ALT,
+	OG_CARD_PATH,
+	PORTRAIT_URL,
+	PROFILES,
+	TWITTER_HANDLE,
+} from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -23,11 +31,28 @@ const jetbrainsMono = JetBrains_Mono({
 // meta, the Open Graph card and the Twitter card. Keep the three in step by
 // reading DESCRIPTION, never by editing a copy of it.
 const DESCRIPTION =
-	"Application Security Engineer working on API security across containerized and cloud-native environments. Secure code review and hardening of Node.js apps.";
+	"Muhammad Sayyid is an application security engineer in Egypt working on API security across containerized and cloud-native environments, with secure code review of Node.js and Java applications.";
 
 export const metadata: Metadata = {
 	title: "Muhammad Sayyid | Application Security Engineer",
 	description: DESCRIPTION,
+	// The page says who wrote it, and the crawler is told it may show the
+	// full snippet and a large preview: a profile page is the one kind of
+	// page where the whole paragraph is the answer.
+	authors: [{ name: "Muhammad Sayyid", url: "https://www.muhammadsayyid.com" }],
+	creator: "Muhammad Sayyid",
+	publisher: "Muhammad Sayyid",
+	robots: {
+		index: true,
+		follow: true,
+		googleBot: {
+			index: true,
+			follow: true,
+			"max-image-preview": "large",
+			"max-snippet": -1,
+			"max-video-preview": -1,
+		},
+	},
 	applicationName: "Muhammad Sayyid",
 	keywords: [
 		"Application Security Engineer",
@@ -47,13 +72,16 @@ export const metadata: Metadata = {
 		url: "https://www.muhammadsayyid.com/",
 		siteName: "Muhammad Sayyid",
 		type: "website",
+		// The home page is about a person, so its card is his face and his
+		// name. The SEC-02 page keeps the annotated test, because that page is
+		// about the test.
 		images: [
 			{
-				url: "/og-image.png",
-				type: "image/png",
+				url: OG_CARD_PATH,
+				type: "image/jpeg",
 				width: 1200,
 				height: 630,
-				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+				alt: OG_CARD_ALT,
 			},
 		],
 		locale: "en_US",
@@ -64,8 +92,8 @@ export const metadata: Metadata = {
 		description: DESCRIPTION,
 		images: [
 			{
-				url: "/og-image.png",
-				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+				url: OG_CARD_PATH,
+				alt: OG_CARD_ALT,
 			},
 		],
 		site: TWITTER_HANDLE,
@@ -111,6 +139,9 @@ export default function RootLayout({
 				"@id": "https://www.muhammadsayyid.com/#website",
 				url: "https://www.muhammadsayyid.com",
 				name: "Muhammad Sayyid",
+				description:
+					"The portfolio of Muhammad Sayyid, an application security engineer: findings from code review and penetration testing, and the projects behind them.",
+				inLanguage: "en",
 				publisher: {
 					"@id": "https://www.muhammadsayyid.com/#person",
 				},
@@ -119,6 +150,8 @@ export default function RootLayout({
 				"@type": "ProfilePage",
 				"@id": "https://www.muhammadsayyid.com/#profile",
 				url: "https://www.muhammadsayyid.com",
+				inLanguage: "en",
+				dateModified: CONTENT_UPDATED,
 				mainEntity: {
 					"@id": "https://www.muhammadsayyid.com/#person",
 				},
@@ -127,34 +160,22 @@ export default function RootLayout({
 				"@type": "Person",
 				"@id": "https://www.muhammadsayyid.com/#person",
 				name: "Muhammad Sayyid",
+				givenName: "Muhammad",
+				familyName: "Sayyid",
+				additionalName: "Ahmad",
 				// Every spelling of the name a person might search, so a search on
 				// any of them lands on the same entity. The Latin variants cover the
 				// transliterations an Egyptian name gets (Muhammad/Mohammed/Mohamed,
 				// Sayyid/Sayed), the two- and three-part forms, the full four-part
 				// name, and the Arabic. The handle is how the work is published.
-				alternateName: [
-					"Muhammad Sayyid",
-					"Mohammed Sayyid",
-					"Mohamed Sayyid",
-					"Muhammad Sayed",
-					"Mohammed Sayed",
-					"Mohamed Sayed",
-					"Muhammad Sayyid Ahmed",
-					"Mohammed Sayyid Ahmed",
-					"Mohamed Sayed Ahmed",
-					"Muhammad Sayyid Ahmed Ahmed Mohamed",
-					"Mohammed Sayed Ahmed Ahmed Mohamed",
-					"محمد سيد أحمد",
-					"M07ammadSayed",
-				],
+				alternateName: NAME_ALTERNATES,
 				url: "https://www.muhammadsayyid.com",
 				jobTitle: "Application Security Engineer",
-				sameAs: [
-					"https://github.com/M07ammadSayed",
-					"https://www.linkedin.com/in/muhammad-sayyid/",
-					"https://x.com/M07ammad_Sayed",
-					"https://khamsat.com/user/mohammad_sayed",
-				],
+				knowsLanguage: ["ar", "en"],
+				// Absolute, and square: this is the picture a knowledge panel or a
+				// rich result reaches for when it shows a person.
+				image: PORTRAIT_URL,
+				sameAs: PROFILES,
 				description:
 					"Application Security Engineer working on API security across containerized and cloud-native environments. Experienced in secure code review and hardening of Node.js applications.",
 				knowsAbout: [

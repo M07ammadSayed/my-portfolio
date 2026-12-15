@@ -39,26 +39,26 @@ export default function Hero() {
 					    are exactly what they were. */}
 					<div className="contents lg:block lg:min-w-0">
 						<DrawIn now className="relative order-1 min-w-0">
-							<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
+							{/* The heading is his name now.
+							    It used to be an h1 that only said what the figure secures, so the
+							    one phrase a search for him should match sat outside the heading, and
+							    the rotating word pulled four different titles into it. The name is
+							    the page's subject, so the name is the h1. The line under it is a
+							    paragraph that looks exactly as it did, and stays out of the
+							    accessibility tree because its middle word changes on its own clock. */}
+							<h1 className="mono m-0 text-[11px] font-normal uppercase leading-[1.6] tracking-[0.2em] text-[var(--ink-3)]">
 								Muhammad Sayyid · Application Security Engineer
-							</p>
-
-							{/* The heading's name is fixed text, so a screen reader hears the
-							    same words on every frame of the rotation and never hears the
-							    word mid-turn. What the eye follows is decoration and stays out
-							    of the accessibility tree. */}
-							<h1
-								aria-label="Securing applications"
+							</h1>
+							<p
+								aria-hidden="true"
 								className="mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
 							>
-								<span aria-hidden="true">
-									Securing
-									<br />
-									<DigitalTitle />
-									<br />
-									Applications
-								</span>
-							</h1>
+								Securing{" "}
+								<br />
+								<DigitalTitle />{" "}
+								<br />
+								Applications
+							</p>
 
 							{/* A phone's screen has no room for a caption beside the
 							    figure, so the line he is speaking is printed here,

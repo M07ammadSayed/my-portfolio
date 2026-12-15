@@ -476,8 +476,12 @@ export type ConsoleBeat = {
 export type WalkthroughSpec = {
 	/** Used for the panel ids and the way to a page of its own. */
 	slug: string;
-	/** The line above the headline, e.g. `SEC-02 · walkthrough`. */
+	/** The line above the headline, e.g. `SEC-02 · Broken object-level
+	    authorization`. */
 	id: string;
+	/** The class of defect, printed after the id: the words a reader would
+	    search for it by. Falls back to "walkthrough" when a spec has none. */
+	name?: string;
 	title: string;
 	lede: string;
 	honesty: string;
@@ -496,6 +500,7 @@ function specFromFinding(finding: Finding): WalkthroughSpec {
 	return {
 		slug: finding.slug,
 		id: finding.id,
+		name: finding.name,
 		title: finding.title,
 		lede: finding.lede,
 		honesty: finding.honesty,
@@ -1039,7 +1044,7 @@ export default function FindingWalkthrough({
 			</noscript>
 
 			<div className="walk-head max-w-3xl">
-				<p className="label">{spec.id} · walkthrough</p>
+				<p className="label">{spec.id} · {spec.name ?? "walkthrough"}</p>
 				<Heading
 					id="finding-title"
 					className="mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]"

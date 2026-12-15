@@ -82,8 +82,14 @@ export default function Footer() {
 			</div>
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
+				{/* His name as his family writes it, once, in the one place a
+				    bilingual page puts it. Letter-spacing is reset inside it:
+				    tracking breaks the joins in Arabic script. */}
 				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
-					© {new Date().getFullYear()} Muhammad Sayyid
+					© {new Date().getFullYear()} Muhammad Sayyid{" "}
+					<span lang="ar" dir="rtl" className="tracking-normal">
+						محمد سيد أحمد
+					</span>
 				</p>
 				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
 					Next.js · deployed on Vercel

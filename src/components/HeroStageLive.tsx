@@ -120,21 +120,26 @@ export default function HeroStageLive() {
 
 				<div className="hero-beats">
 					<div className="hero-beat" data-on={beat === 0 ? "true" : "false"}>
-						<p className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--ink-3)]">
+						{/* The heading is his name now.
+						    It used to be an h1 that only said what the figure secures, so the
+						    one phrase a search for him should match sat outside the heading, and
+						    the rotating word pulled four different titles into it. The name is
+						    the page's subject, so the name is the h1. The line under it is a
+						    paragraph that looks exactly as it did, and stays out of the
+						    accessibility tree because its middle word changes on its own clock. */}
+						<h1 className="mono m-0 text-[11px] font-normal uppercase leading-[1.6] tracking-[0.2em] text-[var(--ink-3)]">
 							Muhammad Sayyid · Application Security Engineer
-						</p>
-						<h1
-							aria-label="Securing applications"
+						</h1>
+						<p
+							aria-hidden="true"
 							className="mt-5 text-[clamp(1.75rem,3.4vw,2.9rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--ink)]"
 						>
-							<span aria-hidden="true">
-								Securing
-								<br />
-								<DigitalTitle />
-								<br />
-								Applications
-							</span>
-						</h1>
+							Securing{" "}
+							<br />
+							<DigitalTitle />{" "}
+							<br />
+							Applications
+						</p>
 					</div>
 
 					<div className="hero-beat" data-on={beat === 1 ? "true" : "false"}>

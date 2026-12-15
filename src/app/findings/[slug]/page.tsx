@@ -1,5 +1,5 @@
 import { breadcrumbList, serializeJsonLd } from "@/lib/structured-data";
-import { TWITTER_HANDLE } from "@/lib/site-metadata";
+import { OG_CARD_ALT, OG_CARD_PATH, TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,12 +37,15 @@ export async function generateMetadata({
 	const finding = bySlug(slug);
 	if (!finding) return {};
 
-	const title = `${finding.id}: ${finding.name} | Muhammad Sayyid`;
+	// The class of defect leads: it is the phrase the page can actually be
+	// found by, and the id is the site's own handle for it.
+	const title = `${finding.name} (${finding.id}) | Muhammad Sayyid`;
 	const url = `${BASE}/findings/${finding.slug}`;
 
 	return {
 		title,
 		description: finding.summary,
+		authors: [{ name: "Muhammad Sayyid", url: BASE }],
 		alternates: { canonical: url },
 		openGraph: {
 			title,
@@ -50,29 +53,42 @@ export async function generateMetadata({
 			url,
 			siteName: "Muhammad Sayyid",
 			type: "article",
-			// The site's card shows the SEC-02 test, so only that finding may
-			// carry it. A later finding without a card of its own shows none
-			// rather than someone else's code.
-			...(finding.id === exhibit.finding.id
-				? {
-						images: [
-							{
-								url: "/og-image.png",
-								type: "image/png",
-								width: 1200,
-								height: 630,
-								alt: `${finding.id}: ${finding.name}, the marked assertion from the regression test.`,
-							},
-						],
-					}
-				: {}),
+			// The test card belongs to the finding it quotes, so only SEC-02
+			// carries it. Every other write-up unfurls with the portrait card
+			// rather than with no image at all, which is what it used to do.
+			images: [
+				finding.id === exhibit.finding.id
+					? {
+							url: "/og-image.png",
+							type: "image/png",
+							width: 1200,
+							height: 630,
+							alt: `${finding.id}: ${finding.name}, the marked assertion from the regression test.`,
+						}
+					: {
+							url: OG_CARD_PATH,
+							type: "image/jpeg",
+							width: 1200,
+							height: 630,
+							alt: OG_CARD_ALT,
+						},
+			],
 		},
 		twitter: {
 			site: TWITTER_HANDLE,
 			creator: TWITTER_HANDLE,
-			card: finding.id === exhibit.finding.id ? "summary_large_image" : "summary",
+			card: "summary_large_image",
 			title,
 			description: finding.summary,
+			images: [
+				{
+					url: finding.id === exhibit.finding.id ? "/og-image.png" : OG_CARD_PATH,
+					alt:
+						finding.id === exhibit.finding.id
+							? `${finding.id}: ${finding.name}, the marked assertion from the regression test.`
+							: OG_CARD_ALT,
+				},
+			],
 		},
 	};
 }
@@ -173,6 +189,21 @@ export default async function FindingPage({ params }: PageProps) {
 			{finding.slug === featured.slug ? <AttackerConsole /> : null}
 
 			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
+				{/* The way back to the person, in the words a reader would use for
+				    him. A write-up that only links to the other write-ups is a dead
+				    end for anyone who arrived from a search for the defect. */}
+				<p className="max-w-3xl text-[12.5px] leading-[1.7] text-[var(--ink-3)]">
+					Written by{" "}
+					<Link
+						href="/"
+						className="text-[var(--ink-2)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
+					>
+						Muhammad Sayyid
+					</Link>
+					, an application security engineer working on API security and secure
+					code review. The projects behind these findings are on the home page.
+				</p>
+
 				<Link
 					href="/findings"
 					className="mono group inline-flex items-center gap-2 text-[11px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"

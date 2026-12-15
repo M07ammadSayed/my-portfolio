@@ -1,5 +1,5 @@
 import { breadcrumbList, serializeJsonLd } from "@/lib/structured-data";
-import { TWITTER_HANDLE } from "@/lib/site-metadata";
+import { OG_CARD_ALT, OG_CARD_PATH, TWITTER_HANDLE } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageManager from "@/components/PageManager";
@@ -13,13 +13,13 @@ import { allFindings } from "@/data/walkthroughs";
 
 const BASE = "https://www.muhammadsayyid.com";
 
-const TITLE = "Findings | Muhammad Sayyid";
+const TITLE = "Security Findings: API & Code Review Write-ups | Muhammad Sayyid";
 const breadcrumbs = breadcrumbList([
 	{ name: "Home", path: "/" },
 	{ name: "Findings", path: "/findings" },
 ]);
 const DESCRIPTION =
-	"Security findings from code review and penetration testing, written up in full: the request, the check that was missing, the fix, and the test that holds it.";
+	"Code review and penetration test findings written up in full: the request, the missing check, the fix, and the test that holds it. By Muhammad Sayyid.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -33,11 +33,11 @@ export const metadata: Metadata = {
 		type: "website",
 		images: [
 			{
-				url: "/og-image.png",
-				type: "image/png",
+				url: OG_CARD_PATH,
+				type: "image/jpeg",
 				width: 1200,
 				height: 630,
-				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+				alt: OG_CARD_ALT,
 			},
 		],
 	},
@@ -49,8 +49,8 @@ export const metadata: Metadata = {
 		description: DESCRIPTION,
 		images: [
 			{
-				url: "/og-image.png",
-				alt: "Muhammad Sayyid, Application Security Engineer: an annotated DVBank test with the failing assertion marked.",
+				url: OG_CARD_PATH,
+				alt: OG_CARD_ALT,
 			},
 		],
 	},
@@ -80,8 +80,11 @@ export default function FindingsIndex() {
 
 				<p className="label mt-10">Findings</p>
 				<h1 className="mt-3 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
-					{allFindings.length} of {counts.closed}, written up in full.
+					Security findings, written up in full.
 				</h1>
+				<p className="mono mt-3 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+					{allFindings.length} of {counts.closed} closed findings have a page
+				</p>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
 					Each of these is a review of code I did not write. The write-up is
 					the whole story of the finding: the request that carried it, the check
@@ -89,6 +92,18 @@ export default function FindingsIndex() {
 					{unwritten > 0
 						? `The other ${unwritten} were closed in the review that blocked the merge. They have no write-up yet, so they are listed below with the surface, the rating and the commit that closed each one.`
 						: "All of them are here."}
+				</p>
+
+				<p className="mt-4 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+					All of it is my own work:{" "}
+					<Link
+						href="/"
+						className="text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
+					>
+						Muhammad Sayyid
+					</Link>
+					, an application security engineer working on API security and secure
+					code review.
 				</p>
 
 				<div
