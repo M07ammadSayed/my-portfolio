@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { allFindings } from "@/data/walkthroughs";
 
-const BASE = "https://muhammadsayyid.vercel.app";
+const BASE = "https://www.muhammadsayyid.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
 	return [

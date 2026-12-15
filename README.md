@@ -1,6 +1,6 @@
 # Muhammad Sayyid — portfolio
 
-The site at **[muhammadsayyid.vercel.app](https://muhammadsayyid.vercel.app)**: an application security
+The site at **[www.muhammadsayyid.com](https://www.muhammadsayyid.com)**: an application security
 engineer's portfolio built as a reading surface, not a brochure. The claim it has to support is
 "this person reads code carefully", so the page is built the same way: every number it prints is
 measured by the build that ships it, and every finding it lists can be checked against the

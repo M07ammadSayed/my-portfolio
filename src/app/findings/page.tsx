@@ -11,7 +11,7 @@ import ClosedFindings from "@/components/ClosedFindings";
 import counts from "@/data/findings";
 import { allFindings } from "@/data/walkthroughs";
 
-const BASE = "https://muhammadsayyid.vercel.app";
+const BASE = "https://www.muhammadsayyid.com";
 
 const TITLE = "Findings | Muhammad Sayyid";
 const breadcrumbs = breadcrumbList([

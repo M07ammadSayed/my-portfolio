@@ -14,7 +14,7 @@ import AttackerConsole from "@/components/AttackerConsole";
 import { exhibit } from "@/data/exhibit";
 import { allFindings, bySlug, featured, isWriteUp } from "@/data/walkthroughs";
 
-const BASE = "https://muhammadsayyid.vercel.app";
+const BASE = "https://www.muhammadsayyid.com";
 
 /**
  * One finding's permanent page.

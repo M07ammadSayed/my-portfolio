@@ -1,4 +1,4 @@
-const SITE_URL = "https://muhammadsayyid.vercel.app";
+const SITE_URL = "https://www.muhammadsayyid.com";
 
 export function breadcrumbList(items: ReadonlyArray<{ name: string; path: string }>) {
 	return {

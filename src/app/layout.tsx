@@ -40,11 +40,11 @@ export const metadata: Metadata = {
 		"Node.js security",
 		"DevSecOps",
 	],
-	metadataBase: new URL("https://muhammadsayyid.vercel.app"),
+	metadataBase: new URL("https://www.muhammadsayyid.com"),
 	openGraph: {
 		title: "Muhammad Sayyid | Application Security Engineer",
 		description: DESCRIPTION,
-		url: "https://muhammadsayyid.vercel.app/",
+		url: "https://www.muhammadsayyid.com/",
 		siteName: "Muhammad Sayyid",
 		type: "website",
 		images: [
@@ -71,7 +71,7 @@ export const metadata: Metadata = {
 		site: TWITTER_HANDLE,
 		creator: TWITTER_HANDLE,
 	},
-	alternates: { canonical: "https://muhammadsayyid.vercel.app" },
+	alternates: { canonical: "https://www.muhammadsayyid.com" },
 	icons: {
 		icon: [
 			{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
@@ -108,24 +108,24 @@ export default function RootLayout({
 		"@graph": [
 			{
 				"@type": "WebSite",
-				"@id": "https://muhammadsayyid.vercel.app/#website",
-				url: "https://muhammadsayyid.vercel.app",
+				"@id": "https://www.muhammadsayyid.com/#website",
+				url: "https://www.muhammadsayyid.com",
 				name: "Muhammad Sayyid",
 				publisher: {
-					"@id": "https://muhammadsayyid.vercel.app/#person",
+					"@id": "https://www.muhammadsayyid.com/#person",
 				},
 			},
 			{
 				"@type": "ProfilePage",
-				"@id": "https://muhammadsayyid.vercel.app/#profile",
-				url: "https://muhammadsayyid.vercel.app",
+				"@id": "https://www.muhammadsayyid.com/#profile",
+				url: "https://www.muhammadsayyid.com",
 				mainEntity: {
-					"@id": "https://muhammadsayyid.vercel.app/#person",
+					"@id": "https://www.muhammadsayyid.com/#person",
 				},
 			},
 			{
 				"@type": "Person",
-				"@id": "https://muhammadsayyid.vercel.app/#person",
+				"@id": "https://www.muhammadsayyid.com/#person",
 				name: "Muhammad Sayyid",
 				// Every spelling of the name a person might search, so a search on
 				// any of them lands on the same entity. The Latin variants cover the
@@ -147,7 +147,7 @@ export default function RootLayout({
 					"محمد سيد أحمد",
 					"M07ammadSayed",
 				],
-				url: "https://muhammadsayyid.vercel.app",
+				url: "https://www.muhammadsayyid.com",
 				jobTitle: "Application Security Engineer",
 				sameAs: [
 					"https://github.com/M07ammadSayed",
