@@ -1,4 +1,4 @@
-const SITE_URL = "https://www.muhammadsayyid.com";
+import { SITE_URL } from "@/lib/site-metadata";
 
 export function breadcrumbList(items: ReadonlyArray<{ name: string; path: string }>) {
 	return {

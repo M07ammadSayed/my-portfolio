@@ -213,6 +213,7 @@ export default function DepiConsole({ finding }: { finding: WriteUp }) {
 	const spec: WalkthroughSpec = {
 		slug: finding.slug,
 		id: finding.id,
+		name: finding.name,
 		title: finding.title,
 		lede: finding.lede,
 		honesty: finding.honesty,
