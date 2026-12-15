@@ -3,7 +3,6 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Github, Linkedin } from "lucide-react";
-import { createPortal } from "react-dom";
 import SocialLink from "./SocialLink";
 
 const NAV_ITEMS = [
@@ -17,6 +16,9 @@ const NAV_ITEMS = [
 
 /** The id is the anchor; the label is what a reader sees. */
 const NAV_LABELS: Record<string, string> = { finding: "Findings" };
+
+/** The phone's menu gives the same address as the footer, subject and all. */
+const MAILTO = "mailto:contact@muhammadsayyid.com?subject=Contact%20from%20Portfolio";
 
 // Where a nav jump parks a section's top, and the reading line the active
 // item is measured against. The line has to sit below the jump offset, or a
@@ -66,6 +68,19 @@ function measure(el: HTMLElement): MarkerRect {
 	};
 }
 
+/**
+ * The same box, in layout numbers instead of painted ones.
+ *
+ * The panel is scaled and its rows travel while it opens, and
+ * getBoundingClientRect reports where a box is drawn: measured mid-gesture it
+ * would hand back a box a few percent too small, sitting where the row was
+ * passing rather than where it lands. offset* are the layout values, so the
+ * box is the row's own box whatever the frame is doing.
+ */
+function measureInFlow(el: HTMLElement): MarkerRect {
+	return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+}
+
 const sameRect = (a: MarkerRect | null, b: MarkerRect | null) =>
 	a === b ||
 	(a !== null &&
@@ -92,6 +107,7 @@ function useMarker(
 	itemRefs: React.RefObject<(HTMLElement | null)[]>,
 	index: number,
 	enabled: boolean,
+	measureItem: (el: HTMLElement) => MarkerRect = measure,
 ) {
 	const [rect, setRect] = useState<MarkerRect | null>(null);
 	const [move, setMove] = useState(0);
@@ -104,7 +120,7 @@ function useMarker(
 	// after the first paint. A measurement is a few reads on a small subtree.
 	useLayoutEffect(() => {
 		const el = enabled ? itemRefs.current[index] : null;
-		const next: MarkerRect | null = el ? measure(el) : null;
+		const next: MarkerRect | null = el ? measureItem(el) : null;
 		if (!sameRect(lastRect.current, next)) {
 			lastRect.current = next;
 			setRect(next);
@@ -222,7 +238,7 @@ export default function NavBar() {
 	// movement to show there: the box is simply in place on the item that is
 	// current when the panel opens. Animating it from wherever it last sat
 	// would be movement with nothing to connect it to.
-	const panelMarker = useMarker(panelItems, activeIndex, marked);
+	const panelMarker = useMarker(panelItems, activeIndex, marked, measureInFlow);
 
 	useEffect(() => {
 		setMounted(true);
@@ -236,6 +252,31 @@ export default function NavBar() {
 			document.body.style.overflow = saved;
 		};
 	}, [isMobileMenuOpen]);
+
+	// The card grows out of the control that opened it, so the point it scales
+	// from is that control's own centre and not the middle of the card. It is
+	// written as a distance from the card's left edge because the two are
+	// different widths and neither is the viewport: the toggle's box comes from
+	// the page, the card's left edge from the centring rule the stylesheet
+	// applies. offsetWidth is a layout number, so it holds while the card is
+	// mid-scale. It is measured while the menu is still shut as well as when it
+	// opens: the value has to be on the element before the opening commits,
+	// because measuring at that moment would flush the stylesheet with the card
+	// already open and start the scale from the middle instead.
+	useLayoutEffect(() => {
+		const panel = menuPanel.current;
+		const toggle = menuToggle.current;
+		if (!panel || !toggle) return;
+		const place = () => {
+			const box = toggle.getBoundingClientRect();
+			const left = (window.innerWidth - panel.offsetWidth) / 2;
+			const centre = box.left + box.width / 2 - left;
+			panel.style.setProperty("--ms-menu-origin-x", `${Math.round(centre)}px`);
+		};
+		place();
+		window.addEventListener("resize", place);
+		return () => window.removeEventListener("resize", place);
+	}, [isMobileMenuOpen, mounted]);
 
 	useEffect(() => {
 		if (!isMobileMenuOpen) return;
@@ -466,9 +507,16 @@ export default function NavBar() {
 						/>
 					</div>
 
+					{/* The control that opened the panel is the one that closes it, and
+					    it stays where it was: the same square, now an X and now on the
+					    accent, so the way out is the thing already under the thumb. */}
 					<button
 						type="button"
-						className="flex min-h-[44px] min-w-[44px] items-center justify-center p-2 text-[var(--ink)] md:hidden"
+						className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 transition-colors duration-200 md:hidden ${
+							isMobileMenuOpen
+								? "bg-[var(--accent-soft)] text-[var(--accent)]"
+								: "text-[var(--ink)]"
+						}`}
 						ref={menuToggle}
 						onClick={() => setIsMobileMenuOpen((open) => !open)}
 						aria-controls="mobile-nav-panel"
@@ -484,72 +532,106 @@ export default function NavBar() {
 				</div>
 			</nav>
 
-			{mounted &&
-				typeof document !== "undefined" &&
-				createPortal(
-					<>
-						<div
-							onClick={() => {
-								setIsMobileMenuOpen(false);
-								menuToggle.current?.focus();
-							}}
-							data-open={isMobileMenuOpen}
-							aria-hidden="true"
-							className="ms-menu-backdrop fixed inset-0 z-[9998] bg-[var(--ground)]/85 backdrop-blur-sm md:hidden"
-						/>
-						<div
-							id="mobile-nav-panel"
-							ref={menuPanel}
-							role="dialog"
-							aria-modal="true"
-							aria-label="Menu"
-							tabIndex={-1}
-							data-open={isMobileMenuOpen}
-							inert={!isMobileMenuOpen}
-							aria-hidden={!isMobileMenuOpen}
-							className="ms-menu-panel fixed top-[calc(6rem_+_env(safe-area-inset-top))] left-1/2 z-[9999] flex max-h-[calc(100dvh_-_7rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[90%] -translate-x-1/2 flex-col gap-0.5 overflow-y-auto overscroll-contain border border-[var(--hairline-2)] bg-[var(--panel)] p-3 md:hidden">
-							<NavMarker rect={panelMarker.rect} moving={panelMarker.moving} axis="y" motion="none" />
-							{NAV_ITEMS.map((item, index) => (
-								<a
-									key={item}
-									data-index={index}
-									ref={(el) => {
-										panelItems.current[index] = el;
-									}}
-									href={hrefFor(item)}
-									onClick={(e) => {
-										handleNavClick(e, item);
-										setIsMobileMenuOpen(false);
-										menuToggle.current?.focus({ preventScroll: true });
-									}}
-									aria-current={activeSection === item ? "true" : undefined}
-									className={`flex min-h-[44px] items-center justify-center p-3.5 text-center text-sm font-medium capitalize transition-colors duration-200 ${
-										activeSection === item
-											? "text-[var(--accent)]"
-											: "text-[var(--ink-2)] hover:text-[var(--ink)]"
-									}`}
-								>
-									{item}
-								</a>
-							))}
-							<div className="mt-2 flex justify-center gap-6 border-t border-[var(--hairline)] pt-3 pb-2">
+			{/* The backdrop and the panel stay in the page, next to the nav,
+			    rather than being portalled to <body>: the page shell isolates its
+			    own stacking context, so anything portalled out of it paints above
+			    the nav whatever z-index the nav carries, and the header would
+			    vanish under the backdrop with no way back. Here the three keep
+			    their ladder: nav 10001, panel 9999, backdrop 9998. */}
+			{mounted && (
+				<>
+					<div
+						onClick={() => {
+							setIsMobileMenuOpen(false);
+							menuToggle.current?.focus();
+						}}
+						data-open={isMobileMenuOpen}
+						aria-hidden="true"
+						className="ms-menu-backdrop fixed inset-0 z-[9998] bg-[var(--ground)]/90 backdrop-blur-md md:hidden"
+					/>
+					{/* The sheet hangs under the pill and keeps a margin on all four
+					    sides, so the header it belongs to is still on screen above it.
+					    Its own chrome is fixed at the top and the bottom; the rows take
+					    whatever height is left and are centred in it, which on a phone
+					    puts them at the reader's thumb rather than under the pill. */}
+					<div
+						id="mobile-nav-panel"
+						ref={menuPanel}
+						role="dialog"
+						aria-modal="true"
+						aria-label="Menu"
+						tabIndex={-1}
+						data-open={isMobileMenuOpen}
+						inert={!isMobileMenuOpen}
+						aria-hidden={!isMobileMenuOpen}
+						className="ms-menu-panel fixed left-1/2 z-[9999] flex w-[92%] -translate-x-1/2 flex-col overflow-hidden border border-[var(--hairline-2)] bg-[var(--panel)] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)] md:hidden"
+					>
+						<div className="flex shrink-0 items-center border-b border-[var(--hairline)] px-5 py-3.5">
+							<span className="label">Menu</span>
+						</div>
+
+						<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+							<div className="ms-menu-rows relative flex flex-col gap-1 px-3 py-3">
+								<NavMarker rect={panelMarker.rect} moving={panelMarker.moving} axis="y" motion="none" />
+								{NAV_ITEMS.map((item, index) => {
+									const current = activeSection === item;
+									return (
+										<a
+											key={item}
+											data-index={index}
+											ref={(el) => {
+												panelItems.current[index] = el;
+											}}
+											href={hrefFor(item)}
+											onClick={(e) => {
+												handleNavClick(e, item);
+												setIsMobileMenuOpen(false);
+												menuToggle.current?.focus({ preventScroll: true });
+											}}
+											aria-current={current ? "true" : undefined}
+											className={`flex min-h-[56px] items-center gap-4 rounded-[14px] px-4 py-3 transition-colors duration-200 ${
+												current
+													? "text-[var(--accent)]"
+													: "text-[var(--ink-2)] hover:text-[var(--ink)]"
+											}`}
+										>
+											<span aria-hidden="true" className="mono text-[11px] tabular-nums tracking-[0.14em] text-[var(--ink-3)]">
+												{String(index + 1).padStart(2, "0")}
+											</span>
+											<span className="text-[17px] font-medium capitalize tracking-[-0.01em]">
+												{NAV_LABELS[item] ?? item}
+											</span>
+										</a>
+									);
+								})}
+							</div>
+						</div>
+
+						<div className="shrink-0 border-t border-[var(--hairline)] px-5 pb-4 pt-3.5">
+							<a
+								href={MAILTO}
+								className="mono block text-center text-[11px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
+							>
+								contact@muhammadsayyid.com
+							</a>
+							<div className="mt-3 flex items-center justify-center gap-3">
 								<SocialLink
 									href="https://github.com/M07ammadSayed"
 									icon={Github}
 									label="Visit GitHub Profile"
-									aria-label="GitHub Profile"
+									large
 								/>
 								<SocialLink
 									href="https://www.linkedin.com/in/muhammad-sayyid/"
 									icon={Linkedin}
 									label="Visit LinkedIn Profile"
-									aria-label="LinkedIn Profile"
+									large
 								/>
 							</div>
 						</div>
-					</>,
-					document.body,
-				)}
+					</div>
+				</>
+			)}
 		</>
 	);
 }

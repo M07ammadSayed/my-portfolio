@@ -1332,53 +1332,158 @@ body {
 
 [aria-expanded="true"] > .ms-menu-toggle path:nth-child(2) {
 	opacity: 0;
+	transform: scaleX(0);
 }
 
 [aria-expanded="true"] > .ms-menu-toggle path:last-child {
 	transform: translateY(-6px) rotate(-45deg);
 }
 
-.ms-menu-backdrop, .ms-menu-panel {
+/* --- the phone's menu: opening and closing ----------------------------
+
+   One gesture in three parts that start together and land in order. The card
+   grows out of the toggle, the rows follow a beat apart so the eye reads a
+   list arriving rather than a slab appearing, and the page dims underneath
+   both. Only transform and opacity move, so no frame of it re-lays-out the
+   panel, and the numbers here are the measured ones rather than the intended
+   ones: each duration was timed in the browser on a 390x844 phone.
+
+   Closing is the same gesture backwards and shorter, with no stagger: the
+   rows leave as one piece. A dismiss that keeps the reader waiting reads as
+   the page not listening. */
+
+.ms-menu-backdrop {
 	visibility: hidden;
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity 120ms ease-in, visibility 0s linear 120ms;
+	/* Closing: 140ms out, then the element leaves the page. */
+	transition: opacity 140ms cubic-bezier(.4, 0, .8, .6), visibility 0s linear 140ms;
 }
 
-.ms-menu-backdrop[data-open="true"], .ms-menu-panel[data-open="true"] {
+/* The page dims in behind the card and takes a little longer doing it than it
+   takes to clear, so the card is always the fastest thing on screen. */
+.ms-menu-backdrop[data-open="true"] {
 	visibility: visible;
 	opacity: 1;
 	pointer-events: auto;
-	transition: opacity 180ms cubic-bezier(.2,.72,.3,1);
+	transition: opacity 260ms cubic-bezier(.2, .72, .3, 1), visibility 0s;
 }
 
 .ms-menu-panel {
-	border-radius: 18px;
+	visibility: hidden;
+	opacity: 0;
+	pointer-events: none;
+	/* Closed: 6% small and 10px up, which is toward the pill it came from, so
+	   the first frame of the opening is already the card's own direction of
+	   travel. The scale's origin is the toggle's centre, written by NavBar. */
+	transform-origin: var(--ms-menu-origin-x, 50%) top;
+	transform: translate3d(0, -10px, 0) scale(.94);
+	transition:
+		opacity 140ms cubic-bezier(.4, 0, .8, .6),
+		transform 180ms cubic-bezier(.4, 0, .9, .5),
+		visibility 0s linear 180ms;
+	will-change: transform, opacity;
 }
 
+.ms-menu-panel[data-open="true"] {
+	visibility: visible;
+	opacity: 1;
+	pointer-events: auto;
+	transform: translate3d(0, 0, 0) scale(1);
+	transition:
+		opacity 200ms cubic-bezier(.2, .72, .3, 1),
+		transform 320ms cubic-bezier(.16, .84, .24, 1),
+		visibility 0s;
+}
+
+/* The card hangs under the pill and is as tall as what is in it: the label
+   row, the six rows, the footer. A sheet stretched to the bottom of a tall
+   phone would be mostly empty, and empty space inside a card reads as content
+   that failed to load. It only stops growing at the bottom margin, and then
+   the rows scroll inside it. Offset and limit are one calculation, so they are
+   written together here rather than split across two utilities. */
+.ms-menu-panel {
+	top: calc(6rem + env(safe-area-inset-top));
+	max-height: calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	border-radius: 22px;
+}
+
+/* The sheet's own chrome and its rows arrive separately: the frame as one
+   piece, then the rows one after the other. The rows live inside the
+   scrolling body rather than being children of the panel, so each level is
+   named here. */
 .ms-menu-panel > :not(.nav-marker):not(.nav-marker-ghost) {
 	opacity: 0;
-	transition: opacity 85ms ease-in;
+	transition: opacity 120ms cubic-bezier(.4, 0, .8, .6);
 }
 
 .ms-menu-panel[data-open="true"] > :not(.nav-marker):not(.nav-marker-ghost) {
 	opacity: 1;
-	transition: opacity 125ms ease-out;
-	transition-delay: 42ms;
+	transition: opacity 180ms cubic-bezier(.2, .72, .3, 1) 40ms;
 }
 
-.ms-menu-panel[data-open="true"] > [data-index="0"] { transition-delay: 0ms; }
-.ms-menu-panel[data-open="true"] > [data-index="1"] { transition-delay: 7ms; }
-.ms-menu-panel[data-open="true"] > [data-index="2"] { transition-delay: 14ms; }
-.ms-menu-panel[data-open="true"] > [data-index="3"] { transition-delay: 21ms; }
-.ms-menu-panel[data-open="true"] > [data-index="4"] { transition-delay: 28ms; }
-.ms-menu-panel[data-open="true"] > [data-index="5"] { transition-delay: 35ms; }
+/* Each row starts a beat after the one above it and travels 14px, so the six
+   read as one gesture instead of six. --ms-row-delay is the only thing that
+   differs between them, and it is set on the open state only: the way out has
+   no stagger at all. */
+.ms-menu-rows > a {
+	opacity: 0;
+	transform: translate3d(0, 14px, 0);
+	transition:
+		opacity 120ms cubic-bezier(.4, 0, .8, .6),
+		transform 120ms cubic-bezier(.4, 0, .9, .5),
+		color 200ms ease;
+}
+
+.ms-menu-panel[data-open="true"] .ms-menu-rows > a {
+	opacity: 1;
+	transform: translate3d(0, 0, 0);
+	transition:
+		opacity 240ms cubic-bezier(.2, .72, .3, 1) var(--ms-row-delay, 0ms),
+		transform 300ms cubic-bezier(.16, .84, .24, 1) var(--ms-row-delay, 0ms),
+		color 200ms ease;
+}
+
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="0"] { --ms-row-delay: 0ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="1"] { --ms-row-delay: 24ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="2"] { --ms-row-delay: 48ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="3"] { --ms-row-delay: 72ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="4"] { --ms-row-delay: 96ms; }
+.ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="5"] { --ms-row-delay: 120ms; }
+
+/* The box that marks the current row lands with the rows rather than before
+   them: it is inside the card, so it would otherwise be the only thing at
+   full strength while the list was still arriving. */
+.ms-menu-rows > .nav-marker,
+.ms-menu-rows > .nav-marker-ghost {
+	opacity: 0;
+	transition: opacity 160ms cubic-bezier(.2, .72, .3, 1);
+}
+
+.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker,
+.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker-ghost {
+	opacity: 1;
+	transition: opacity 160ms cubic-bezier(.2, .72, .3, 1) 90ms;
+}
+
+/* The control says what it is rather than swapping one icon for another: the
+   two outer rules swing past their diagonals and settle back on them, and the
+   middle one collapses to nothing along its own length, so the eye follows one
+   object changing instead of a cut. The overshoot is a little under 5% of the
+   quarter turn, which is enough to feel and not enough to look loose. */
+[aria-expanded="true"] > .ms-menu-toggle path {
+	transition: transform 300ms cubic-bezier(.34, 1.4, .64, 1), opacity 140ms ease-out;
+}
 
 @media (prefers-reduced-motion: reduce) {
-	.ms-nav-pill, .ms-menu-toggle path,
+	.ms-nav-pill, .ms-menu-toggle path, [aria-expanded="true"] > .ms-menu-toggle path,
 	.ms-menu-backdrop, .ms-menu-panel,
 	.ms-menu-backdrop[data-open="true"], .ms-menu-panel[data-open="true"],
-	.ms-menu-panel > *, .ms-menu-panel[data-open="true"] > * {
+	.ms-menu-panel > *, .ms-menu-panel[data-open="true"] > *,
+	.ms-menu-rows > a, .ms-menu-panel[data-open="true"] .ms-menu-rows > a,
+	.ms-menu-rows > .nav-marker, .ms-menu-rows > .nav-marker-ghost,
+	.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker,
+	.ms-menu-panel[data-open="true"] .ms-menu-rows > .nav-marker-ghost {
 		transition: none !important;
 	}
 }
