@@ -85,7 +85,7 @@ export default function Hero() {
 
 							<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 								<a
-									href="/Muhammad_Sayyid_Resume.pdf?v=2"
+									href="/Muhammad_Sayyid_Resume.pdf?v=3"
 									download="Muhammad_Sayyid_Resume.pdf"
 									target="_blank"
 									rel="me noopener noreferrer"

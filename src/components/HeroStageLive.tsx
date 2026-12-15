@@ -152,7 +152,7 @@ export default function HeroStageLive() {
 						</p>
 						<div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
 							<a
-								href="/Muhammad_Sayyid_Resume.pdf?v=2"
+								href="/Muhammad_Sayyid_Resume.pdf?v=3"
 								download="Muhammad_Sayyid_Resume.pdf"
 								target="_blank"
 								rel="me noopener noreferrer"

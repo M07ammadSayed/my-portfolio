@@ -2,7 +2,7 @@
 import { Github, Linkedin, Mail, Phone, MessageCircle } from "lucide-react";
 import DrawIn from "./DrawIn";
 
-const EMAIL = "msayed.ms2005@gmail.com";
+const EMAIL = "contact@muhammadsayyid.com";
 const MAILTO = "mailto:" + EMAIL + "?subject=Contact%20from%20Portfolio";
 const PHONE = "+201068461815";
 const WHATSAPP = "https://wa.me/201068461815";
