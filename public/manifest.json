@@ -1,4 +1,4 @@
-{
+﻿{
 	"id": "muhammad-sayyid-portfolio",
 	"name": "Muhammad Sayyid | Application Security Engineer",
 	"short_name": "<0xMS />",
@@ -61,7 +61,7 @@
 		},
 		{
 			"src": "/screenshot-mobile.jpg",
-			"sizes": "1080x2262",
+			"sizes": "1080x2252",
 			"type": "image/jpeg",
 			"form_factor": "narrow",
 			"label": "Mobile View of Muhammad's Portfolio"
