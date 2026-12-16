@@ -232,13 +232,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   eyes keep their brightness; the tint comes from the attenuation
 			   and from the dark cavity the slab covers. */
 			color: 0xffffff,
-			roughness: 0.03,
+			roughness: 0.02,
 			metalness: 0,
 			transmission: 1,
-			thickness: 0.3,
-			ior: 1.52,
-			attenuationColor: new THREE.Color(0xffffff),
-			attenuationDistance: 4,
+			thickness: 0.34,
+			ior: 1.6,
+			/* A cool absorption over a short distance: the middle of the slab is
+			   nearly clear and the edges, where the light path through the glass
+			   is longest, pick up a teal cast. That is how thick glass reads, and
+			   it is what separates a real pane from a tinted surface. */
+			attenuationColor: new THREE.Color(0x8fb6b4),
+			attenuationDistance: 0.22,
 			clearcoat: 1,
 			clearcoatRoughness: 0.02,
 			envMapIntensity: 1.6,
@@ -277,29 +281,109 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[0.81, -0.5],
 			[0.69, -0.68],
 			[0.58, -0.82],
-			[0.46, -0.92],
-			[0.4, -0.99],
-			[0.34, -1.045],
-			[0.2, -1.08],
-			[0.0, -1.09],
+			/* The jaw turns under here rather than easing into a point: the
+			   controls bunch up so the surface has a real change of curvature
+			   where the form breaks, which is what reads as a jaw and not as a
+			   smooth egg. */
+			[0.5, -0.9],
+			[0.455, -0.945],
+			[0.435, -0.985],
+			[0.415, -1.015],
+			[0.36, -1.045],
+			[0.28, -1.062],
+			[0.18, -1.075],
+			[0.0, -1.085],
 		];
-		const head = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(headProfile, coarse ? 8 : 10), coarse ? 144 : 192),
-			shellMaterial,
+		const headGeometry = new THREE.LatheGeometry(
+			sampleProfile(headProfile, coarse ? 9 : 13),
+			coarse ? 144 : 192,
 		);
+		/* Contact occlusion, baked into the shell rather than painted over it.
+		   The visor is a box sitting on the face, so the shell around it is
+		   screened from the room: this darkens every vertex by how close it is
+		   to that box and by how far it faces away from the opening, and it does
+		   the same under the jaw where the head meets the neck. It is a distance
+		   bake, not a ray trace, and it costs nothing at runtime. */
+		(() => {
+			const pos = headGeometry.attributes.position as THREE.BufferAttribute;
+			const nrm = headGeometry.attributes.normal as THREE.BufferAttribute;
+			const colors = new Float32Array(pos.count);
+			const halfW = 0.7;
+			const halfH = 0.23;
+			for (let i = 0; i < pos.count; i += 1) {
+				const x = pos.getX(i);
+				const y = pos.getY(i);
+				const z = pos.getZ(i);
+				/* distance to the visor box footprint in the face plane */
+				const dx = Math.max(0, Math.abs(x) - halfW);
+				const dy = Math.max(0, Math.abs(y - 0.12) - halfH);
+				const dz = Math.max(0, 0.72 - z);
+				const d = Math.hypot(dx, dy, dz);
+				const facing = Math.max(0, 1 - Math.abs(nrm.getZ(i)) * 0.5);
+				const visorShade = Math.exp(-d * d / 0.02) * facing * 1.0;
+				/* under the jaw, where the head closes onto the neck */
+				const jawShade = y < -0.78 ? Math.min(0.5, (-0.78 - y) * 1.5) : 0;
+				const shade = Math.min(0.85, visorShade + jawShade);
+				colors[i] = Math.min(1, Math.max(0, shade));
+			}
+			/* One float per vertex, named for what it is: the cavity term. It is
+			   not a colour, and it never touches the diffuse term - that was
+			   measured as invisible on this material. */
+			headGeometry.setAttribute("aCavity", new THREE.BufferAttribute(colors, 1));
+		})();
+		/* Built from scratch with vertexColors in the constructor: a clone
+		   inherits the compiled program of the material it came from, and the
+		   colour attribute is then silently ignored. */
+		const headMaterial = new THREE.MeshPhysicalMaterial({
+			color: SHELL,
+			roughness: 1,
+			roughnessMap: shellRoughness,
+			metalness: 0.55,
+			clearcoat: 0.62,
+			clearcoatRoughness: 0.18,
+			envMapIntensity: 0.9,
+			sheen: 0.3,
+			sheenColor: new THREE.Color(0x9fb4cc),
+			sheenRoughness: 0.6,
+		});
+		/* The crevice drives the reflection, not the base colour. On a dark
+		   metal under a clearcoat the diffuse term is a sliver of the image, so
+		   a vertex colour that only multiplies diffuse is invisible. Here the
+		   same baked value pushes the roughness up where the shell is screened,
+		   which kills the reflection in the crevice - and it does the same to
+		   the clearcoat, because a matte base still catches a clearcoat
+		   highlight if that layer keeps its own roughness. */
+		headMaterial.onBeforeCompile = (shader) => {
+			shader.vertexShader = shader.vertexShader
+				.replace("#include <common>", "#include <common>\nattribute float aCavity;\nvarying float vCavity;")
+				.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCavity = aCavity;");
+			shader.fragmentShader = shader.fragmentShader
+				.replace("#include <common>", "#include <common>\nvarying float vCavity;");
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <roughnessmap_fragment>",
+				`#include <roughnessmap_fragment>
+				float cavity = clamp( vCavity, 0.0, 1.0 );
+				roughnessFactor = mix( roughnessFactor, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
+			);
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"material.clearcoatRoughness = clearcoatRoughness;",
+				`material.clearcoatRoughness = mix( clearcoatRoughness, 1.0, clamp( ( 1.0 - vColor.r ) * 1.6, 0.0, 1.0 ) );`,
+			);
+		};
+		const head = new THREE.Mesh(headGeometry, headMaterial);
 		head.scale.set(1, 1, 0.9);
 		head.castShadow = true;
 		head.receiveShadow = true;
 		headGroup.add(head);
 
 		/* --- the visor --- */
-		const band = new THREE.Mesh(new RoundedBoxGeometry(1.34, 0.4, 0.2, 8, 0.09), visorGlass);
+		const band = new THREE.Mesh(new RoundedBoxGeometry(1.34, 0.4, 0.2, 2, 0.06), visorGlass);
 		band.position.set(0, 0.12, 0.72);
 		band.castShadow = true;
 		headGroup.add(band);
 
 		/* A bezel around the band so the glass reads as recessed, not stuck on. */
-		const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.46, 0.16, 8, 0.07), trimMaterial);
+		const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.46, 0.16, 1, 0.016), trimMaterial);
 		bezel.position.set(0, 0.12, 0.68);
 		bezel.castShadow = true;
 		bezel.receiveShadow = true;
