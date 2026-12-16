@@ -66,7 +66,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   renders linear into a float target and nothing is applied twice. */
 		renderer.toneMapping = THREE.NoToneMapping;
 		renderer.shadowMap.enabled = true;
-		renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+		/* A soft shadow, not a hard-edged one: VSM blurs the map itself, so the
+		   head's shadow on the shoulders has a real penumbra instead of a
+		   stair-stepped edge. It costs a blur per shadow update, which is why the
+		   update is throttled further down. */
+		renderer.shadowMap.type = THREE.VSMShadowMap;
 		el.appendChild(renderer.domElement);
 		renderer.domElement.style.width = "100%";
 		renderer.domElement.style.height = "100%";
@@ -90,7 +94,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const key = new THREE.DirectionalLight(0xfff4e4, 1.15);
 		key.position.set(-3.4, 4.2, 3.6);
 		key.castShadow = true;
-		key.shadow.mapSize.set(1024, 1024);
+		key.shadow.mapSize.set(2048, 2048);
 		key.shadow.camera.left = -2.4;
 		key.shadow.camera.right = 2.4;
 		key.shadow.camera.top = 2.9;
@@ -99,9 +103,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		key.shadow.camera.far = 16;
 		key.shadow.bias = -0.0004;
 		key.shadow.normalBias = 0.02;
-		key.shadow.radius = 4;
-		/* The figure only turns a few degrees at a time, so the shadow map is
-		   re-rendered when the pose moves, not on every frame. */
+		key.shadow.radius = 7;
+		key.shadow.blurSamples = 8;
+		/* The figure moves every frame now - it breathes - so the map cannot be
+		   redrawn whenever the pose changes. It is redrawn a few times a second
+		   at most, and only when the pose has moved far enough to see. The
+		   shadow is soft, so one that is 150ms stale is invisible. */
 		key.shadow.autoUpdate = false;
 		key.shadow.needsUpdate = true;
 		scene.add(key);
@@ -127,6 +134,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const kick = new THREE.PointLight(0xffd9a0, 2.5, 12, 2);
 		kick.position.set(-2.4, -1.6, 2.2);
 		scene.add(kick);
+
+		/* One extra light, and no shadow: its job is the highlight. As the head
+		   turns, this reflection travels across the shell, which is the thing
+		   that sells the surface as a surface rather than a painted shape. */
+		const spec = new THREE.PointLight(0xfff2dc, 6, 14, 2);
+		spec.position.set(-1.3, 1.5, 3.4);
+		spec.castShadow = false;
+		scene.add(spec);
 
 		scene.add(new THREE.AmbientLight(0x2f3844, 0.3));
 
@@ -266,6 +281,20 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* --- details that stop it reading as a snowman --- */
 
 		/* side pods: the ears, with a thin amber ring */
+		/* The click reaction: one thin bar of light that crosses the visor and is
+		   gone. It stays hidden, and costs nothing, until it is used. */
+		const scanMaterial = new THREE.MeshBasicMaterial({
+			color: 0xffd9a0,
+			toneMapped: false,
+			transparent: true,
+			opacity: 0,
+			depthWrite: false,
+		});
+		const scan = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.045), scanMaterial);
+		scan.position.set(0, 0.12, 0.84);
+		scan.visible = false;
+		headGroup.add(scan);
+
 		for (const side of [-1, 1]) {
 			const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.1, 40), trimMaterial);
 			pod.rotation.z = Math.PI / 2;
@@ -509,12 +538,50 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* --- pointer --- */
 		const target = { x: 0, y: 0 };
 		const current = { x: 0, y: 0 };
+		const velocity = { x: 0, y: 0 };
 		const onMove = (event: PointerEvent) => {
 			const box = el.getBoundingClientRect();
 			target.x = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
 			target.y = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
 		};
 		window.addEventListener("pointermove", onMove, { passive: true });
+
+		/* A dead zone in the middle, then a smooth ramp out of it: the head sits
+		   still while the pointer is near the centre of the figure, and picks the
+		   movement up without a step where the zone ends. */
+		const DEAD = 0.16;
+		const shape = (v: number) => {
+			const a = Math.abs(v);
+			if (a <= DEAD) return 0;
+			const u = Math.min(1, (a - DEAD) / (1 - DEAD));
+			return Math.sign(v) * u * u * (3 - 2 * u);
+		};
+
+		/* A critically damped spring instead of a lerp: it has weight, it does not
+		   overshoot, and it comes to rest on its own. */
+		const OMEGA = 7.2;
+		const stepSpring = (value: number, speed: number, goal: number, dt: number) => {
+			const accel = (goal - value) * OMEGA * OMEGA - speed * 2 * OMEGA;
+			const nextSpeed = speed + accel * dt;
+			return [value + nextSpeed * dt, nextSpeed] as const;
+		};
+
+		/* --- click: one blink of the visor and a scan line across it --- */
+		/* Progress, not wall time: on a device drawing at 3fps a half-second
+		   animation timed off the clock would be skipped entirely. Stepping it
+		   by the frame delta means it always plays. */
+		let clickP = -1;
+		const onDown = () => {
+			if (reduced) return;
+			if (clickP < 0) clickP = 0;
+		};
+		/* On the window, not the canvas: the canvas is decorative and does not
+		   take pointer events, so a press on the figure never reaches it. */
+		const onDownWindow = (event: PointerEvent) => {
+			const box = el.getBoundingClientRect();
+			if (event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom) onDown();
+		};
+		window.addEventListener("pointerdown", onDownWindow, { passive: true });
 
 		/* --- size, and the quality the device can hold ---
 		   Three steps, and the first two are what a phone should stay on: the
@@ -573,12 +640,28 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   well as the head. And the first time it comes on screen it wakes: the
 		   eyes come up from dim, it nods once at whoever arrived, and then it
 		   settles into following the pointer. */
-		let shadowY = Number.NaN;
-		let shadowX = Number.NaN;
-		let nextBlink = 2.4;
-		let blinkStarted = -1;
+		let shadowYaw = Number.NaN;
+		let shadowPitch = Number.NaN;
+		let shadowLift = Number.NaN;
+		let lastShadow = -1;
+		let nextBlink = 3 + Math.random() * 3;
+		let blinkP = -1;
+		let nextTilt = 5 + Math.random() * 4;
+		let tiltStarted = -1;
+		let tiltFrom = { y: 0, p: 0 };
+		let tiltTo = { y: 0, p: 0 };
+		let microYaw = 0;
+		let microPitch = 0;
 		let greeted = -1;
 		let seen = false;
+		let prevT = 0;
+		let lastStep = -1;
+
+		const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+		const BREATH = (Math.PI * 2) / 5.5;
+		const YAW_LIMIT = 0.26;
+		const PITCH_LOW = -0.12;
+		const PITCH_HIGH = 0.13;
 
 		/* frame cost, measured only to decide whether to step down */
 		let frames = 0;
@@ -589,8 +672,16 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			raf = 0;
 			if (!running) return;
 			const t = clock.getElapsedTime();
-			current.x += (target.x - current.x) * 0.06;
-			current.y += (target.y - current.y) * 0.06;
+			const dt = Math.min(0.05, Math.max(0.001, t - prevT));
+			prevT = t;
+
+			/* --- pointer: a spring, through the dead zone --- */
+			const [nx, nvx] = stepSpring(current.x, velocity.x, shape(target.x), dt);
+			const [ny, nvy] = stepSpring(current.y, velocity.y, shape(target.y), dt);
+			current.x = clamp(nx, -1, 1);
+			velocity.x = nvx;
+			current.y = clamp(ny, -1, 1);
+			velocity.y = nvy;
 
 			/* The greeting, once, the first time it is looked at: it starts turned
 			   away as if it were busy, turns to whoever arrived in about half a
@@ -611,50 +702,143 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				greeted < 0 ? 0 : Math.max(0, Math.min(1, (t - greeted - 0.45) / 0.5));
 			const nod = Math.sin(Math.PI * nodP) * 0.1;
 
-			const breathe = reduced ? 0 : Math.sin(t * 0.9) * 0.012;
-			headGroup.position.y = 0.6 + breathe;
-			headGroup.rotation.y = 0.09 + current.x * 0.34 - away;
-			headGroup.rotation.x = current.y * 0.16 + nod;
-			headGroup.rotation.z = -current.x * 0.05;
+			/* --- idle: the breath --- */
+			const lift = reduced ? 0 : Math.sin(t * BREATH) * 0.013;
+
+			/* --- idle: the micro tilt, every 6 to 12 seconds, eased over a second --- */
+			if (!reduced) {
+				if (tiltStarted < 0 && t >= nextTilt) {
+					tiltStarted = t;
+					tiltFrom = { y: microYaw, p: microPitch };
+					const magnitude = 0.018 + Math.random() * 0.017;
+					const sign = Math.random() < 0.5 ? -1 : 1;
+					const yawOnly = Math.random() < 0.62;
+					tiltTo = {
+						y: yawOnly ? microYaw * 0.25 + sign * magnitude : microYaw * 0.4,
+						p: yawOnly ? microPitch * 0.4 : microPitch * 0.25 + sign * magnitude * 0.7,
+					};
+					nextTilt = t + 6 + Math.random() * 6;
+				}
+				if (tiltStarted >= 0) {
+					const p = (t - tiltStarted) / 1.0;
+					if (p >= 1) {
+						microYaw = tiltTo.y;
+						microPitch = tiltTo.p;
+						tiltStarted = -1;
+					} else {
+						const e = p * p * (3 - 2 * p);
+						microYaw = tiltFrom.y + (tiltTo.y - tiltFrom.y) * e;
+						microPitch = tiltFrom.p + (tiltTo.p - tiltFrom.p) * e;
+					}
+				}
+			}
+
+			/* --- idle: the blink, a dim to a third and back in 120ms --- */
+			let blinkDim = 1;
+			if (!reduced) {
+				if (blinkP < 0 && t >= nextBlink) {
+					blinkP = 0;
+					nextBlink = t + 4 + Math.random() * 5;
+				}
+				if (blinkP >= 0) {
+					blinkP += Math.min(1 / 3, dt / 0.12);
+					if (blinkP >= 1) blinkP = -1;
+					else blinkDim = 1 - 0.66 * Math.sin(blinkP * Math.PI);
+				}
+			}
+
+			/* --- the page: the head follows him down it and settles --- */
+			const scrollT = reduced ? 0 : clamp(window.scrollY / Math.max(1, height * 0.9), 0, 1);
+			const scrollPitch = scrollT * 0.09;
+
+			/* --- the click: one blink and a scan line across the visor --- */
+			let clickDim = 1;
+			if (clickP >= 0) {
+				clickP += Math.min(1 / 3, dt / 0.5);
+				if (clickP >= 1) {
+					clickP = -1;
+					scan.visible = false;
+					scanMaterial.opacity = 0;
+				} else {
+					clickDim = 1 - 0.55 * Math.sin(Math.min(1, clickP / 0.35) * Math.PI);
+					const s = (clickP - 0.1) / 0.55;
+					if (s > 0 && s < 1) {
+						scan.visible = true;
+						scan.position.y = 0.12 + (0.5 - s) * 0.36;
+						scanMaterial.opacity = Math.sin(Math.PI * s) * 0.9;
+					} else {
+						scan.visible = false;
+					}
+				}
+			}
+
+			/* Hard stops on the neck: past these the head reads as broken. */
+			const yaw = clamp(
+				0.09 + current.x * 0.34 + microYaw - away,
+				0.09 - YAW_LIMIT,
+				0.09 + YAW_LIMIT,
+			);
+			const pitch = clamp(
+				current.y * 0.16 + nod + microPitch + scrollPitch,
+				PITCH_LOW,
+				PITCH_HIGH,
+			);
+			headGroup.position.y = 0.6 + lift;
+			headGroup.rotation.y = yaw;
+			headGroup.rotation.x = pitch;
+			headGroup.rotation.z = -current.x * 0.05 + microYaw * 0.15;
 
 			/* Shoulders take a share of the breath, so the whole bust moves and
 			   not just the head sitting on a still body. */
-			const chest = reduced ? 1 : 1 + Math.sin(t * 0.9 + 0.6) * 0.006;
+			const chest = reduced ? 1 : 1 + Math.sin(t * BREATH + 0.6) * 0.005;
 			torso.scale.set(1, chest, 0.72);
 
-			/* Redraw the shadow only when the pose actually moved: at rest the
-			   figure breathes by a thousandth and nothing needs a new map. */
+			/* The highlight: this light is what travels across the shell. */
+			spec.position.x = -1.3 + current.x * 1.6 + microYaw * 4;
+			spec.position.y = 1.5 - current.y * 1.2 + microPitch * 3;
+			spec.intensity = 6 * awake;
+
+			/* The shadow is throttled: redrawn only when the pose has moved far
+			   enough to see, and only a few times a second. Idle motion moves the
+			   pose every frame, and a soft map is the most expensive thing here. */
+			const shadowEvery = step >= 2 ? 0.26 : 0.15;
 			if (
-				Math.abs(headGroup.rotation.y - shadowY) > 0.004 ||
-				Math.abs(headGroup.rotation.x - shadowX) > 0.004
+				(Math.abs(yaw - shadowYaw) > 0.02 ||
+					Math.abs(pitch - shadowPitch) > 0.02 ||
+					Math.abs(lift - shadowLift) > 0.02) &&
+				t - lastShadow > shadowEvery
 			) {
-				shadowY = headGroup.rotation.y;
-				shadowX = headGroup.rotation.x;
+				shadowYaw = yaw;
+				shadowPitch = pitch;
+				shadowLift = lift;
+				lastShadow = t;
 				key.shadow.needsUpdate = true;
 			}
 
-			/* Blink: 160ms, closed and open, on a timer between 3.2 and 6s. */
-			let blink = 1;
-			if (!reduced) {
-				if (blinkStarted < 0 && t >= nextBlink) {
-					blinkStarted = t;
-					nextBlink = t + 3.2 + Math.random() * 2.8;
+			/* Giving quality back, in order: map size, then the travelling light,
+			   then the scan line, then bloom (in applySize). */
+			if (step !== lastStep) {
+				lastStep = step;
+				const mapSize = step === 0 ? 2048 : 1024;
+				if (key.shadow.mapSize.x !== mapSize) {
+					key.shadow.mapSize.set(mapSize, mapSize);
+					key.shadow.map?.dispose();
+					key.shadow.map = null;
+					key.shadow.needsUpdate = true;
 				}
-				if (blinkStarted >= 0) {
-					const p = (t - blinkStarted) / 0.16;
-					if (p >= 1) blinkStarted = -1;
-					else blink = 1 - Math.sin(p * Math.PI) * 0.92;
-				}
+				/* The travelling light is the expensive one - it shades every
+				   fragment of every material - so it goes first. The scan line is
+				   two triangles and stays: a device that has given up two steps
+				   still gets an answer when it is clicked. */
+				spec.visible = step < 2;
 			}
-			for (const eye of eyes) eye.scale.x = blink;
 
 			const flicker = reduced ? 1 : 0.93 + Math.sin(t * 2.1) * 0.07;
-			const lit = flicker * awake;
+			const lit = flicker * awake * blinkDim * clickDim;
 			/* Above white on purpose: the bloom threshold has to see it. */
 			pillMaterial.color.setRGB(1.0 * lit, 0.74 * lit, 0.36 * lit);
 			for (const halo of halos) {
-				(halo.material as THREE.SpriteMaterial).opacity =
-					0.62 * awake * (0.4 + 0.6 * blink);
+				(halo.material as THREE.SpriteMaterial).opacity = 0.62 * awake * blinkDim * clickDim;
 			}
 
 			draw();
@@ -743,6 +927,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			canvas.removeEventListener("webglcontextrestored", onRestored);
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("pointerdown", onDownWindow);
 			quad.dispose();
 			brightMaterial.dispose();
 			blurMaterial.dispose();
