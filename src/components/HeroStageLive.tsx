@@ -86,6 +86,23 @@ export default function HeroStageLive() {
 				const p = span > 0 ? (window.scrollY - top) / span : 0;
 				const clamped = Math.max(0, Math.min(1, p));
 				setBeat(Math.min(BEATS - 1, Math.floor(clamped * BEATS)));
+				/* The figure steps back as its own copy arrives over it, so the
+				   paragraph and the buttons are never read through a face. It dims
+				   rather than leaving: on a phone it is the ground the copy sits on.
+				   The curve is on the same scroll position the beats use, so the two
+				   cannot drift apart, and it runs back to full on the way up. Only
+				   the narrow layout needs it - the desktop copy never crosses the
+				   figure - so the wide layout keeps the opacity it always had. */
+				const figureNode = figure.current;
+				if (figureNode) {
+					if (window.matchMedia("(max-width: 640px)").matches) {
+						const t = Math.max(0, Math.min(1, (clamped - 0.08) / 0.26));
+						const eased = t * t * (3 - 2 * t);
+						figureNode.style.opacity = (1 - 0.76 * eased).toFixed(3);
+					} else {
+						figureNode.style.opacity = "";
+					}
+				}
 			});
 		};
 		onScroll();

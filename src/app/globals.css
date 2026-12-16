@@ -2179,9 +2179,19 @@ body {
 }
 
 @media (max-width: 640px) {
+	/* A phone is not a short desktop: the figure was sized and offset for a
+	   wide window, so on a narrow one it sat low in the viewport - a dead band
+	   under the headline, and the neck and shoulders cut off by the bottom
+	   edge. Taller and not pushed down puts the head in the gap and the body
+	   in the frame, and the bust still runs off the bottom rather than ending
+	   in a rim mid-screen. */
 	.hero-figure-camera {
-		height: 52vh;
+		height: 66vh;
+		transform: translate3d(var(--shift), 0, 0);
 	}
+	/* The copy beats land over the figure's head here, so the figure steps
+	   back as they arrive: the section's scroll handler dims it in step with
+	   the beats and restores it on the way up. */
 	.hero-beat {
 		padding-top: 12vh;
 	}

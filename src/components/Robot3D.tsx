@@ -712,36 +712,161 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		visorSeam.position.set(0, 0.3, 0.795);
 		headGroup.add(visorSeam);
 
+		/* --- the body: the machining the head already had -------------------
+		   Everything above the collar was a machined part; everything below it
+		   was still a poured mass - a smooth lathe with no part line, no edge
+		   and no break in its curvature. Four moves bring it into the same
+		   language, and none of them is a groove: an earlier round measured
+		   that at this size fine grooves read as a badly made part.
+
+		   1. A yoke line where the shoulder section meets the chest plate,
+		      cut as a real step in the profile, so the shoulder sits proud and
+		      the chest starts under a chamfer. The step is the edge; the
+		      shading below it is what the step casts.
+		   2. A curvature break at the shoulder crest: four controls inside a
+		      tenth of a unit, bunched the way the jaw's are, so the shoulder
+		      turns hard instead of easing over like a casting.
+		   3. A chest wall below the line that is nearly straight, so it reads
+		      as a plate rather than a swell.
+		   4. A fillet out of the neck that turns tightly at the top and dies
+		      into the shoulder, with the crevice baked dark the way the
+		      underside of the jaw is. */
+		const YOKE = -1.3;
 		const torsoProfile: [number, number][] = [
 			[0.3, -0.78],
 			[0.37, -0.87],
-			[0.6, -0.95],
-			[0.92, -1.04],
-			[1.15, -1.14],
-			[1.3, -1.28],
-			[1.38, -1.47],
-			[1.41, -1.72],
+			[0.62, -0.945],
+			[0.92, -1.035],
+			[1.075, -1.088],
+			[1.14, -1.128],
+			[1.175, -1.163],
+			[1.2, -1.225],
+			[1.225, -1.27],
+			[1.245, -1.31],
+			[1.28, -1.37],
+			[1.34, -1.52],
+			[1.39, -1.7],
+			[1.41, -1.9],
 			[1.42, -2.3],
 		];
-		const torso = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(torsoProfile, coarse ? 8 : 10), coarse ? 128 : 160),
-			shellMaterial,
+		/* The same cavity bake the head uses, for the same reason: the crevice
+		   has to drive the reflection, not the base colour, because on a dark
+		   metal under a clearcoat the diffuse term is a sliver of the image. */
+		const bakeCavity = (geometry: THREE.BufferGeometry, fn: (y: number, r: number) => number) => {
+			const pos = geometry.attributes.position as THREE.BufferAttribute;
+			const values = new Float32Array(pos.count);
+			for (let i = 0; i < pos.count; i += 1) {
+				const x = pos.getX(i);
+				const z = pos.getZ(i);
+				values[i] = Math.max(0, Math.min(1, fn(pos.getY(i), Math.hypot(x, z))));
+			}
+			geometry.setAttribute("aCavity", new THREE.BufferAttribute(values, 1));
+		};
+		/* 288 segments around, not 176: the ledge is a near-grazing highlight
+		   on a narrow ring, and with coarse facets each one catches the light
+		   slightly differently, which reads as a dashed line rather than a
+		   machined edge. The mesh is static, so the extra vertices cost one
+		   upload and nothing per frame. */
+		const torsoGeometry = new THREE.LatheGeometry(
+			sampleProfile(torsoProfile, coarse ? 8 : 10),
+			coarse ? 160 : 288,
 		);
+		bakeCavity(torsoGeometry, (y, r) => {
+			/* the shadow the shoulder step casts onto the chest, and nothing
+			   wider: a band, because the ledge is a line, not a gradient */
+			const underStep = Math.exp(-Math.pow((y - (YOKE - 0.05)) / 0.042, 2)) * 0.34;
+			/* the crevice where the neck fillet turns into the shoulder */
+			const crevice = Math.max(0, Math.min(0.55, (y + 1.0) * 1.5)) * (r < 0.62 ? 1 : 0);
+			return Math.min(0.85, underStep + crevice);
+		});
+		const torsoMaterial = new THREE.MeshPhysicalMaterial({
+			color: SHELL,
+			roughness: 1,
+			roughnessMap: shellRoughness,
+			metalness: 0.55,
+			clearcoat: 0.62,
+			clearcoatRoughness: 0.18,
+			envMapIntensity: 0.85,
+			sheen: 0.3,
+			sheenColor: new THREE.Color(0x9fb4cc),
+			sheenRoughness: 0.6,
+			anisotropy: 0,
+			anisotropyRotation: 0,
+		});
+		torsoMaterial.onBeforeCompile = (shader) => {
+			shader.vertexShader = shader.vertexShader
+				.replace(
+					"#include <common>",
+					"#include <common>\nattribute float aCavity;\nvarying float vCavity;\nvarying vec3 vSeamPos;",
+				)
+				.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCavity = aCavity;\nvSeamPos = position;");
+			shader.fragmentShader = shader.fragmentShader
+				.replace("#include <common>", "#include <common>\nvarying float vCavity;\nvarying vec3 vSeamPos;")
+				.replace(
+					"#include <roughnessmap_fragment>",
+					`#include <roughnessmap_fragment>
+					float cavity = clamp( vCavity, 0.0, 1.0 );
+					roughnessFactor = mix( roughnessFactor, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );
+					/* the yoke line: a groove with the normal tilted into it from
+					   each side, so the highlight breaks across it the way a real
+					   part line does */
+					float seamY = vSeamPos.y - ( ${YOKE.toFixed(4)} );
+					float seam = exp( - ( seamY * seamY ) / 0.00012 );
+					roughnessFactor = mix( roughnessFactor, 1.0, seam );
+					diffuseColor.rgb *= 1.0 - 0.46 * seam;`,
+				)
+				.replace(
+					"#include <normal_fragment_begin>",
+					`#include <normal_fragment_begin>
+					normal = normalize( normal + ( viewMatrix * vec4( vec3( 0.0, sign( seamY ), 0.0 ) * seam * 1.15, 0.0 ) ).xyz );`,
+				)
+				.replace(
+					"#include <lights_physical_fragment>",
+					`#include <lights_physical_fragment>
+					material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
+				);
+		};
+		const torso = new THREE.Mesh(torsoGeometry, torsoMaterial);
 		torso.scale.set(1, 1, 0.72);
 		torso.receiveShadow = true;
-		torso.castShadow = true;
+		/* It receives the head's shadow, and it does not cast: the only thing
+		   under it is its own shoulder, and the shadow map leaked a scatter of
+		   bright specks along the new yoke ledge where that surface turns away.
+		   The step's own shade is baked into the cavity term, which is exact
+		   and costs nothing per frame. */
+		torso.castShadow = false;
 		scene.add(torso);
 
-		/* The neck does not butt into the chest: a short fillet flares out of it
-		   and dies into the shoulder, so the junction is a surface that turns
-		   instead of a line where two parts meet. */
-		const shoulderFillet = new THREE.Mesh(
-			new THREE.LatheGeometry(
-				sampleProfile([[0.315, -0.83], [0.34, -0.87], [0.42, -0.915], [0.55, -0.95], [0.68, -0.99]], 8),
-				112,
+		/* The neck does not butt into the chest: a fillet turns out of it and
+		   dies into the shoulder. The controls bunch at the top so the surface
+		   changes curvature where it leaves the neck, the way the jaw does,
+		   rather than easing out of it over half the shoulder. */
+		const filletGeometry = new THREE.LatheGeometry(
+			sampleProfile(
+				[
+					[0.315, -0.83],
+					[0.318, -0.85],
+					[0.332, -0.866],
+					[0.38, -0.882],
+					[0.47, -0.905],
+					[0.56, -0.935],
+					[0.65, -0.965],
+					[0.70, -0.985],
+				],
+				coarse ? 8 : 11,
 			),
-			shellMaterial,
+			coarse ? 96 : 128,
 		);
+		bakeCavity(filletGeometry, (y, r) => {
+			/* the crevice is at the top, where the fillet turns out of the neck */
+			const crevice = Math.max(0, Math.min(0.5, (y + 0.92) * 6));
+			return crevice * (r < 0.6 ? 1 : 0.4);
+		});
+		const shoulderFillet = new THREE.Mesh(filletGeometry, torsoMaterial);
+		/* The same squash the bust gets. Without it the fillet is a circle
+		   while the chest is an ellipse, so it pushes out through the chest at
+		   the front and back and leaves a hard intersection there. */
+		shoulderFillet.scale.set(1, 1, 0.72);
 		shoulderFillet.castShadow = true;
 		shoulderFillet.receiveShadow = true;
 		scene.add(shoulderFillet);
@@ -868,6 +993,21 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const brightRT = makeTarget();
 		const blurA = makeTarget();
 		const blurB = makeTarget();
+		/* --- depth, for the grade ---
+		   The depth of field needs to know how far each pixel is, and the scene
+		   target carries a multisampled depth buffer that cannot be sampled.
+		   So a quarter-area pass renders the same geometry with a depth
+		   material: no shading, no lights, no shadows, just distance. It is
+		   the cheapest pass in the frame and it is what lets the blur be
+		   depth driven instead of a uniform softness over the whole image. */
+		const depthRT = new THREE.WebGLRenderTarget(1, 1, {
+			minFilter: THREE.NearestFilter,
+			magFilter: THREE.NearestFilter,
+			depthBuffer: true,
+			stencilBuffer: false,
+		});
+		targets.push(depthRT);
+		const depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 
 		const VERT = /* glsl */ `
 			varying vec2 vUv;
@@ -926,13 +1066,30 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			uniforms: {
 				tScene: { value: sceneRT.texture },
 				tBloom: { value: blurB.texture },
+				tDepth: { value: depthRT.texture },
 				strength: { value: 0.42 },
+				/* The grade. Both of these were measured at the size the figure
+				   is actually seen before they were kept; see the numbers in the
+				   report. */
+				uCocMax: { value: 2.0 },
+				uFocus: { value: 6.65 },
+				uRange: { value: 2.4 },
+				uVignette: { value: 0.3 },
+				uNear: { value: camera.near },
+				uFar: { value: camera.far },
 			},
 			vertexShader: VERT,
 			fragmentShader: /* glsl */ `
 				uniform sampler2D tScene;
 				uniform sampler2D tBloom;
+				uniform sampler2D tDepth;
 				uniform float strength;
+				uniform float uCocMax;
+				uniform float uFocus;
+				uniform float uRange;
+				uniform float uVignette;
+				uniform float uNear;
+				uniform float uFar;
 				varying vec2 vUv;
 
 				vec3 rrtAndOdtFit( vec3 v ) {
@@ -987,8 +1144,35 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				vec3 linearToSRGB( vec3 c ) {
 					return mix( c * 12.92, 1.055 * pow( c, vec3( 0.41666 ) ) - 0.055, step( vec3( 0.0031308 ), c ) );
 				}
+				/* three's RGBADepthPacking, unpacked back to a distance in front
+				   of the camera. */
+				float readDepth( vec2 uv ) {
+					vec4 p = texture2D( tDepth, uv );
+					float v = dot( p, vec4( 1.0, 1.0 / 255.0, 1.0 / 65025.0, 1.0 / 16581375.0 ) );
+					float n = v * 255.0 / 255.0;
+					return uNear * uFar / ( uFar - n * ( uFar - uNear ) );
+				}
 				void main() {
-					vec4 base = texture2D( tScene, vUv );
+					/* A blur that only exists where the surface is off the focus
+					   plane. Nine taps on a ring, scaled by the circle of
+					   confusion, which is zero at the focus distance. */
+					float d = readDepth( vUv );
+					float coc = clamp( abs( d - uFocus ) / uRange, 0.0, 1.0 ) * uCocMax;
+					vec4 base;
+					if ( coc > 0.0005 ) {
+						vec2 px = coc / vec2( 1008.0, 594.0 );
+						base = texture2D( tScene, vUv ) * 0.28;
+						base += texture2D( tScene, vUv + vec2( px.x, 0.0 ) ) * 0.09;
+						base += texture2D( tScene, vUv - vec2( px.x, 0.0 ) ) * 0.09;
+						base += texture2D( tScene, vUv + vec2( 0.0, px.y ) ) * 0.09;
+						base += texture2D( tScene, vUv - vec2( 0.0, px.y ) ) * 0.09;
+						base += texture2D( tScene, vUv + px * 0.7 ) * 0.09;
+						base += texture2D( tScene, vUv - px * 0.7 ) * 0.09;
+						base += texture2D( tScene, vUv + vec2( px.x, -px.y ) * 0.7 ) * 0.09;
+						base += texture2D( tScene, vUv - vec2( px.x, -px.y ) * 0.7 ) * 0.09;
+					} else {
+						base = texture2D( tScene, vUv );
+					}
 					vec3 glow = texture2D( tBloom, vUv ).rgb * strength;
 					/* The scene colour is already premultiplied by its coverage and the
 					   canvas is composited premultiplied, so the glow is added in that
@@ -1001,7 +1185,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					   shoulder: the shell keeps the film curve, the glow keeps its
 					   punch. */
 					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.35;
-					gl_FragColor = vec4( clamp( mapped + displayGlow, 0.0, 1.0 ), alpha );
+					/* A lens falloff, not a filter: it multiplies the figure and
+					   leaves the page behind it alone, because the coverage is
+					   what the page sees. */
+					float vig = 1.0 - uVignette * smoothstep( 0.15, 0.62, length( vUv - vec2( 0.5 ) ) );
+					gl_FragColor = vec4( clamp( ( mapped + displayGlow ) * vig, 0.0, 1.0 ), alpha );
 				}
 			`,
 			depthTest: false,
@@ -1011,6 +1199,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		const quad = new FullScreenQuad(brightMaterial);
 		let bloomOn = true;
+		let depthOn = true;
 
 		const runQuad = (material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) => {
 			quad.material = material;
@@ -1019,6 +1208,13 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		};
 
 		const drawPost = () => {
+			if (depthOn) {
+				scene.overrideMaterial = depthMaterial;
+				renderer.setRenderTarget(depthRT);
+				renderer.clear();
+				renderer.render(scene, camera);
+				scene.overrideMaterial = null;
+			}
 			renderer.setRenderTarget(sceneRT);
 			renderer.clear();
 			renderer.render(scene, camera);
@@ -1187,6 +1383,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			brightRT.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 			blurA.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 			blurB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+			depthRT.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
 			bloomOn = step < 2;
 		};
 		applySize();
