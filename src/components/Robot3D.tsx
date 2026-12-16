@@ -72,6 +72,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const coarse = window.matchMedia("(pointer: coarse)").matches;
+		/* Touch is a different instrument, not a smaller mouse: there is no
+		   cursor to follow, so the figure gets its motion from the phone itself.
+		   Width is included because a narrow window is the same composition as
+		   the phone breakpoint, and the fade already keys off it. */
+		const isTouch = coarse || window.matchMedia("(max-width: 640px)").matches;
 
 		const scene = new THREE.Scene();
 		const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -1254,7 +1259,30 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let pointerDist = 0;
 		let hasPointer = false;
 		let inputPending = false;
+		/* One gesture, one meaning: a tap fires the scan, a drag steers the head.
+		   A tap still sends a pointermove at the point it landed, so steering on
+		   every touch move would park the head where the finger fell; the drag
+		   only starts once the finger has actually travelled. */
+		let touchStart: { x: number; y: number; t: number } | null = null;
+		let touchDragging = false;
+		const DRAG_PX = 8;
 		const onMove = (event: PointerEvent) => {
+			if (event.pointerType === "touch") {
+				if (!touchStart) return;
+				if (!touchDragging) {
+					const dx = Math.abs(event.clientX - touchStart.x);
+					const dy = Math.abs(event.clientY - touchStart.y);
+					if (dx <= DRAG_PX) return;
+					/* A finger moving mostly down the page is scrolling it. Hand
+					   that gesture back untouched rather than steering and
+					   scrolling at once. */
+					if (dx <= dy * 1.2) {
+						touchStart = null;
+						return;
+					}
+					touchDragging = true;
+				}
+			}
 			const box = el.getBoundingClientRect();
 			const nx = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
 			const ny = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
@@ -1275,6 +1303,77 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const LEAD = 0.1;
 		const onScrollInput = () => { inputPending = true; };
 		window.addEventListener("scroll", onScrollInput, { passive: true });
+
+		/* --- mobile motion: the phone itself is the input ---
+		   Three sources, one target: the device's own tilt, a slow sway that
+		   never stops, and the page scroll. They write into the same target the
+		   pointer writes on desktop, so the spring, the dead zone, the shadow,
+		   the travelling light and the camera all keep working unchanged. */
+		const motion = { tiltX: 0, tiltY: 0, hasTilt: false, swayPhase: Math.random() * Math.PI * 2 };
+		/* Degrees of tilt that reach full deflection. Held in the hand the phone
+		   moves far more than a cursor does, so this is generous enough to feel
+		   responsive and wide enough that a shaky hand does nothing. */
+		const TILT_GAMMA = 22;
+		const TILT_BETA = 30;
+		let baseGamma: number | null = null;
+		let baseBeta: number | null = null;
+		let orientAttached = false;
+		const onOrient = (event: DeviceOrientationEvent) => {
+			const gamma = typeof event.gamma === "number" ? event.gamma : null;
+			const beta = typeof event.beta === "number" ? event.beta : null;
+			if (gamma === null && beta === null) return;
+			/* The baseline is however he happens to be holding it on the first
+			   reading, so the head starts facing him instead of wherever the
+			   phone's absolute axes happen to point. */
+			if (baseGamma === null && gamma !== null) baseGamma = gamma;
+			if (baseBeta === null && beta !== null) baseBeta = beta;
+			if (gamma !== null && baseGamma !== null) {
+				motion.tiltX = Math.max(-1, Math.min(1, (gamma - baseGamma) / TILT_GAMMA));
+			}
+			if (beta !== null && baseBeta !== null) {
+				motion.tiltY = Math.max(-1, Math.min(1, (beta - baseBeta) / TILT_BETA));
+			}
+			motion.hasTilt = true;
+		};
+		const attachOrientation = () => {
+			if (orientAttached) return;
+			orientAttached = true;
+			window.addEventListener("deviceorientation", onOrient, { passive: true });
+		};
+		/* iOS 13 and later only hand out orientation inside a user gesture, so
+		   the ask is attached to the first touch anywhere on the page and then
+		   removed. If there is no API, or he says no, nothing else changes: the
+		   sway and the scroll motion carry the figure on their own. */
+		const requestOrientation = () => {
+			const DOE = window.DeviceOrientationEvent as
+				| (typeof window.DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+				| undefined;
+			if (!DOE) return;
+			if (typeof DOE.requestPermission === "function") {
+				DOE.requestPermission()
+					.then((answer) => {
+						if (answer === "granted") attachOrientation();
+					})
+					.catch(() => {});
+			} else {
+				attachOrientation();
+			}
+		};
+		if (isTouch && !reduced) {
+			/* Listen from the first frame. Where the platform hands events out
+			   freely - Android, desktop Chrome - the head follows the phone
+			   immediately and never asks for a tap. Where it does not - iOS 13
+			   and later - the listener simply stays silent until the permission
+			   call on the first touch resolves, and the same listener picks up
+			   the events from there. */
+			attachOrientation();
+			const DOE = window.DeviceOrientationEvent as
+				| (typeof window.DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+				| undefined;
+			if (DOE && typeof DOE.requestPermission === "function") {
+				window.addEventListener("pointerdown", requestOrientation, { once: true, passive: true });
+			}
+		}
 
 		/* --- the menu glance: hovering a nav link turns the head toward it --- */
 		let glanceTarget = 0;
@@ -1351,11 +1450,34 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		};
 		/* On the window, not the canvas: the canvas is decorative and does not
 		   take pointer events, so a press on the figure never reaches it. */
-		const onDownWindow = (event: PointerEvent) => {
+		const inside = (event: PointerEvent) => {
 			const box = el.getBoundingClientRect();
-			if (event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom) onDown();
+			return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+		};
+		const onDownWindow = (event: PointerEvent) => {
+			if (event.pointerType === "touch") {
+				/* The scan waits for the release: until then this might turn out
+				   to be a drag, and a drag must not fire it. */
+				if (inside(event)) {
+					touchStart = { x: event.clientX, y: event.clientY, t: performance.now() };
+					touchDragging = false;
+				}
+				return;
+			}
+			if (inside(event)) onDown();
+		};
+		const onUpWindow = (event: PointerEvent) => {
+			if (event.pointerType !== "touch" || !touchStart) return;
+			const moved = Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y);
+			const quick = performance.now() - touchStart.t < 500;
+			const wasDrag = touchDragging || moved > DRAG_PX;
+			touchStart = null;
+			touchDragging = false;
+			if (!wasDrag && quick) onDown();
 		};
 		window.addEventListener("pointerdown", onDownWindow, { passive: true });
+		window.addEventListener("pointerup", onUpWindow, { passive: true });
+		window.addEventListener("pointercancel", onUpWindow, { passive: true });
 
 		/* --- size, and the quality the device can hold ---
 		   Three steps, and the first two are what a phone should stay on: the
@@ -1448,6 +1570,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const YAW_LIMIT = 0.26;
 		const PITCH_LOW = -0.12;
 		const PITCH_HIGH = 0.13;
+		/* The phone tilts far more than a cursor moves, and a cursor never asks
+		   the head to look up or down much. A wider neck range on touch only, so
+		   tilting the phone forward actually reads as a nod. */
+		const PITCH_LOW_TOUCH = -0.2;
+		const PITCH_HIGH_TOUCH = 0.2;
 
 		/* frame cost, measured only to decide whether to step down */
 		let frames = 0;
@@ -1484,6 +1611,25 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			velocity.x = nvx;
 			current.y = clamp(ny, -1, 1);
 			velocity.y = nvy;
+
+			/* --- mobile motion, composed into the same target --- */
+			let mobileYaw = 0;
+			let mobilePitch = 0;
+			if (isTouch && !reduced) {
+				if (motion.hasTilt) {
+					/* Low-passed before the spring: raw orientation is noisy at
+					   the degree level and the spring alone would transmit it. */
+					const follow = Math.min(1, dt * 5);
+					target.x += (motion.tiltX - target.x) * follow;
+					target.y += (motion.tiltY - target.y) * follow;
+				}
+				/* The sway: one slow cycle every nine seconds, always running,
+				   so the figure is never perfectly still even held flat on a
+				   table where no tilt arrives at all. */
+				const SWAY = (Math.PI * 2) / 9;
+				mobileYaw = Math.sin(t * SWAY + motion.swayPhase) * 0.055;
+				mobilePitch = Math.sin(t * SWAY * 0.62 + motion.swayPhase * 0.5) * 0.024;
+			}
 
 			/* The greeting, once, the first time it is looked at: it starts turned
 			   away as if it were busy, turns to whoever arrived in about half a
@@ -1590,7 +1736,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			/* --- the page: the head follows him down it and settles --- */
 			const scrollT = reduced ? 0 : clamp(window.scrollY / Math.max(1, height * 0.9), 0, 1);
-			const scrollPitch = scrollT * 0.09;
+			/* The phone gets more of it: the figure is the only thing moving up
+			   there, and the hero scrolls past in one thumb-flick. */
+			const scrollPitch = scrollT * (isTouch ? 0.15 : 0.09);
+			const scrollYaw = isTouch && !reduced ? scrollT * 0.05 : 0;
 
 			/* --- the click: one blink and a scan line across the visor --- */
 			let clickDim = 1;
@@ -1615,14 +1764,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			/* Hard stops on the neck: past these the head reads as broken. */
 			const yaw = clamp(
-				0.09 + current.x * 0.34 + microYaw + glanceYaw + wanderYaw - away,
+				0.09 + current.x * 0.34 + microYaw + glanceYaw + wanderYaw + mobileYaw + scrollYaw - away,
 				0.09 - YAW_LIMIT,
 				0.09 + YAW_LIMIT,
 			);
 			const pitch = clamp(
-				current.y * 0.16 + nod + microPitch + scrollPitch + wanderPitch + glancePitch,
-				PITCH_LOW,
-				PITCH_HIGH,
+				current.y * (isTouch ? 0.3 : 0.16) + nod + microPitch + scrollPitch + wanderPitch + glancePitch + mobilePitch,
+				isTouch ? PITCH_LOW_TOUCH : PITCH_LOW,
+				isTouch ? PITCH_HIGH_TOUCH : PITCH_HIGH,
 			);
 			headGroup.position.y = 0.6 + lift;
 			headGroup.rotation.y = yaw;
@@ -1782,7 +1931,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			canvas.removeEventListener("webglcontextrestored", onRestored);
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("deviceorientation", onOrient);
+			window.removeEventListener("pointerdown", requestOrientation);
 			window.removeEventListener("pointerdown", onDownWindow);
+			window.removeEventListener("pointerup", onUpWindow);
+			window.removeEventListener("pointercancel", onUpWindow);
 			window.removeEventListener("scroll", onScrollInput);
 			for (const link of navLinks) {
 				link.removeEventListener("pointerenter", onLinkEnter);

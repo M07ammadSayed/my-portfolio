@@ -2052,7 +2052,16 @@ body {
 	top: 0;
 	display: grid;
 	place-items: end center;
+	/* The pin has to be exactly the height the visitor can see, because the
+	   figure is anchored to its bottom edge and the body is meant to run off
+	   the fold. On a phone 100vh is not that height: it is the viewport with
+	   the browser's toolbars hidden, so as the toolbar slides the pin no longer
+	   matches the visible area and background shows under the body. dvh is the
+	   visible height and it tracks the toolbar. Where dvh is unsupported the
+	   old unit stands. On a desktop browser the two are the same number, so
+	   nothing moves there. */
 	height: 100vh;
+	height: 100dvh;
 	overflow: hidden;
 }
 
