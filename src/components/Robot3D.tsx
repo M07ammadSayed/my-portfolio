@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
@@ -107,11 +106,75 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		/* A studio environment: dark metal with no reflections reads as a hole.
 		   This is what gives the shell its highlights and its edges. */
-		/* The environment is three's procedural room, not a generated HDRI: a
-		   canvas-built studio was tried and it read darker and flatter than this
-		   rig, so it was cut. What the shell reflects here is a lit room. */
+		/* --- the room the shell reflects ---
+		   The rig lights the figure, but a light rig is not a room: with only
+		   the lights a curved metal surface reflects lamps and then nothing,
+		   and nothing reads as matte. This is a small procedural room, one
+		   gradient dome and five soft cards, prefiltered once into a PMREM at
+		   load. Nothing is downloaded, and nothing runs per frame: the shell
+		   samples one environment map, exactly as it did before. */
+		const envScene = new THREE.Scene();
+		{
+			/* The dome. A lifted horizon between a dark ceiling and a darker
+			   floor is the line that tells the eye the surface is curved. */
+			const domeGeo = new THREE.SphereGeometry(30, 32, 24);
+			const domePos = domeGeo.attributes.position as THREE.BufferAttribute;
+			const domeCols = new Float32Array(domePos.count * 3);
+			const cTop = new THREE.Color(0x7f8fa3);
+			const cHor = new THREE.Color(0x7d90a8);
+			const cBot = new THREE.Color(0x232c37);
+			const tmpCol = new THREE.Color();
+			for (let i = 0; i < domePos.count; i += 1) {
+				const y = domePos.getY(i) / 30;
+				if (y >= 0) tmpCol.copy(cHor).lerp(cTop, Math.pow(y, 0.7));
+				else tmpCol.copy(cHor).lerp(cBot, Math.pow(-y, 0.5));
+				domeCols[i * 3] = tmpCol.r;
+				domeCols[i * 3 + 1] = tmpCol.g;
+				domeCols[i * 3 + 2] = tmpCol.b;
+			}
+			domeGeo.setAttribute("color", new THREE.BufferAttribute(domeCols, 3));
+			envScene.add(
+				new THREE.Mesh(
+					domeGeo,
+					new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }),
+				),
+			);
+			/* The cards are the shapes the shell actually shows: a wide warm
+			   softbox upper left, a thin amber strip behind for the rim, a cool
+			   card on the right, one small hot strip near the top for the
+			   highlight that travels across the shell as the head turns, and a
+			   dim floor bounce so the underside never reflects a void. */
+			const card = (
+				w: number,
+				h: number,
+				color: number,
+				power: number,
+				at: [number, number, number],
+			) => {
+				const mesh = new THREE.Mesh(
+					new THREE.PlaneGeometry(w, h),
+					new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power) }),
+				);
+				mesh.position.set(at[0], at[1], at[2]);
+				mesh.lookAt(0, 0, 0);
+				envScene.add(mesh);
+			};
+			card(7, 5, 0xfff0d6, 3.6, [-5.5, 6.5, 6.5]);
+			card(1.4, 6, 0xffc07a, 3.2, [-4.5, 2.0, -8.0]);
+			card(5, 4, 0x8fb6ff, 1.8, [7.5, 1.0, 5.0]);
+			card(0.9, 3.4, 0xffffff, 6.4, [2.2, 8.0, 3.2]);
+			/* The lifted variant: one broad, soft ceiling panel overhead. A
+			   panel above the figure is what a real room has, and it puts a
+			   highlight on the crown that falls away with the curve instead of
+			   raising the whole shell evenly. */
+			card(11, 11, 0xdfe8f2, 2.6, [0, 9.0, 1.2]);
+			card(14, 14, 0x3c4a58, 1.6, [0, -5.0, 0]);
+			/* and one broad bounce card in front of the figure, low, so the
+			   shoulders have something to catch instead of reading as a mass */
+			card(10, 3.4, 0xbfcad6, 0.9, [0, -1.6, 7.0]);
+		}
 		const pmrem = new THREE.PMREMGenerator(renderer);
-		const envRT = pmrem.fromScene(new RoomEnvironment(), 0.02);
+		const envRT = pmrem.fromScene(envScene, 0.04);
 		scene.environment = envRT.texture;
 		scene.environmentIntensity = 0.55;
 
@@ -177,6 +240,59 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		scene.add(new THREE.AmbientLight(0x2f3844, 0.16));
 
+		/* --- the eyes are a light source ---
+		   The pills are emissive surfaces with a bloom pass on top, so nothing
+		   in the scene ever received their light: they glowed in front of a
+		   surface that did not know they were there, which is why they read as
+		   applied. Two small lights would do it and would also add two more
+		   per-fragment light loops to every physical material in the scene.
+		   This does the same job in the shaders that need it - the shell, the
+		   frame, and the dark recess behind the pills - as a distance falloff
+		   from the two pill centres, which costs a handful of ALU per fragment
+		   and no extra light loop. The falloff is 1/(1+d^2/d0^2): inverse
+		   square near the emitter, flattening out so it reaches the shell
+		   around the frame instead of dying inside the visor. */
+		const spill = {
+			a: { value: new THREE.Vector3(0, 0.12, 0.83) },
+			b: { value: new THREE.Vector3(0, 0.12, 0.83) },
+			k: { value: 0 },
+		};
+		const SPILL_GLSL = `
+		uniform vec3 uSpillA;
+		uniform vec3 uSpillB;
+		uniform float uSpillK;
+		/* One emitter's contribution: inverse-square-ish falloff, and shaped by
+		   the angle between the surface and the line to the emitter. Without
+		   the angle term a lit surface is flat, which is what made the first
+		   attempt look like a gold-plated frame rather than a lit one. */
+		float spillTerm( vec3 p, vec3 n, vec3 c, float d0, float k ) {
+			vec3 v = c - p;
+			float d2 = dot( v, v );
+			float nl = max( dot( n, v * inversesqrt( max( d2, 1e-6 ) ) ), 0.0 );
+			return k * nl / ( 1.0 + d2 / d0 );
+		}`;
+		/* Linear light from a 0xffc76e emitter. */
+		const SPILL_WARM = "vec3( 1.0, 0.58, 0.16 )";
+		const spillVertex = (shader: THREE.WebGLProgramParametersWithUniforms) => {
+			shader.uniforms.uSpillA = spill.a;
+			shader.uniforms.uSpillB = spill.b;
+			shader.uniforms.uSpillK = spill.k;
+			shader.vertexShader = shader.vertexShader
+				.replace("#include <common>", "#include <common>\nvarying vec3 vSpillWorld;\nvarying vec3 vSpillN;")
+				.replace(
+					"#include <beginnormal_vertex>",
+					"#include <beginnormal_vertex>\nvSpillN = normalize( mat3( modelMatrix ) * objectNormal );",
+				)
+				.replace(
+					"#include <begin_vertex>",
+					"#include <begin_vertex>\nvSpillWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+				);
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <common>",
+				"#include <common>\nvarying vec3 vSpillWorld;\nvarying vec3 vSpillN;\n" + SPILL_GLSL,
+			);
+		};
+
 
 		/* --- materials --- */
 		/* Roughness variation, one smooth ramp: a polished crown running down to
@@ -224,6 +340,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			clearcoatRoughness: 0.12,
 			envMapIntensity: 0.9,
 		});
+		/* The frame is the first thing the pills light: it is a dark metal lip
+		   sitting a few centimetres from them. */
+		trimMaterial.onBeforeCompile = (shader) => {
+			spillVertex(shader);
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <emissivemap_fragment>",
+				"#include <emissivemap_fragment>\n" +
+					"float sp = uSpillK * ( spillTerm( vSpillWorld, vSpillN, uSpillA, 0.0081, 1.1 ) + spillTerm( vSpillWorld, vSpillN, uSpillB, 0.0081, 1.1 ) );\n" +
+					"totalEmissiveRadiance += " + SPILL_WARM + " * sp;",
+			);
+		};
 
 		const visorGlass = new THREE.MeshPhysicalMaterial({
 			/* Real glass, not a tinted pane: light goes through the slab and
@@ -354,20 +481,52 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   the clearcoat, because a matte base still catches a clearcoat
 		   highlight if that layer keeps its own roughness. */
 		headMaterial.onBeforeCompile = (shader) => {
+			shader.uniforms.uSpillA = spill.a;
+			shader.uniforms.uSpillB = spill.b;
+			shader.uniforms.uSpillK = spill.k;
 			shader.vertexShader = shader.vertexShader
-				.replace("#include <common>", "#include <common>\nattribute float aCavity;\nvarying float vCavity;")
-				.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCavity = aCavity;");
+				.replace(
+					"#include <common>",
+					"#include <common>\nattribute float aCavity;\nvarying float vCavity;\nvarying vec3 vSpillWorld;\nvarying vec3 vSpillN;\nvarying vec3 vSeamPos;",
+				)
+				.replace(
+					"#include <beginnormal_vertex>",
+					"#include <beginnormal_vertex>\nvSpillN = normalize( mat3( modelMatrix ) * objectNormal );",
+				)
+				.replace(
+					"#include <begin_vertex>",
+					"#include <begin_vertex>\nvCavity = aCavity;\nvSeamPos = position;\nvSpillWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+				);
 			shader.fragmentShader = shader.fragmentShader
-				.replace("#include <common>", "#include <common>\nvarying float vCavity;");
+				.replace("#include <common>", "#include <common>\nvarying float vCavity;\nvarying vec3 vSpillWorld;\nvarying vec3 vSpillN;\nvarying vec3 vSeamPos;\n" + SPILL_GLSL);
+			/* The crown seam. A painted line would read as a decal, so this is a
+			   groove: the normal tilts into it from each side and the surface
+			   inside it loses its polish, which is what a machined part line
+			   does to a highlight. Object space, so it turns with the head. */
 			shader.fragmentShader = shader.fragmentShader.replace(
 				"#include <roughnessmap_fragment>",
 				`#include <roughnessmap_fragment>
 				float cavity = clamp( vCavity, 0.0, 1.0 );
-				roughnessFactor = mix( roughnessFactor, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
+				roughnessFactor = mix( roughnessFactor, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );
+				float seamY = vSeamPos.y - 0.62;
+				float seam = exp( - ( seamY * seamY ) / 0.000045 );
+				roughnessFactor = mix( roughnessFactor, 1.0, seam );
+				diffuseColor.rgb *= 1.0 - 0.45 * seam;`,
 			);
 			shader.fragmentShader = shader.fragmentShader.replace(
-				"material.clearcoatRoughness = clearcoatRoughness;",
-				`material.clearcoatRoughness = mix( clearcoatRoughness, 1.0, clamp( ( 1.0 - vColor.r ) * 1.6, 0.0, 1.0 ) );`,
+				"#include <normal_fragment_begin>",
+				`#include <normal_fragment_begin>
+				normal = normalize( normal + ( viewMatrix * vec4( vec3( 0.0, sign( seamY ), 0.0 ) * seam * 1.4, 0.0 ) ).xyz );`,
+			);
+			/* The shell takes the spill as light, after its own shading, so it
+			   is shaped by the surface the same way a real light would be: the
+			   falloff lands on the curve of the face and the crevice around the
+			   frame stays dark because the frame is in the way. */
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <emissivemap_fragment>",
+				"#include <emissivemap_fragment>\n" +
+					"float sp = uSpillK * ( spillTerm( vSpillWorld, vSpillN, uSpillA, 0.02, 0.75 ) + spillTerm( vSpillWorld, vSpillN, uSpillB, 0.02, 0.75 ) );\n" +
+					"totalEmissiveRadiance += " + SPILL_WARM + " * sp;",
 			);
 		};
 		const head = new THREE.Mesh(headGeometry, headMaterial);
@@ -491,6 +650,19 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   two gaps: where the head rim meets the neck, and the shadow line
 		   behind the visor frame. */
 		const occlMaterial = new THREE.MeshBasicMaterial({ color: 0x04060a });
+		/* The inside of the visor: the dark plane the pills sit in front of.
+		   It is the surface that proves the pills are lighting the recess and
+		   not just sitting on it, so it takes the strongest spill of the three.
+		   Basic material, so the term is added to the outgoing colour. */
+		occlMaterial.onBeforeCompile = (shader) => {
+			spillVertex(shader);
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <opaque_fragment>",
+				"float sp = uSpillK * ( spillTerm( vSpillWorld, vSpillN, uSpillA, 0.0036, 1.6 ) + spillTerm( vSpillWorld, vSpillN, uSpillB, 0.0036, 1.6 ) );\n" +
+					"outgoingLight += " + SPILL_WARM + " * sp;\n" +
+					"#include <opaque_fragment>",
+			);
+		};
 		const neckOccl = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.3, 0.05, 48), occlMaterial);
 		neckOccl.position.y = -0.51;
 		scene.add(neckOccl);
@@ -567,9 +739,41 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		neck.castShadow = true;
 		scene.add(neck);
 
-		const collar = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.03, 12, 64), trimMaterial);
-		collar.rotation.x = Math.PI / 2;
-		collar.position.y = -0.8;
+		/* The collar is a turned part, and at this size a turned part reads as
+		   its edges and not its marks: a flat band with a chamfer top and
+		   bottom gives four crisp lines where a rounded torus gave one soft
+		   lip. Tested against fine concentric grooves first; they either
+		   vanished or read as a ripple, so they were cut. */
+		/* The collar keeps the mass it had: the same outer diameter, the same
+		   height, and a rounded outer face like the ring it replaces, because
+		   a broad curve is what gives it a highlight you can see from across
+		   the room. What is cut into it is a flat face top and bottom, so the
+		   two edges are crisp instead of rolling away. A flat outer face was
+		   tried first and it lost the highlight, which read as a slimmer
+		   collar even though the diameter was unchanged. */
+		const collarY = -0.798;
+		const collarRing = 0.315;
+		const collarTube = 0.03;
+		const collarFlat = 0.012;
+		const collarArc = Math.acos(collarFlat / collarTube);
+		const collarProfile: THREE.Vector2[] = [
+			new THREE.Vector2(0.285, collarY + collarFlat),
+			new THREE.Vector2(collarRing + Math.sin(collarArc) * collarTube, collarY + collarFlat),
+		];
+		for (let i = 1; i < 9; i += 1) {
+			const theta = collarArc - (2 * collarArc * i) / 8;
+			const point = new THREE.Vector2(
+				collarRing + Math.sin(theta) * collarTube,
+				collarY + Math.cos(theta) * collarTube,
+			);
+			collarProfile.push(point);
+			/* Duplicated at the equator so the two halves meet in a crease
+			   rather than a smooth roll: that line is the machined edge. */
+			if (i === 4) collarProfile.push(point.clone());
+		}
+		collarProfile.push(new THREE.Vector2(collarRing + Math.sin(collarArc) * collarTube, collarY - collarFlat));
+		collarProfile.push(new THREE.Vector2(0.285, collarY - collarFlat));
+		const collar = new THREE.Mesh(new THREE.LatheGeometry(collarProfile, 96), trimMaterial);
 		collar.castShadow = true;
 		scene.add(collar);
 
@@ -1271,6 +1475,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const lit = flicker * awake * blinkDim * clickDim;
 			/* Above white on purpose: the bloom threshold has to see it. */
 			pillMaterial.color.setRGB(2.15 * lit, 1.42 * lit, 0.6 * lit);
+			/* The spill is the same number the pills are drawn at, so it dims,
+			   blinks and reacts with them and can never outlive them. */
+			eyes[0].getWorldPosition(spill.a.value);
+			eyes[1].getWorldPosition(spill.b.value);
+			spill.k.value = lit;
 			for (const halo of halos) {
 				(halo.material as THREE.SpriteMaterial).opacity = 0.85 * awake * blinkDim * clickDim;
 			}
