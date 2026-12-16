@@ -472,6 +472,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
 			sheenRoughness: 0.6,
+			/* Brushed along the lathe's circumference, the direction a turned
+			   surface is actually finished in. */
+			anisotropy: 0.55,
+			anisotropyRotation: 0,
 		});
 		/* The crevice drives the reflection, not the base colour. On a dark
 		   metal under a clearcoat the diffuse term is a sliver of the image, so
@@ -517,6 +521,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				"#include <normal_fragment_begin>",
 				`#include <normal_fragment_begin>
 				normal = normalize( normal + ( viewMatrix * vec4( vec3( 0.0, sign( seamY ), 0.0 ) * seam * 1.4, 0.0 ) ).xyz );`,
+			);
+			/* The clearcoat has its own reflection layer, and a crevice that
+			   only loses base roughness still keeps a polished highlight on
+			   top of it. This drives the clearcoat roughness from the same
+			   baked cavity, after three has set it up, which is where the
+			   earlier attempt at this failed: it targeted a line that only
+			   exists after the includes are expanded. */
+			shader.fragmentShader = shader.fragmentShader.replace(
+				"#include <lights_physical_fragment>",
+				`#include <lights_physical_fragment>
+				material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
 			);
 			/* The shell takes the spill as light, after its own shading, so it
 			   is shaped by the surface the same way a real light would be: the
