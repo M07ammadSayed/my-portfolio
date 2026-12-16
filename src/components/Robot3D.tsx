@@ -78,6 +78,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		/* A studio environment: dark metal with no reflections reads as a hole.
 		   This is what gives the shell its highlights and its edges. */
+		/* The environment is three's procedural room, not a generated HDRI: a
+		   canvas-built studio was tried and it read darker and flatter than this
+		   rig, so it was cut. What the shell reflects here is a lit room. */
 		const pmrem = new THREE.PMREMGenerator(renderer);
 		const envRT = pmrem.fromScene(new RoomEnvironment(), 0.02);
 		scene.environment = envRT.texture;
@@ -312,6 +315,19 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		}
 
 		/* --- neck and shoulders --- */
+		/* --- contact occlusion ---
+		   The crevices go dark because there is something dark in them, not
+		   because a gradient was painted on. Two pieces of geometry sit in the
+		   two gaps: where the head rim meets the neck, and the shadow line
+		   behind the visor frame. */
+		const occlMaterial = new THREE.MeshBasicMaterial({ color: 0x04060a });
+		const neckOccl = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.3, 0.05, 48), occlMaterial);
+		neckOccl.position.y = -0.51;
+		scene.add(neckOccl);
+		const visorOccl = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.44), occlMaterial);
+		visorOccl.position.set(0, 0.12, 0.665);
+		headGroup.add(visorOccl);
+
 		/* --- the mechanical pass: three details and no more ---
 		   A manufactured object shows where its parts were put together. This
 		   is a parting seam, a recessed opening in each side piece, and one
@@ -660,6 +676,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		/* --- the menu glance: hovering a nav link turns the head toward it --- */
 		let glanceTarget = 0;
+		let glancePitchTarget = 0;
 		let glanceHold = 0;
 		const navLinks = Array.from(document.querySelectorAll<HTMLElement>("header a, nav a"));
 		/* The span the links actually occupy, not the hero box. Mapping across the
@@ -686,11 +703,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const span = navSpan();
 			const r = node.getBoundingClientRect();
 			const nx = Math.max(-1, Math.min(1, ((r.left + r.width / 2 - span.left) / span.width) * 2 - 1));
-			/* A floor as well as a slope: a link in the middle of the bar still
-			   has to move the head enough to read as a glance, so the magnitude
-			   runs from 0.12 rad in the centre to 0.16 rad at the ends. */
-			const magnitude = 0.12 + 0.04 * Math.abs(nx);
+			/* A floor as well as a slope, and a look up as well as across: the nav
+			   sits above the figure, so a glance that only swings sideways reads
+			   as a twitch. The head lifts toward the bar and settles back. */
+			const magnitude = 0.14 + 0.05 * Math.abs(nx);
 			glanceTarget = nx >= 0 ? magnitude : -magnitude;
+			glancePitchTarget = -(0.13 + 0.03 * Math.abs(nx));
 			glanceHold = 1;
 			inputPending = true;
 		};
@@ -816,6 +834,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let wanderYaw = 0;
 		let wanderPitch = 0;
 		let glanceYaw = 0;
+		let glancePitch = 0;
 		let aperture = 1;
 		const WANDER_KF: [number, number, number][] = [
 			[0, 0, 0], [2.4, 0.22, 0.02], [4.2, 0.22, 0.02], [6.6, -0.19, 0.05], [8.6, 0, 0],
@@ -914,7 +933,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			/* --- the glance: quick out, slower back --- */
 			const glanceGoal = glanceHold > 0 ? glanceTarget : 0;
+			const glancePitchGoal = glanceHold > 0 ? glancePitchTarget : 0;
 			glanceYaw += (glanceGoal - glanceYaw) * Math.min(1, dt * (glanceHold > 0 ? 9 : 5));
+			glancePitch += (glancePitchGoal - glancePitch) * Math.min(1, dt * (glanceHold > 0 ? 9 : 5));
 
 			/* --- aperture: the pills narrow when the pointer is far away --- */
 			const apertureGoal = reduced || !hasPointer ? 1 : 1.14 - 0.34 * Math.min(1, pointerDist / 1.05);
@@ -996,7 +1017,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				0.09 + YAW_LIMIT,
 			);
 			const pitch = clamp(
-				current.y * 0.16 + nod + microPitch + scrollPitch + wanderPitch,
+				current.y * 0.16 + nod + microPitch + scrollPitch + wanderPitch + glancePitch,
 				PITCH_LOW,
 				PITCH_HIGH,
 			);
@@ -1009,6 +1030,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   not just the head sitting on a still body. */
 			const chest = reduced ? 1 : 1 + Math.sin(t * BREATH + 0.6) * 0.005;
 			torso.scale.set(1, chest, 0.72);
+
+			/* The camera moves a few pixels with the pointer too, on top of the
+			   head, which is what gives the figure a sense of sitting in space. */
+			if (!reduced && step < 2) {
+				camera.position.x = current.x * 0.07;
+				camera.position.y = 0.22 - current.y * 0.045;
+				camera.lookAt(0, -0.25, 0);
+			}
 
 			/* The highlight: this light is what travels across the shell. */
 			spec.position.x = -1.3 + current.x * 1.6 + microYaw * 4;
