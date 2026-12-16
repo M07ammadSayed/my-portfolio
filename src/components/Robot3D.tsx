@@ -268,7 +268,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					blending: THREE.AdditiveBlending,
 					depthWrite: false,
 					transparent: true,
-					opacity: 0.62,
+					opacity: 0.85,
 					toneMapped: false,
 				}),
 			);
@@ -312,6 +312,33 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		}
 
 		/* --- neck and shoulders --- */
+		/* --- the mechanical pass: three details and no more ---
+		   A manufactured object shows where its parts were put together. This
+		   is a parting seam, a recessed opening in each side piece, and one
+		   seam in the visor frame. Nothing across the shell, no bevels, no
+		   surface noise. */
+		const seamMaterial = new THREE.MeshBasicMaterial({ color: 0x0b0f14 });
+		/* 1. the parting seam where the shell meets the neck collar */
+		const neckSeam = new THREE.Mesh(new THREE.TorusGeometry(0.298, 0.0055, 6, 96), seamMaterial);
+		neckSeam.rotation.x = Math.PI / 2;
+		neckSeam.position.y = -1.05;
+		headGroup.add(neckSeam);
+		/* 2. the side pieces become fasteners: a recessed opening with a lip */
+		for (const side of [-1, 1]) {
+			const recess = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.014, 28), seamMaterial);
+			recess.rotation.z = Math.PI / 2;
+			recess.position.set(side * 0.936, 0.1, 0);
+			headGroup.add(recess);
+			const lip = new THREE.Mesh(new THREE.TorusGeometry(0.053, 0.004, 6, 44), trimMaterial);
+			lip.rotation.y = Math.PI / 2;
+			lip.position.set(side * 0.94, 0.1, 0);
+			headGroup.add(lip);
+		}
+		/* 3. one fine seam in the visor frame */
+		const visorSeam = new THREE.Mesh(new THREE.BoxGeometry(1.31, 0.005, 0.005), seamMaterial);
+		visorSeam.position.set(0, 0.3, 0.795);
+		headGroup.add(visorSeam);
+
 		const torsoProfile: [number, number][] = [
 			[0.3, -0.78],
 			[0.37, -0.87],
@@ -367,6 +394,34 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		floor.rotation.x = -Math.PI / 2;
 		floor.position.y = -2.3;
 		scene.add(floor);
+
+		/* A tighter, darker patch right under the bust: the wide blob says the
+		   figure is lit by something above it, this one says it is touching
+		   something. Two cheap textured quads, no shadow pass. */
+		const contactTexture = (() => {
+			const size = 128;
+			const canvas = document.createElement("canvas");
+			canvas.width = size;
+			canvas.height = size;
+			const ctx = canvas.getContext("2d");
+			if (ctx) {
+				const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+				gradient.addColorStop(0, "rgba(0,0,0,0.9)");
+				gradient.addColorStop(0.4, "rgba(0,0,0,0.42)");
+				gradient.addColorStop(1, "rgba(0,0,0,0)");
+				ctx.fillStyle = gradient;
+				ctx.fillRect(0, 0, size, size);
+			}
+			return new THREE.CanvasTexture(canvas);
+		})();
+		const contact = new THREE.Mesh(
+			new THREE.PlaneGeometry(2.6, 2.6),
+			new THREE.MeshBasicMaterial({ map: contactTexture, transparent: true, depthWrite: false, opacity: 0.9 }),
+		);
+		contact.rotation.x = -Math.PI / 2;
+		contact.position.y = -2.29;
+		contact.scale.set(1, 0.42, 1);
+		scene.add(contact);
 
 		/* --- post ---
 		   The glow is thresholded: only what clears the threshold blooms, which
@@ -480,6 +535,33 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					color = outputMat * color;
 					return clamp( color, 0.0, 1.0 );
 				}
+				vec3 agxContrast( vec3 x ) {
+					vec3 x2 = x * x;
+					vec3 x4 = x2 * x2;
+					return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
+				}
+				vec3 agxFilmic( vec3 color ) {
+					const mat3 agxIn = mat3(
+						vec3( 0.856627153315983, 0.137318972929847, 0.11189821299995 ),
+						vec3( 0.0951212405381588, 0.761241990602591, 0.0767994186031903 ),
+						vec3( 0.0482516061458583, 0.101439036467562, 0.811302368396859 )
+					);
+					const mat3 agxOut = mat3(
+						vec3( 1.1271005818144368, -0.1413297634984383, -0.14132976349843826 ),
+						vec3( -0.11060664309660323, 1.157823702216272, -0.11060664309660294 ),
+						vec3( -0.016493938717834573, -0.016493938717834257, 1.2519364065950405 )
+					);
+					const float minEv = -12.47393;
+					const float maxEv = 4.026069;
+					color = agxIn * color;
+					color = max( color, vec3( 1e-10 ) );
+					color = log2( color );
+					color = ( color - minEv ) / ( maxEv - minEv );
+					color = clamp( color, 0.0, 1.0 );
+					color = agxContrast( color );
+					color = agxOut * color;
+					return clamp( pow( max( vec3( 0.0 ), color ), vec3( 2.2 ) ), 0.0, 1.0 );
+				}
 				vec3 linearToSRGB( vec3 c ) {
 					return mix( c * 12.92, 1.055 * pow( c, vec3( 0.41666 ) ) - 0.055, step( vec3( 0.0031308 ), c ) );
 				}
@@ -492,7 +574,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					   the halo sit over the page instead of on a black box. */
 					vec3 color = base.rgb + glow;
 					float alpha = clamp( base.a + dot( glow, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
-					gl_FragColor = vec4( linearToSRGB( acesFilmic( color ) ), alpha );
+					gl_FragColor = vec4( linearToSRGB( agxFilmic( color * 0.74 ) ), alpha );
 				}
 			`,
 			depthTest: false,
@@ -539,12 +621,56 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const target = { x: 0, y: 0 };
 		const current = { x: 0, y: 0 };
 		const velocity = { x: 0, y: 0 };
+		/* Prediction: the pointer's own velocity leads the head, so it arrives
+		   where the cursor is going instead of a beat behind it. The lead is
+		   capped, and the velocity decays the moment the pointer stops, which
+		   is what makes it settle rather than overshoot. */
+		let velX = 0;
+		let velY = 0;
+		let lastMoveAt = -1;
+		let pointerDist = 0;
+		let hasPointer = false;
+		let inputPending = false;
 		const onMove = (event: PointerEvent) => {
 			const box = el.getBoundingClientRect();
-			target.x = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
-			target.y = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
+			const nx = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
+			const ny = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
+			const now = performance.now();
+			if (lastMoveAt > 0) {
+				const span = Math.max(8, now - lastMoveAt) / 1000;
+				velX = (nx - target.x) / span;
+				velY = (ny - target.y) / span;
+			}
+			lastMoveAt = now;
+			target.x = nx;
+			target.y = ny;
+			pointerDist = Math.min(1.4, Math.hypot(nx, ny));
+			hasPointer = true;
+			inputPending = true;
 		};
 		window.addEventListener("pointermove", onMove, { passive: true });
+		const LEAD = 0.1;
+		const onScrollInput = () => { inputPending = true; };
+		window.addEventListener("scroll", onScrollInput, { passive: true });
+
+		/* --- the menu glance: hovering a nav link turns the head toward it --- */
+		let glanceTarget = 0;
+		let glanceHold = 0;
+		const navLinks = Array.from(document.querySelectorAll<HTMLElement>("header a, nav a"));
+		const onLinkEnter = (event: Event) => {
+			const node = event.currentTarget as HTMLElement;
+			const box = el.getBoundingClientRect();
+			const r = node.getBoundingClientRect();
+			const nx = Math.max(-1, Math.min(1, ((r.left + r.width / 2 - box.left) / box.width) * 2 - 1));
+			glanceTarget = Math.max(-0.14, Math.min(0.14, nx * 0.2));
+			glanceHold = 1;
+			inputPending = true;
+		};
+		const onLinkLeave = () => { glanceHold = 0; };
+		for (const link of navLinks) {
+			link.addEventListener("pointerenter", onLinkEnter);
+			link.addEventListener("pointerleave", onLinkLeave);
+		}
 
 		/* A dead zone in the middle, then a smooth ramp out of it: the head sits
 		   still while the pointer is near the centre of the figure, and picks the
@@ -656,6 +782,16 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let seen = false;
 		let prevT = 0;
 		let lastStep = -1;
+		let lastInputT = 0;
+		let wanderPhase = -1;
+		let wanderStart = 0;
+		let wanderYaw = 0;
+		let wanderPitch = 0;
+		let glanceYaw = 0;
+		let aperture = 1;
+		const WANDER_KF: [number, number, number][] = [
+			[0, 0, 0], [2.4, 0.22, 0.02], [4.2, 0.22, 0.02], [6.6, -0.19, 0.05], [8.6, 0, 0],
+		];
 
 		const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 		const BREATH = (Math.PI * 2) / 5.5;
@@ -674,10 +810,26 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const t = clock.getElapsedTime();
 			const dt = Math.min(0.05, Math.max(0.001, t - prevT));
 			prevT = t;
+			if (inputPending) {
+				lastInputT = t;
+				inputPending = false;
+			}
 
-			/* --- pointer: a spring, through the dead zone --- */
-			const [nx, nvx] = stepSpring(current.x, velocity.x, shape(target.x), dt);
-			const [ny, nvy] = stepSpring(current.y, velocity.y, shape(target.y), dt);
+			/* --- pointer: prediction, then a spring, through the dead zone --- */
+			if (lastMoveAt > 0 && performance.now() - lastMoveAt > 140) {
+				const decay = Math.max(0, 1 - dt * 6);
+				velX *= decay;
+				velY *= decay;
+			}
+			const leadX = Math.max(-0.35, Math.min(0.35, velX * LEAD));
+			const leadY = Math.max(-0.35, Math.min(0.35, velY * LEAD));
+			/* A glance and the pointer must not add up, so the pointer loses most
+			   of its authority while the head is looking at a link. */
+			const pointerWeight = glanceHold > 0 ? 0.35 : 1;
+			const goalX = shape(clamp(target.x + leadX, -1, 1)) * pointerWeight;
+			const goalY = shape(clamp(target.y + leadY, -1, 1)) * pointerWeight;
+			const [nx, nvx] = stepSpring(current.x, velocity.x, goalX, dt);
+			const [ny, nvy] = stepSpring(current.y, velocity.y, goalY, dt);
 			current.x = clamp(nx, -1, 1);
 			velocity.x = nvx;
 			current.y = clamp(ny, -1, 1);
@@ -705,9 +857,46 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			/* --- idle: the breath --- */
 			const lift = reduced ? 0 : Math.sin(t * BREATH) * 0.013;
 
+			/* --- idle wander: only after 20 seconds with no input at all --- */
+			if (!reduced && step < 2) {
+				if (wanderPhase < 0 && t - lastInputT > 20) {
+					wanderPhase = 0;
+					wanderStart = t;
+				}
+				if (wanderPhase >= 0) {
+					const p = t - wanderStart;
+					const end = WANDER_KF[WANDER_KF.length - 1][0];
+					if (p >= end) {
+						wanderPhase = -1;
+						wanderYaw = 0;
+						wanderPitch = 0;
+						lastInputT = t - 12;
+					} else {
+						let i = 0;
+						while (i < WANDER_KF.length - 2 && p > WANDER_KF[i + 1][0]) i++;
+						const a = WANDER_KF[i];
+						const b = WANDER_KF[i + 1];
+						const u = Math.min(1, Math.max(0, (p - a[0]) / Math.max(0.001, b[0] - a[0])));
+						const e = u * u * (3 - 2 * u);
+						wanderYaw = a[1] + (b[1] - a[1]) * e;
+						wanderPitch = a[2] + (b[2] - a[2]) * e;
+					}
+				}
+			}
+
+			/* --- the glance: quick out, slower back --- */
+			const glanceGoal = glanceHold > 0 ? glanceTarget : 0;
+			glanceYaw += (glanceGoal - glanceYaw) * Math.min(1, dt * (glanceHold > 0 ? 9 : 5));
+
+			/* --- aperture: the pills narrow when the pointer is far away --- */
+			const apertureGoal = reduced || !hasPointer ? 1 : 1.14 - 0.34 * Math.min(1, pointerDist / 1.05);
+			aperture += (apertureGoal - aperture) * Math.min(1, dt * 3);
+			for (const eye of eyes) eye.scale.y = aperture;
+			for (const halo of halos) halo.scale.set(0.46 * aperture, 0.32, 1);
+
 			/* --- idle: the micro tilt, every 6 to 12 seconds, eased over a second --- */
 			if (!reduced) {
-				if (tiltStarted < 0 && t >= nextTilt) {
+				if (tiltStarted < 0 && t >= nextTilt && wanderPhase < 0) {
 					tiltStarted = t;
 					tiltFrom = { y: microYaw, p: microPitch };
 					const magnitude = 0.018 + Math.random() * 0.017;
@@ -774,12 +963,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			/* Hard stops on the neck: past these the head reads as broken. */
 			const yaw = clamp(
-				0.09 + current.x * 0.34 + microYaw - away,
+				0.09 + current.x * 0.34 + microYaw + glanceYaw + wanderYaw - away,
 				0.09 - YAW_LIMIT,
 				0.09 + YAW_LIMIT,
 			);
 			const pitch = clamp(
-				current.y * 0.16 + nod + microPitch + scrollPitch,
+				current.y * 0.16 + nod + microPitch + scrollPitch + wanderPitch,
 				PITCH_LOW,
 				PITCH_HIGH,
 			);
@@ -836,9 +1025,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const flicker = reduced ? 1 : 0.93 + Math.sin(t * 2.1) * 0.07;
 			const lit = flicker * awake * blinkDim * clickDim;
 			/* Above white on purpose: the bloom threshold has to see it. */
-			pillMaterial.color.setRGB(1.0 * lit, 0.74 * lit, 0.36 * lit);
+			pillMaterial.color.setRGB(2.15 * lit, 1.42 * lit, 0.6 * lit);
 			for (const halo of halos) {
-				(halo.material as THREE.SpriteMaterial).opacity = 0.62 * awake * blinkDim * clickDim;
+				(halo.material as THREE.SpriteMaterial).opacity = 0.85 * awake * blinkDim * clickDim;
 			}
 
 			draw();
@@ -912,8 +1101,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			headGroup.rotation.y = 0.09;
 			headGroup.rotation.x = 0;
 			headGroup.rotation.z = 0;
-			pillMaterial.color.setRGB(1.0, 0.74, 0.36);
-			for (const halo of halos) (halo.material as THREE.SpriteMaterial).opacity = 0.62;
+			pillMaterial.color.setRGB(2.15, 1.42, 0.6);
+			for (const halo of halos) (halo.material as THREE.SpriteMaterial).opacity = 0.85;
 			draw();
 		} else {
 			start();
@@ -928,6 +1117,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
 			window.removeEventListener("pointerdown", onDownWindow);
+			window.removeEventListener("scroll", onScrollInput);
+			for (const link of navLinks) {
+				link.removeEventListener("pointerenter", onLinkEnter);
+				link.removeEventListener("pointerleave", onLinkLeave);
+			}
 			quad.dispose();
 			brightMaterial.dispose();
 			blurMaterial.dispose();
@@ -950,6 +1144,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			});
 			glowTexture.dispose();
 			shadowTexture.dispose();
+			contactTexture.dispose();
 			el.removeChild(renderer.domElement);
 		};
 	}, []);
