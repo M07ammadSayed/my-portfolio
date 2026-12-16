@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
+import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
 /**
  * The character, in three dimensions.
@@ -14,10 +16,12 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
  * few kilobytes of geometry, keeps the shape exactly the one the site already
  * uses, and leaves no model licence attached to the site.
  *
- * What makes it read as a real object is the light: a studio environment for
- * the reflections a dark shell needs, a warm key from the upper left, an amber
- * rim behind to separate it from the ground, and a cool fill so the shadow side
- * never goes to flat black.
+ * What makes it read as a real object is the surface and the light: a studio
+ * environment for the reflections a dark shell needs, a warm key from the
+ * upper left, an amber rim behind to separate it from the ground, and a cool
+ * fill so the shadow side never goes to flat black. The shell is satin - a
+ * constant roughness under a clearcoat - rather than a texture, because a
+ * generated micro-detail reads as dents at this size, not as machining.
  */
 
 const SHELL = 0x272f39;
@@ -39,6 +43,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		if (!el) return;
 
 		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const coarse = window.matchMedia("(pointer: coarse)").matches;
 
 		const scene = new THREE.Scene();
 		const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -50,16 +55,16 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let renderer: THREE.WebGLRenderer;
 		try {
 			renderer = new THREE.WebGLRenderer({
-				antialias: true,
+				antialias: false,
 				alpha: true,
 				powerPreference: "high-performance",
 			});
 		} catch {
 			return;
 		}
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-		renderer.toneMapping = THREE.ACESFilmicToneMapping;
-		renderer.toneMappingExposure = 1.0;
+		/* The tone mapping happens in the last post pass, by hand, so the scene
+		   renders linear into a float target and nothing is applied twice. */
+		renderer.toneMapping = THREE.NoToneMapping;
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 		el.appendChild(renderer.domElement);
@@ -70,59 +75,92 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* A studio environment: dark metal with no reflections reads as a hole.
 		   This is what gives the shell its highlights and its edges. */
 		const pmrem = new THREE.PMREMGenerator(renderer);
-		const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+		const envRT = pmrem.fromScene(new RoomEnvironment(), 0.02);
 		scene.environment = envRT.texture;
-		scene.environmentIntensity = 0.85;
+		scene.environmentIntensity = 0.55;
 
-		/* --- lights --- */
-		const key = new THREE.DirectionalLight(0xfff0d8, 2.6);
+		RectAreaLightUniformsLib.init();
+
+		/* --- lights ---
+		   Three sources do the work: a warm key from the upper left that also
+		   casts the shadow, an amber rim behind that separates the head from
+		   the ground, and a cool fill so the right side never goes to black.
+		   The key and the rim are area lights, because a panel's reflection
+		   along a curve is the thing a point light cannot fake. */
+		const key = new THREE.DirectionalLight(0xfff4e4, 1.15);
 		key.position.set(-3.4, 4.2, 3.6);
 		key.castShadow = true;
-		key.shadow.mapSize.set(512, 512);
-		key.shadow.bias = -0.0015;
+		key.shadow.mapSize.set(1024, 1024);
+		key.shadow.camera.left = -2.4;
+		key.shadow.camera.right = 2.4;
+		key.shadow.camera.top = 2.9;
+		key.shadow.camera.bottom = -2.9;
+		key.shadow.camera.near = 0.5;
+		key.shadow.camera.far = 16;
+		key.shadow.bias = -0.0004;
+		key.shadow.normalBias = 0.02;
+		key.shadow.radius = 4;
+		/* The figure only turns a few degrees at a time, so the shadow map is
+		   re-rendered when the pose moves, not on every frame. */
+		key.shadow.autoUpdate = false;
+		key.shadow.needsUpdate = true;
 		scene.add(key);
 
-		const rim = new THREE.PointLight(AMBER, 26, 16, 2);
+		const keyPanel = new THREE.RectAreaLight(0xfff0d6, 0.85, 3.4, 2.6);
+		keyPanel.position.set(-3.1, 3.2, 3.4);
+		keyPanel.lookAt(0, 0.5, 0);
+		scene.add(keyPanel);
+
+		const rimPanel = new THREE.RectAreaLight(0xffc98a, 0.95, 2.6, 2.0);
+		rimPanel.position.set(-2.4, 1.0, -3.2);
+		rimPanel.lookAt(0, 0.3, 0);
+		scene.add(rimPanel);
+
+		const rim = new THREE.PointLight(AMBER, 13, 16, 2);
 		rim.position.set(2.8, 1.2, -3.6);
 		scene.add(rim);
 
-		const fill = new THREE.PointLight(0x8fb6ff, 9, 16, 2);
+		const fill = new THREE.PointLight(0x8fb6ff, 3.5, 16, 2);
 		fill.position.set(3.6, -0.8, 2.8);
 		scene.add(fill);
 
-		const kick = new THREE.PointLight(0xffd9a0, 6, 12, 2);
+		const kick = new THREE.PointLight(0xffd9a0, 2.5, 12, 2);
 		kick.position.set(-2.4, -1.6, 2.2);
 		scene.add(kick);
 
-		scene.add(new THREE.AmbientLight(0x39434f, 0.7));
+		scene.add(new THREE.AmbientLight(0x2f3844, 0.3));
 
 		/* --- materials --- */
 		const shellMaterial = new THREE.MeshPhysicalMaterial({
 			color: SHELL,
-			roughness: 0.42,
-			metalness: 0.55,
-			clearcoat: 0.3,
-			clearcoatRoughness: 0.5,
-			envMapIntensity: 0.95,
+			roughness: 0.36,
+			metalness: 0.5,
+			clearcoat: 0.5,
+			clearcoatRoughness: 0.24,
+			envMapIntensity: 0.85,
+			sheen: 0.3,
+			sheenColor: new THREE.Color(0x9fb4cc),
+			sheenRoughness: 0.6,
 		});
 
 		const trimMaterial = new THREE.MeshPhysicalMaterial({
-			color: 0x1a212a,
-			roughness: 0.46,
-			metalness: 0.58,
-			clearcoat: 0.2,
-			clearcoatRoughness: 0.5,
-			envMapIntensity: 0.8,
+			color: 0x161c24,
+			roughness: 0.34,
+			metalness: 0.8,
+			clearcoat: 0.5,
+			clearcoatRoughness: 0.12,
+			envMapIntensity: 0.9,
 		});
 
 		const visorGlass = new THREE.MeshPhysicalMaterial({
 			color: 0x04060a,
-			roughness: 0.09,
-			metalness: 0.25,
+			roughness: 0.06,
+			metalness: 0.2,
 			clearcoat: 1,
-			clearcoatRoughness: 0.05,
+			clearcoatRoughness: 0.02,
 			reflectivity: 1,
-			envMapIntensity: 1.4,
+			envMapIntensity: 1.5,
+			ior: 1.6,
 		});
 
 		/* --- the head: one lathed helmet, so there is no seam across the face --- */
@@ -130,6 +168,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		headGroup.position.set(0, 0.6, 0);
 		scene.add(headGroup);
 
+		/* The profile closes to a point under the jaw instead of stopping at an
+		   open rim. An open lathe leaves a hard lip where the shell ends and the
+		   neck starts, and that lip reads as a dent in the silhouette. Closed,
+		   the shell runs down into the neck and the junction disappears. */
 		const headProfile: [number, number][] = [
 			[0.0, 1.06],
 			[0.32, 0.99],
@@ -143,10 +185,13 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[0.69, -0.68],
 			[0.58, -0.82],
 			[0.46, -0.92],
-			[0.4, -1.0],
+			[0.4, -0.99],
+			[0.34, -1.045],
+			[0.2, -1.08],
+			[0.0, -1.09],
 		];
 		const head = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(headProfile, 8), 96),
+			new THREE.LatheGeometry(sampleProfile(headProfile, 8), 144),
 			shellMaterial,
 		);
 		head.scale.set(1, 1, 0.9);
@@ -167,7 +212,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		bezel.receiveShadow = true;
 		headGroup.add(bezel);
 
-		/* The two pills, set flush into the glass: the only saturated colour. */
+		/* The two pills, set flush into the glass: the only saturated colour.
+		   Held above white on purpose - the bloom pass picks up only what clears
+		   its threshold, so the pills are the thing that glows. */
 		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xffc76e, toneMapped: false });
 		const pillGeometry = new THREE.CapsuleGeometry(0.078, 0.16, 8, 24);
 		/* Kept so the eyes can blink: a pill is a capsule turned on its side, so
@@ -228,7 +275,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			const ring = new THREE.Mesh(
 				new THREE.TorusGeometry(0.115, 0.009, 12, 48),
-				new THREE.MeshBasicMaterial({ color: 0xe8a33d }),
+				new THREE.MeshBasicMaterial({ color: AMBER }),
 			);
 			ring.rotation.y = Math.PI / 2;
 			ring.position.set(side * 0.935, 0.1, 0.0);
@@ -248,11 +295,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[1.42, -2.3],
 		];
 		const torso = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(torsoProfile, 8), 96),
+			new THREE.LatheGeometry(sampleProfile(torsoProfile, 8), 128),
 			shellMaterial,
 		);
 		torso.scale.set(1, 1, 0.72);
 		torso.receiveShadow = true;
+		torso.castShadow = true;
 		scene.add(torso);
 
 		const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.56, 48), trimMaterial);
@@ -284,12 +332,179 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			return new THREE.CanvasTexture(canvas);
 		})();
 		const floor = new THREE.Mesh(
-			new THREE.PlaneGeometry(5.4, 5.4),
+			new THREE.PlaneGeometry(6.8, 6.8),
 			new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }),
 		);
 		floor.rotation.x = -Math.PI / 2;
 		floor.position.y = -2.3;
 		scene.add(floor);
+
+		/* --- post ---
+		   The glow is thresholded: only what clears the threshold blooms, which
+		   is the lit pills and the amber rim ring, not the whole frame. It is
+		   hand-rolled rather than three's composer because a composer writes
+		   opaque pixels: the bloom's additive pass leaves alpha at one across
+		   the canvas, and a canvas that should be transparent becomes a black
+		   box over the page. Here the last pass adds the glow to the scene and
+		   writes coverage into alpha, so the page still shows through. */
+		const targets: THREE.WebGLRenderTarget[] = [];
+		const makeTarget = (samples = 0, depth = false) => {
+			const target = new THREE.WebGLRenderTarget(1, 1, {
+				type: THREE.HalfFloatType,
+				depthBuffer: depth,
+				stencilBuffer: false,
+				samples,
+			});
+			targets.push(target);
+			return target;
+		};
+		const sceneRT = makeTarget(Math.min(coarse ? 2 : 4, renderer.capabilities.maxSamples), true);
+		const brightRT = makeTarget();
+		const blurA = makeTarget();
+		const blurB = makeTarget();
+
+		const VERT = /* glsl */ `
+			varying vec2 vUv;
+			void main() {
+				vUv = uv;
+				gl_Position = vec4( position.xy, 0.0, 1.0 );
+			}
+		`;
+
+		const brightMaterial = new THREE.ShaderMaterial({
+			uniforms: {
+				tScene: { value: sceneRT.texture },
+				threshold: { value: 0.6 },
+				smoothWidth: { value: 0.25 },
+			},
+			vertexShader: VERT,
+			fragmentShader: /* glsl */ `
+				uniform sampler2D tScene;
+				uniform float threshold;
+				uniform float smoothWidth;
+				varying vec2 vUv;
+				void main() {
+					vec4 texel = texture2D( tScene, vUv );
+					float v = dot( texel.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+					gl_FragColor = vec4( texel.rgb * smoothstep( threshold, threshold + smoothWidth, v ), 1.0 );
+				}
+			`,
+			depthTest: false,
+			depthWrite: false,
+		});
+
+		const blurMaterial = new THREE.ShaderMaterial({
+			uniforms: {
+				tMap: { value: null },
+				delta: { value: new THREE.Vector2() },
+			},
+			vertexShader: VERT,
+			fragmentShader: /* glsl */ `
+				uniform sampler2D tMap;
+				uniform vec2 delta;
+				varying vec2 vUv;
+				void main() {
+					vec4 sum = texture2D( tMap, vUv ) * 0.2270270270;
+					sum += texture2D( tMap, vUv + delta * 1.3846153846 ) * 0.3162162162;
+					sum += texture2D( tMap, vUv - delta * 1.3846153846 ) * 0.3162162162;
+					sum += texture2D( tMap, vUv + delta * 3.2307692308 ) * 0.0702702703;
+					sum += texture2D( tMap, vUv - delta * 3.2307692308 ) * 0.0702702703;
+					gl_FragColor = sum;
+				}
+			`,
+			depthTest: false,
+			depthWrite: false,
+		});
+
+		const finalMaterial = new THREE.ShaderMaterial({
+			uniforms: {
+				tScene: { value: sceneRT.texture },
+				tBloom: { value: blurB.texture },
+				strength: { value: 0.45 },
+			},
+			vertexShader: VERT,
+			fragmentShader: /* glsl */ `
+				uniform sampler2D tScene;
+				uniform sampler2D tBloom;
+				uniform float strength;
+				varying vec2 vUv;
+
+				vec3 rrtAndOdtFit( vec3 v ) {
+					vec3 a = v * ( v + 0.0245786 ) - 0.000090537;
+					vec3 b = v * ( 0.983729 * v + 0.4329510 ) + 0.238081;
+					return a / b;
+				}
+				vec3 acesFilmic( vec3 color ) {
+					const mat3 inputMat = mat3(
+						vec3( 0.59719, 0.07600, 0.02840 ),
+						vec3( 0.35458, 0.90834, 0.13383 ),
+						vec3( 0.04823, 0.01566, 0.83777 )
+					);
+					const mat3 outputMat = mat3(
+						vec3(  1.60475, -0.10208, -0.00327 ),
+						vec3( -0.53108,  1.10813, -0.07276 ),
+						vec3( -0.07367, -0.00605,  1.07602 )
+					);
+					color *= 1.0 / 0.6;
+					color = inputMat * color;
+					color = rrtAndOdtFit( color );
+					color = outputMat * color;
+					return clamp( color, 0.0, 1.0 );
+				}
+				vec3 linearToSRGB( vec3 c ) {
+					return mix( c * 12.92, 1.055 * pow( c, vec3( 0.41666 ) ) - 0.055, step( vec3( 0.0031308 ), c ) );
+				}
+				void main() {
+					vec4 base = texture2D( tScene, vUv );
+					vec3 glow = texture2D( tBloom, vUv ).rgb * strength;
+					/* The scene colour is already premultiplied by its coverage and the
+					   canvas is composited premultiplied, so the glow is added in that
+					   space and its own brightness becomes coverage. That is what lets
+					   the halo sit over the page instead of on a black box. */
+					vec3 color = base.rgb + glow;
+					float alpha = clamp( base.a + dot( glow, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
+					gl_FragColor = vec4( linearToSRGB( acesFilmic( color ) ), alpha );
+				}
+			`,
+			depthTest: false,
+			depthWrite: false,
+			transparent: true,
+		});
+
+		const quad = new FullScreenQuad(brightMaterial);
+		let bloomOn = true;
+
+		const runQuad = (material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) => {
+			quad.material = material;
+			renderer.setRenderTarget(target);
+			quad.render(renderer);
+		};
+
+		const drawPost = () => {
+			renderer.setRenderTarget(sceneRT);
+			renderer.clear();
+			renderer.render(scene, camera);
+
+			if (bloomOn) {
+				runQuad(brightMaterial, brightRT);
+
+				const texel = new THREE.Vector2(1 / brightRT.width, 1 / brightRT.height);
+				blurMaterial.uniforms.tMap.value = brightRT.texture;
+				blurMaterial.uniforms.delta.value.set(texel.x * 1.5, 0);
+				runQuad(blurMaterial, blurA);
+				blurMaterial.uniforms.tMap.value = blurA.texture;
+				blurMaterial.uniforms.delta.value.set(0, texel.y * 1.5);
+				runQuad(blurMaterial, blurB);
+				blurMaterial.uniforms.tMap.value = blurB.texture;
+				blurMaterial.uniforms.delta.value.set(texel.x * 4.0, 0);
+				runQuad(blurMaterial, blurA);
+				blurMaterial.uniforms.tMap.value = blurA.texture;
+				blurMaterial.uniforms.delta.value.set(0, texel.y * 4.0);
+				runQuad(blurMaterial, blurB);
+			}
+
+			runQuad(finalMaterial, null);
+		};
 
 		/* --- pointer --- */
 		const target = { x: 0, y: 0 };
@@ -301,17 +516,41 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		};
 		window.addEventListener("pointermove", onMove, { passive: true });
 
-		/* --- resize --- */
-		const resize = () => {
-			const w = el.clientWidth || 1;
-			const h = el.clientHeight || 1;
-			renderer.setSize(w, h, false);
-			camera.aspect = w / h;
-			camera.updateProjectionMatrix();
+		/* --- size, and the quality the device can hold ---
+		   Three steps, and the first two are what a phone should stay on: the
+		   ceiling is 2, a drop to 1.5 only happens if the frame time is bad, and
+		   the last step is the bloom coming off. Nothing here fires on a machine
+		   that is keeping up. */
+		let width = 1;
+		let height = 1;
+		let step = 0;
+		const pixelRatio = () => {
+			const ceiling = step === 0 ? 2 : step === 1 ? 1.5 : 1.25;
+			return Math.min(window.devicePixelRatio || 1, ceiling);
 		};
-		resize();
-		const observer = new ResizeObserver(resize);
+		const applySize = () => {
+			width = el.clientWidth || 1;
+			height = el.clientHeight || 1;
+			const ratio = pixelRatio();
+			renderer.setPixelRatio(ratio);
+			renderer.setSize(width, height, false);
+			camera.aspect = width / height;
+			camera.updateProjectionMatrix();
+			const w = Math.max(1, Math.round(width * ratio));
+			const h = Math.max(1, Math.round(height * ratio));
+			sceneRT.setSize(w, h);
+			brightRT.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+			blurA.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+			blurB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+			bloomOn = step < 2;
+		};
+		applySize();
+		const observer = new ResizeObserver(applySize);
 		observer.observe(el);
+
+		const draw = () => {
+			drawPost();
+		};
 
 		/* --- loop ---
 		   The figure is one screen of a long page, so it must not draw while it
@@ -334,10 +573,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   well as the head. And the first time it comes on screen it wakes: the
 		   eyes come up from dim, it nods once at whoever arrived, and then it
 		   settles into following the pointer. */
+		let shadowY = Number.NaN;
+		let shadowX = Number.NaN;
 		let nextBlink = 2.4;
 		let blinkStarted = -1;
 		let greeted = -1;
 		let seen = false;
+
+		/* frame cost, measured only to decide whether to step down */
+		let frames = 0;
+		let spent = 0;
+		let last = 0;
 
 		const render = () => {
 			raf = 0;
@@ -376,6 +622,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const chest = reduced ? 1 : 1 + Math.sin(t * 0.9 + 0.6) * 0.006;
 			torso.scale.set(1, chest, 0.72);
 
+			/* Redraw the shadow only when the pose actually moved: at rest the
+			   figure breathes by a thousandth and nothing needs a new map. */
+			if (
+				Math.abs(headGroup.rotation.y - shadowY) > 0.004 ||
+				Math.abs(headGroup.rotation.x - shadowX) > 0.004
+			) {
+				shadowY = headGroup.rotation.y;
+				shadowX = headGroup.rotation.x;
+				key.shadow.needsUpdate = true;
+			}
+
 			/* Blink: 160ms, closed and open, on a timer between 3.2 and 6s. */
 			let blink = 1;
 			if (!reduced) {
@@ -393,19 +650,40 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 			const flicker = reduced ? 1 : 0.93 + Math.sin(t * 2.1) * 0.07;
 			const lit = flicker * awake;
-			pillMaterial.color.setRGB(lit, 0.74 * lit, 0.36 * lit);
+			/* Above white on purpose: the bloom threshold has to see it. */
+			pillMaterial.color.setRGB(1.0 * lit, 0.74 * lit, 0.36 * lit);
 			for (const halo of halos) {
 				(halo.material as THREE.SpriteMaterial).opacity =
 					0.62 * awake * (0.4 + 0.6 * blink);
 			}
 
-			renderer.render(scene, camera);
+			draw();
+
+			/* Frame cost, watched so a machine that cannot hold the quality can
+			   give some back. The first second is shader compilation, not cost,
+			   so it is not counted. */
+			const now = performance.now();
+			if (last && t > 1.2) {
+				spent += now - last;
+				frames += 1;
+				if (frames >= 60) {
+					if (spent / frames > 22 && step < 2) {
+						step += 1;
+						applySize();
+					}
+					frames = 0;
+					spent = 0;
+				}
+			}
+			last = now;
+
 			raf = requestAnimationFrame(render);
 		};
 
 		const start = () => {
 			if (running || !onScreen || !tabVisible) return;
 			running = true;
+			last = 0;
 			raf = requestAnimationFrame(render);
 		};
 		const stop = () => {
@@ -444,7 +722,18 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		};
 		document.addEventListener("visibilitychange", onVisibility);
 
-		start();
+		if (reduced) {
+			/* Nothing moves, so nothing needs a loop: one frame, and one more
+			   whenever the box changes shape. */
+			headGroup.rotation.y = 0.09;
+			headGroup.rotation.x = 0;
+			headGroup.rotation.z = 0;
+			pillMaterial.color.setRGB(1.0, 0.74, 0.36);
+			for (const halo of halos) (halo.material as THREE.SpriteMaterial).opacity = 0.62;
+			draw();
+		} else {
+			start();
+		}
 
 		return () => {
 			stop();
@@ -454,6 +743,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			canvas.removeEventListener("webglcontextrestored", onRestored);
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
+			quad.dispose();
+			brightMaterial.dispose();
+			blurMaterial.dispose();
+			finalMaterial.dispose();
+			for (const target of targets) target.dispose();
 			envRT.dispose();
 			pmrem.dispose();
 			/* dispose() frees three's objects; forceContextLoss() is what gives
@@ -469,6 +763,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					else material.dispose();
 				}
 			});
+			glowTexture.dispose();
+			shadowTexture.dispose();
 			el.removeChild(renderer.domElement);
 		};
 	}, []);
