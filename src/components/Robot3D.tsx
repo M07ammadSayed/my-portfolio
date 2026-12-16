@@ -35,6 +35,35 @@ function sampleProfile(controls: [number, number][], steps: number): THREE.Vecto
 	return curve.getPoints(controls.length * steps);
 }
 
+/* A lathed cylinder whose two ends are chamfered: a real bevel, so the edge
+   catches a highlight instead of ending in a facet. Built as a lathe rather
+   than a cylinder plus a ring so there is no seam where the two meet. */
+function beveledCylinder(
+	rTop: number,
+	rBot: number,
+	height: number,
+	chamfer: number,
+	radial: number,
+): THREE.LatheGeometry {
+	const half = height / 2;
+	const arc = 4;
+	const points: THREE.Vector2[] = [new THREE.Vector2(0, half)];
+	for (let i = 0; i <= arc; i += 1) {
+		const a = (i / arc) * (Math.PI / 2);
+		points.push(
+			new THREE.Vector2(rTop - chamfer + Math.cos(a) * chamfer, half - chamfer + Math.sin(a) * chamfer),
+		);
+	}
+	for (let i = 0; i <= arc; i += 1) {
+		const a = (i / arc) * (Math.PI / 2);
+		points.push(
+			new THREE.Vector2(rBot - chamfer + Math.sin(a) * chamfer, -half + chamfer - Math.cos(a) * chamfer),
+		);
+	}
+	points.push(new THREE.Vector2(0, -half));
+	return new THREE.LatheGeometry(points, radial);
+}
+
 export default function Robot3D({ className = "" }: { className?: string }) {
 	const host = useRef<HTMLDivElement | null>(null);
 
@@ -94,7 +123,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   the ground, and a cool fill so the right side never goes to black.
 		   The key and the rim are area lights, because a panel's reflection
 		   along a curve is the thing a point light cannot fake. */
-		const key = new THREE.DirectionalLight(0xfff4e4, 1.15);
+		const key = new THREE.DirectionalLight(0xfff4e4, 1.45);
 		key.position.set(-3.4, 4.2, 3.6);
 		key.castShadow = true;
 		key.shadow.mapSize.set(2048, 2048);
@@ -116,21 +145,21 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		key.shadow.needsUpdate = true;
 		scene.add(key);
 
-		const keyPanel = new THREE.RectAreaLight(0xfff0d6, 0.85, 3.4, 2.6);
+		const keyPanel = new THREE.RectAreaLight(0xfff0d6, 1.5, 3.8, 2.9);
 		keyPanel.position.set(-3.1, 3.2, 3.4);
 		keyPanel.lookAt(0, 0.5, 0);
 		scene.add(keyPanel);
 
-		const rimPanel = new THREE.RectAreaLight(0xffc98a, 0.95, 2.6, 2.0);
+		const rimPanel = new THREE.RectAreaLight(0xffc07a, 1.5, 2.4, 1.9);
 		rimPanel.position.set(-2.4, 1.0, -3.2);
 		rimPanel.lookAt(0, 0.3, 0);
 		scene.add(rimPanel);
 
-		const rim = new THREE.PointLight(AMBER, 13, 16, 2);
+		const rim = new THREE.PointLight(AMBER, 20, 18, 2);
 		rim.position.set(2.8, 1.2, -3.6);
 		scene.add(rim);
 
-		const fill = new THREE.PointLight(0x8fb6ff, 3.5, 16, 2);
+		const fill = new THREE.PointLight(0x8fb6ff, 6, 16, 2);
 		fill.position.set(3.6, -0.8, 2.8);
 		scene.add(fill);
 
@@ -146,15 +175,41 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		spec.castShadow = false;
 		scene.add(spec);
 
-		scene.add(new THREE.AmbientLight(0x2f3844, 0.3));
+		scene.add(new THREE.AmbientLight(0x2f3844, 0.16));
+
 
 		/* --- materials --- */
+		/* Roughness variation, one smooth ramp: a polished crown running down to
+		   a satin base, so the shell reads as machined in two passes rather than
+		   painted in one. It is smooth on purpose - micro-detail at this size
+		   read as dents, which is why the maps came out before. */
+		const shellRoughness = (() => {
+			const size = 256;
+			const canvas = document.createElement("canvas");
+			canvas.width = size;
+			canvas.height = size;
+			const ctx = canvas.getContext("2d");
+			if (ctx) {
+				const ramp = ctx.createLinearGradient(0, 0, 0, size);
+				ramp.addColorStop(0, "#3a3a3a");
+				ramp.addColorStop(0.35, "#585858");
+				ramp.addColorStop(0.7, "#7d7d7d");
+				ramp.addColorStop(1, "#8f8f8f");
+				ctx.fillStyle = ramp;
+				ctx.fillRect(0, 0, size, size);
+			}
+			const texture = new THREE.CanvasTexture(canvas);
+			texture.colorSpace = THREE.NoColorSpace;
+			return texture;
+		})();
+
 		const shellMaterial = new THREE.MeshPhysicalMaterial({
 			color: SHELL,
-			roughness: 0.36,
+			roughness: 1,
+			roughnessMap: shellRoughness,
 			metalness: 0.5,
-			clearcoat: 0.5,
-			clearcoatRoughness: 0.24,
+			clearcoat: 0.62,
+			clearcoatRoughness: 0.18,
 			envMapIntensity: 0.85,
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
@@ -171,12 +226,32 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		});
 
 		const visorGlass = new THREE.MeshPhysicalMaterial({
-			color: 0x04060a,
+			/* Real glass, not a tinted pane: light goes through the slab and
+			   bends, and the thickness with the IOR is what puts a visible shift
+			   on the pills sitting inside it. The colour stays near white so the
+			   eyes keep their brightness; the tint comes from the attenuation
+			   and from the dark cavity the slab covers. */
+			color: 0xffffff,
+			roughness: 0.03,
+			metalness: 0,
+			transmission: 1,
+			thickness: 0.3,
+			ior: 1.52,
+			attenuationColor: new THREE.Color(0xffffff),
+			attenuationDistance: 4,
+			clearcoat: 1,
+			clearcoatRoughness: 0.02,
+			envMapIntensity: 1.6,
+			specularIntensity: 1,
+		});
+		/* What a machine that cannot pay for a second scene render gets: the
+		   same slab, dark and opaque. Same silhouette, no refraction. */
+		const visorGlassCheap = new THREE.MeshPhysicalMaterial({
+			color: 0x0a1016,
 			roughness: 0.06,
 			metalness: 0.2,
 			clearcoat: 1,
 			clearcoatRoughness: 0.02,
-			reflectivity: 1,
 			envMapIntensity: 1.5,
 			ior: 1.6,
 		});
@@ -209,7 +284,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[0.0, -1.09],
 		];
 		const head = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(headProfile, 8), 144),
+			new THREE.LatheGeometry(sampleProfile(headProfile, coarse ? 8 : 10), coarse ? 144 : 192),
 			shellMaterial,
 		);
 		head.scale.set(1, 1, 0.9);
@@ -241,10 +316,21 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		for (const x of [-0.25, 0.25]) {
 			const pill = new THREE.Mesh(pillGeometry, pillMaterial);
 			pill.rotation.z = Math.PI / 2;
-			pill.position.set(x, 0, 0.1);
+			pill.position.set(x, 0, 0.11);
 			band.add(pill);
 			eyes.push(pill);
 		}
+
+		/* The refraction pass renders the whole scene a second time, so a phone
+		   never gets it - at 390px wide the bend is a pixel - and it is the
+		   first thing the desktop gives up when it drops a quality step. The
+		   pills stay on the face of the slab in both cases: an emissive seen
+		   through transmission loses its edge at this size, and the glass is
+		   here for the frame, the cavity and the reflection. */
+		const setGlass = (expensive: boolean) => {
+			band.material = expensive ? visorGlass : visorGlassCheap;
+		};
+		setGlass(!coarse);
 
 		/* A soft additive halo behind each pill: bloom, without a post pass. */
 		const glowTexture = (() => {
@@ -299,7 +385,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		headGroup.add(scan);
 
 		for (const side of [-1, 1]) {
-			const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.1, 40), trimMaterial);
+			const pod = new THREE.Mesh(beveledCylinder(0.12, 0.14, 0.1, 0.018, 48), trimMaterial);
 			pod.rotation.z = Math.PI / 2;
 			pod.position.set(side * 0.885, 0.1, 0.0);
 			pod.castShadow = true;
@@ -367,7 +453,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[1.42, -2.3],
 		];
 		const torso = new THREE.Mesh(
-			new THREE.LatheGeometry(sampleProfile(torsoProfile, 8), 128),
+			new THREE.LatheGeometry(sampleProfile(torsoProfile, coarse ? 8 : 10), coarse ? 128 : 160),
 			shellMaterial,
 		);
 		torso.scale.set(1, 1, 0.72);
@@ -375,6 +461,23 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		torso.castShadow = true;
 		scene.add(torso);
 
+		/* The neck does not butt into the chest: a short fillet flares out of it
+		   and dies into the shoulder, so the junction is a surface that turns
+		   instead of a line where two parts meet. */
+		const shoulderFillet = new THREE.Mesh(
+			new THREE.LatheGeometry(
+				sampleProfile([[0.315, -0.83], [0.34, -0.87], [0.42, -0.915], [0.55, -0.95], [0.68, -0.99]], 8),
+				112,
+			),
+			shellMaterial,
+		);
+		shoulderFillet.castShadow = true;
+		shoulderFillet.receiveShadow = true;
+		scene.add(shoulderFillet);
+
+		/* The neck: a plain taper with the collar ring at its base. Chamfered
+		   collars were tried and cut - at the size this is seen they read as
+		   stacked rings and a dark gap, not as machining. */
 		const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.56, 48), trimMaterial);
 		neck.position.y = -0.56;
 		neck.castShadow = true;
@@ -474,7 +577,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const brightMaterial = new THREE.ShaderMaterial({
 			uniforms: {
 				tScene: { value: sceneRT.texture },
-				threshold: { value: 0.6 },
+				threshold: { value: 0.82 },
 				smoothWidth: { value: 0.25 },
 			},
 			vertexShader: VERT,
@@ -520,7 +623,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			uniforms: {
 				tScene: { value: sceneRT.texture },
 				tBloom: { value: blurB.texture },
-				strength: { value: 0.45 },
+				strength: { value: 0.42 },
 			},
 			vertexShader: VERT,
 			fragmentShader: /* glsl */ `
@@ -594,7 +697,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					/* The halo is added after the tone map, so it never meets AgX's
 					   shoulder: the shell keeps the film curve, the glow keeps its
 					   punch. */
-					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.6;
+					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.35;
 					gl_FragColor = vec4( clamp( mapped + displayGlow, 0.0, 1.0 ), alpha );
 				}
 			`,
@@ -941,7 +1044,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const apertureGoal = reduced || !hasPointer ? 1 : 1.14 - 0.34 * Math.min(1, pointerDist / 1.05);
 			aperture += (apertureGoal - aperture) * Math.min(1, dt * 3);
 			for (const eye of eyes) eye.scale.y = aperture;
-			for (const halo of halos) halo.scale.set(0.46 * aperture, 0.32, 1);
+			for (const halo of halos) halo.scale.set(0.36 * aperture, 0.25, 1);
 
 			/* --- idle: the micro tilt, every 6 to 12 seconds, eased over a second --- */
 			if (!reduced) {
@@ -1077,6 +1180,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				   two triangles and stays: a device that has given up two steps
 				   still gets an answer when it is clicked. */
 				spec.visible = step < 2;
+				setGlass(!coarse && step === 0);
 			}
 
 			const flicker = reduced ? 1 : 0.93 + Math.sin(t * 2.1) * 0.07;
@@ -1200,6 +1304,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				}
 			});
 			glowTexture.dispose();
+		shellRoughness.dispose();
 			shadowTexture.dispose();
 			contactTexture.dispose();
 			el.removeChild(renderer.domElement);
