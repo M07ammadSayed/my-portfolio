@@ -1084,7 +1084,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				if (blinkP >= 0) {
 					blinkP += Math.min(1 / 3, dt / 0.12);
 					if (blinkP >= 1) blinkP = -1;
-					else blinkDim = 1 - 0.66 * Math.sin(blinkP * Math.PI);
+					else blinkDim = 1 - 0.35 * Math.sin(blinkP * Math.PI);
 				}
 			}
 
