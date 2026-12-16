@@ -574,7 +574,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					   the halo sit over the page instead of on a black box. */
 					vec3 color = base.rgb + glow;
 					float alpha = clamp( base.a + dot( glow, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
-					gl_FragColor = vec4( linearToSRGB( agxFilmic( color * 0.74 ) ), alpha );
+					vec3 mapped = linearToSRGB( agxFilmic( color * 0.74 ) );
+					/* The halo is added after the tone map, so it never meets AgX's
+					   shoulder: the shell keeps the film curve, the glow keeps its
+					   punch. */
+					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.6;
+					gl_FragColor = vec4( clamp( mapped + displayGlow, 0.0, 1.0 ), alpha );
 				}
 			`,
 			depthTest: false,
@@ -657,12 +662,35 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		let glanceTarget = 0;
 		let glanceHold = 0;
 		const navLinks = Array.from(document.querySelectorAll<HTMLElement>("header a, nav a"));
+		/* The span the links actually occupy, not the hero box. Mapping across the
+		   hero box collapsed every link toward the centre - the nav only covers
+		   the middle third of it - so a middle link moved the head by three
+		   degrees, which reads as nothing at all. */
+		const navSpan = () => {
+			let left = Infinity;
+			let right = -Infinity;
+			for (const link of navLinks) {
+				const box = link.getBoundingClientRect();
+				if (box.width === 0) continue;
+				left = Math.min(left, box.left);
+				right = Math.max(right, box.right);
+			}
+			if (!Number.isFinite(left) || right <= left) {
+				const box = el.getBoundingClientRect();
+				return { left: box.left, width: box.width };
+			}
+			return { left, width: right - left };
+		};
 		const onLinkEnter = (event: Event) => {
 			const node = event.currentTarget as HTMLElement;
-			const box = el.getBoundingClientRect();
+			const span = navSpan();
 			const r = node.getBoundingClientRect();
-			const nx = Math.max(-1, Math.min(1, ((r.left + r.width / 2 - box.left) / box.width) * 2 - 1));
-			glanceTarget = Math.max(-0.14, Math.min(0.14, nx * 0.2));
+			const nx = Math.max(-1, Math.min(1, ((r.left + r.width / 2 - span.left) / span.width) * 2 - 1));
+			/* A floor as well as a slope: a link in the middle of the bar still
+			   has to move the head enough to read as a glance, so the magnitude
+			   runs from 0.12 rad in the centre to 0.16 rad at the ends. */
+			const magnitude = 0.12 + 0.04 * Math.abs(nx);
+			glanceTarget = nx >= 0 ? magnitude : -magnitude;
 			glanceHold = 1;
 			inputPending = true;
 		};
