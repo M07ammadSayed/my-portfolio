@@ -1114,6 +1114,21 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   The step's own shade is baked into the cavity term, which is exact
 		   and costs nothing per frame. */
 		torso.castShadow = false;
+
+		/* The bust tips back about the base of the neck. The camera sits above
+		   the chest, so its front was read almost edge-on, and the same surface
+		   turned a few degrees toward the eye is what makes it legible. A
+		   translation cannot do that: what is visible is set by the angle, not
+		   by the framing. The pivot is held in place so the collar, the neck
+		   and the head do not move at all. */
+		const BUST_TILT = -0.16;
+		const BUST_PIVOT = -0.95;
+		torso.rotation.x = BUST_TILT;
+		torso.position.set(
+			0,
+			BUST_PIVOT * (1 - Math.cos(BUST_TILT)),
+			-BUST_PIVOT * Math.sin(BUST_TILT),
+		);
 		scene.add(torso);
 
 		/* The neck does not butt into the chest: a fillet turns out of it and
