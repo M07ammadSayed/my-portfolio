@@ -144,7 +144,7 @@ export default function HeroStageLive() {
 						    the page's subject, so the name is the h1. The line under it is a
 						    paragraph that looks exactly as it did, and stays out of the
 						    accessibility tree because its middle word changes on its own clock. */}
-						<h1 className="mono m-0 text-[11px] font-normal uppercase leading-[1.6] tracking-[0.2em] text-[var(--ink-3)]">
+						<h1 className="mono m-0 text-[12px] font-normal uppercase leading-[1.6] tracking-[0.13em] text-[var(--ink-3)]">
 							Muhammad Sayyid · Application Security Engineer
 						</h1>
 						<p
@@ -198,13 +198,13 @@ export default function HeroStageLive() {
 						>
 							<ArrowDown size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-[var(--accent)]" />
 							<span>
-								<span className="mono mr-2 text-[11px] uppercase tracking-[0.15em] text-[var(--accent)]">
+								<span className="mono mr-2 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 									SEC-02
 								</span>
 								One request, two customers, walked through beat by beat.
 							</span>
 						</a>
-						<p className="mono mt-6 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+						<p className="mono mt-6 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							Available for application security roles.
 						</p>
 					</div>
