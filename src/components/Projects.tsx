@@ -98,11 +98,13 @@ export default function Projects() {
 	return (
 		<section
 			id="projects"
-			className="relative z-10 mx-auto max-w-6xl px-6 py-24 md:py-32"
+			className="relative z-10 mx-auto max-w-6xl px-6 pt-8 pb-16 md:pt-10 md:pb-24"
 		>
 			<SectionHeader
 				icon={Code}
+				label="Projects"
 				title="Featured Projects"
+				meta={`${projects.length} projects`}
 				desc="Security assessments and applications I've built and secured."
 			/>
 			<div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">

@@ -82,15 +82,22 @@ const CERTIFICATIONS = [
 	},
 ];
 
+const SKILL_COUNT = SKILL_CATEGORIES.reduce(
+	(total, category) => total + category.skills.length,
+	0,
+);
+
 export default function Skills() {
 	return (
 		<section
 			id="skills"
-			className="relative z-10 mx-auto max-w-6xl px-6 py-24 md:py-32"
+			className="relative z-10 mx-auto max-w-6xl px-6 pt-8 pb-16 md:pt-10 md:pb-24"
 		>
 			<SectionHeader
 				icon={Code}
+				label="Skills"
 				title="Skills & Technologies"
+				meta={`${SKILL_CATEGORIES.length} categories · ${SKILL_COUNT} tools`}
 				desc="Tools and technologies I work with to build and secure applications."
 			/>
 
@@ -107,11 +114,13 @@ export default function Skills() {
 				))}
 			</dl>
 
-			<div className="mt-20">
+			<div className="mt-14 md:mt-16">
 				<SectionHeader
 					icon={Award}
+					label="Certifications"
 					title="Certifications"
-					desc="Professional certifications and ongoing training."
+					level="md"
+					meta={`${CERTIFICATIONS.length} certifications`}
 				/>
 				<ul className="m-0 list-none p-0">
 					{CERTIFICATIONS.map((cert, index) => (

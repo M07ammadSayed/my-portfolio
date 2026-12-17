@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SectionHeader from "./SectionHeader";
 import counts from "@/data/findings";
 import { allFindings } from "@/data/walkthroughs";
 import FindingCard from "./FindingCard";
@@ -22,31 +23,21 @@ export default function Findings() {
 			aria-labelledby="findings-title"
 			className="relative z-10 mx-auto max-w-6xl px-6 pb-2 md:pb-4"
 		>
-			<div className="border-t border-[var(--hairline)] pt-10 md:pt-12">
-				<div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-					<p className="label">Findings</p>
-					<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
-						{allFindings.length} of {counts.closed} closed findings written up
-					</p>
-				</div>
-				<h2
-					id="findings-title"
-					className="mt-3 text-[clamp(1.35rem,2.6vw,1.9rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--ink)]"
-				>
-					Each finding gets a page.
-				</h2>
-				<p className="mt-3 max-w-2xl text-[13.5px] leading-[1.7] text-[var(--ink-2)]">
-					A card opens the full write-up: the request, the check that was
-					missing, the fix, and the test that holds it.{" "}
-					{unwritten > 0
+			<SectionHeader
+				label="Findings"
+				title="Each finding gets a page."
+				titleId="findings-title"
+				meta={`${allFindings.length} of ${counts.closed} closed findings written up`}
+				desc={`A card opens the full write-up: the request, the check that was missing, the fix, and the test that holds it. ${
+					unwritten > 0
 						? `The other ${unwritten} were closed in the same review; they are listed on the findings page with the surface and the commit that closed each one.`
-						: "All of them are written up."}
-				</p>
-			</div>
+						: "All of them are written up."
+				}`}
+			/>
 
 			<div
 				className={
-					"mt-8 " + (allFindings.length > 1 ? "grid gap-5 md:grid-cols-2" : "")
+					allFindings.length > 1 ? "grid gap-5 md:grid-cols-2" : ""
 				}
 			>
 				{allFindings.map((finding) => (

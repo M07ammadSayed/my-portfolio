@@ -1,9 +1,9 @@
 {
  "contrast": 4.67,
  "contrastPair": "--ink-3 on --panel-2",
- "jsKb": 650.3,
+ "jsKb": 650.5,
  "jsFrameworkKb": 361,
- "jsAppKb": 289.4,
+ "jsAppKb": 289.6,
  "cssKb": 13.7,
  "files": 21,
  "measuredAt": "2026-12-17",

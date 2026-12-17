@@ -36,11 +36,13 @@ export default function Experience() {
 	return (
 		<section
 			id="experience"
-			className="py-24 md:py-32 px-6 max-w-5xl mx-auto relative z-10"
+			className="pt-8 pb-16 md:pt-10 md:pb-24 px-6 max-w-6xl mx-auto relative z-10"
 		>
 			<SectionHeader
 				icon={Briefcase}
+				label="Experience"
 				title="Professional Experience"
+				meta={`${services.length} services`}
 				desc="Consulting and applied security work."
 			/>
 
