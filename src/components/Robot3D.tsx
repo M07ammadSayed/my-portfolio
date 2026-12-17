@@ -1546,8 +1546,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					mapped = clamp( ( mapped - uPivot ) * uContrast + uPivot, 0.0, 1.0 );
 					float luma = dot( mapped, vec3( 0.2126, 0.7152, 0.0722 ) );
 					mapped *= mix(
-						vec3( 0.96, 0.99, 1.05 ),
-						vec3( 1.06, 1.00, 0.94 ),
+						vec3( 0.913, 1.006, 1.193 ),
+						vec3( 1.118, 0.981, 0.843 ),
 						smoothstep( 0.02, 0.55, luma )
 					);
 					/* The halo is added after the tone map, so it never meets AgX's
@@ -1582,6 +1582,23 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					   what the page sees. */
 					float vig = 1.0 - uVignette * smoothstep( 0.15, 0.62, length( vUv - vec2( 0.5 ) ) );
 					vec3 lit = ( mapped + displayGlow + streak ) * vig;
+					/* --- the dither ---
+					   The last thing the frame gets. Every slow dark ramp on the
+					   figure - the falloff under the jaw, the room on the shell,
+					   the halo around the visor - is a gradient crossing eight
+					   bits, and a slow gradient across eight bits is a set of
+					   visible steps. A triangular dither of one code value per
+					   channel, weighted toward the shadows where the steps live,
+					   costs nothing and turns those steps into noise the eye does
+					   not resolve. It is added after the vignette so it survives
+					   the darkest corner, and it is one code value, so it can
+					   never lift the blacks or the visor edge. */
+					float litLuma = dot( lit, vec3( 0.2126, 0.7152, 0.0722 ) );
+					float dn =
+						fract( sin( dot( vUv, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) +
+						fract( sin( dot( vUv, vec2( 39.3468, 11.135 ) ) ) * 24634.6345 ) -
+						1.0;
+					lit += dn * ( 1.0 / 255.0 ) * mix( 1.4, 0.5, smoothstep( 0.0, 0.30, litLuma ) );
 					float cover = clamp( alpha + dot( streak, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
 					gl_FragColor = vec4( clamp( lit, 0.0, 1.0 ), cover );
 				}
