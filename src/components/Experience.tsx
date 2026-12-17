@@ -72,7 +72,7 @@ export default function Experience() {
 											: "")
 									}
 								>
-									<h4 className="text-[0.92rem] font-medium text-[var(--ink)]">
+									<h4 className="text-[1rem] font-medium text-[var(--ink)]">
 										<span className="mr-2 text-[var(--accent)]">–</span>
 										{service.title}
 									</h4>

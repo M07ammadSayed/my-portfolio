@@ -50,7 +50,9 @@ export default function SectionHeader({
 								aria-hidden="true"
 							/>
 						)}
-						<span className="label">{label}</span>
+						{label.trim().toLowerCase() !== title.trim().toLowerCase() && (
+							<span className="label">{label}</span>
+						)}
 					</span>
 					{meta && (
 						<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
@@ -63,7 +65,7 @@ export default function SectionHeader({
 					className={
 						big
 							? "mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]"
-							: "mt-2 text-[1.05rem] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]"
+							: "mt-2 text-[1.2rem] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]"
 					}
 				>
 					{title}
