@@ -1,8 +1,6 @@
 "use client";
 import { Terminal, Shield, Code, Database, Globe, Layers, Bug } from "lucide-react";
 import SectionHeader from "./SectionHeader";
-import ProjectCard from "./ProjectCard";
-import DrawIn from "./DrawIn";
 
 type Project = {
 	icon: React.ElementType;
@@ -11,11 +9,17 @@ type Project = {
 	bullets?: string[];
 	link?: string;
 	tags: string[];
+	stats?: { value: string; label: string }[];
 };
 
 const projects: Project[] = [
 	{
 		icon: Shield,
+		stats: [
+			{ value: "06", label: "findings" },
+			{ value: "03", label: "critical" },
+			{ value: "03", label: "high" },
+		],
 		title: "DVBank: REST API Vulnerability Assessment",
 		desc: "Vulnerability assessment of a banking application's REST API that a four-person team built as an assessment target.",
 		bullets: [
@@ -95,6 +99,8 @@ const projects: Project[] = [
 ];
 
 export default function Projects() {
+	const [flagship, second, ...rest] = projects;
+
 	return (
 		<section
 			id="projects"
@@ -107,19 +113,125 @@ export default function Projects() {
 				meta={`${projects.length} projects`}
 				desc="Security assessments and applications I've built and secured."
 			/>
-			<div className="grid grid-cols-1 gap-px border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-2">
-				{projects.map((project, index) => (
-					<DrawIn key={project.title} delay={index * 70} className="h-full bg-[var(--ground)]">
-						<ProjectCard {...project} />
-					</DrawIn>
+
+			{/* The strongest assessment, at full width: the report numbers are
+			    read before any sentence is. */}
+			<article className="border border-[var(--hairline)] bg-[var(--panel)]">
+				<div className="border-b border-[var(--hairline)] px-6 py-4 md:px-8">
+					<span className="label">Flagship assessment</span>
+				</div>
+
+				<div className="px-6 py-6 md:px-8 md:py-7">
+					<h3 className="max-w-2xl text-[1.35rem] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)] md:text-[1.6rem]">
+						{flagship.title}
+					</h3>
+					<p className="mt-3 max-w-2xl text-[15px] leading-[1.6] text-[var(--ink-2)]">
+						{flagship.desc}
+					</p>
+
+					{flagship.stats && (
+						<dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y border-[var(--hairline)] py-5">
+							{flagship.stats.map((stat) => (
+								<div key={stat.label}>
+									<dt className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+										{stat.label}
+									</dt>
+									<dd className="m-0 mt-1 font-mono text-[1.75rem] leading-none text-[var(--accent)]">
+										{stat.value}
+									</dd>
+								</div>
+							))}
+						</dl>
+					)}
+
+					<ul className="m-0 mt-5 grid list-none gap-2 p-0 md:grid-cols-2 md:gap-x-10">
+						{flagship.bullets?.map((bullet) => (
+							<li key={bullet} className="flex gap-2.5 text-[15px] leading-[1.6] text-[var(--ink-2)]">
+								<span aria-hidden="true" className="mono mt-[1px] shrink-0 text-[var(--accent)]">
+									—
+								</span>
+								<span>{bullet}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--hairline)] px-6 py-3 md:px-8">
+					{flagship.tags.map((tag) => (
+						<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+							{tag}
+						</span>
+					))}
+				</div>
+			</article>
+
+			{/* The second assessment keeps its evidence, at a step down in size:
+			    its findings sit beside the claim rather than under it. */}
+			<article className="mt-6 border border-[var(--hairline)] bg-[var(--panel)] md:mt-8">
+				{/* On a phone the card ends on its tags, the way the flagship does;
+				    at 1440 the tags sit under the sentence, beside the evidence. */}
+				<div className="grid gap-y-5 px-6 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-x-10 md:gap-y-3 md:px-8 md:py-7">
+					<div className="md:col-start-1 md:row-start-1">
+						<h3 className="text-[1.05rem] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)] md:text-[1.15rem]">
+							{second.title}
+						</h3>
+						<p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-2)]">
+							{second.desc}
+						</p>
+					</div>
+					<ul className="m-0 list-none space-y-2 p-0 md:col-start-2 md:row-span-2 md:row-start-1">
+						{second.bullets?.map((bullet) => (
+							<li key={bullet} className="flex gap-2.5 text-[15px] leading-[1.6] text-[var(--ink-2)]">
+								<span aria-hidden="true" className="mono mt-[1px] shrink-0 text-[var(--accent)]">
+									—
+								</span>
+								<span>{bullet}</span>
+							</li>
+						))}
+					</ul>
+					<div className="flex flex-wrap gap-x-3 gap-y-1 md:col-start-1 md:row-start-2">
+						{second.tags.map((tag) => (
+							<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+								{tag}
+							</span>
+						))}
+					</div>
+				</div>
+			</article>
+
+			{/* The rest as an index: a title to scan, a sentence to place it. */}
+			<ul className="m-0 mt-8 list-none border-t border-[var(--hairline)] p-0">
+				{rest.map((project) => (
+					<li key={project.title} className="border-b border-[var(--hairline)]">
+						<div className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+							<h3 className="text-[15px] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--ink)] md:text-base">
+								{project.link ? (
+									<a
+										href={project.link}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+									>
+										{project.title}
+									</a>
+								) : (
+									project.title
+								)}
+							</h3>
+							<p className="m-0 text-[14px] leading-[1.55] text-[var(--ink-2)]">
+								{project.desc}
+							</p>
+							<div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 md:col-span-2">
+								{project.tags.map((tag) => (
+									<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+										{tag}
+									</span>
+								))}
+							</div>
+						</div>
+					</li>
 				))}
-				{/* An odd card count leaves the last row half empty, and the grid's own
-				    background would fill that cell with a hairline slab. One ground-
-				    coloured cell keeps the row looking like a row. */}
-				{projects.length % 2 === 1 && (
-					<div aria-hidden="true" className="hidden bg-[var(--ground)] md:block" />
-				)}
-			</div>
+			</ul>
 		</section>
 	);
 }
