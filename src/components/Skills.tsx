@@ -131,7 +131,7 @@ export default function Skills() {
 										href={cert.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="text-[14px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+										className="inline-flex min-h-6 items-center text-[14px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
 									>
 										{cert.name}
 									</a>

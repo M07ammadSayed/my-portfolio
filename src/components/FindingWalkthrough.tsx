@@ -1163,7 +1163,7 @@ export default function FindingWalkthrough({
 				{permalink ? (
 					<Link
 						href={`/findings/${spec.slug}`}
-						className="mono group mt-4 inline-flex items-center gap-2 text-[11px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+						className="mono group mt-4 inline-flex min-h-6 items-center gap-2 text-[11px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
 					>
 						<span aria-hidden="true">→</span>
 						{spec.id} has a page of its own

@@ -48,7 +48,7 @@ export default function Footer() {
 					    a contact nobody uses. */}
 					<a
 						href={MAILTO}
-						className="mono mt-8 inline-block border-b border-[var(--accent)]/30 pb-1 text-[clamp(0.95rem,1.9vw,1.3rem)] tracking-[-0.01em] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						className="mono mt-8 inline-flex min-h-6 items-center border-b border-[var(--accent)]/30 pb-1 text-[clamp(0.95rem,1.9vw,1.3rem)] tracking-[-0.01em] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
 					>
 						{EMAIL}
 					</a>

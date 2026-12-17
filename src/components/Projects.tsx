@@ -210,7 +210,7 @@ export default function Projects() {
 										href={project.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+										className="inline-flex min-h-6 items-center underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
 									>
 										{project.title}
 									</a>

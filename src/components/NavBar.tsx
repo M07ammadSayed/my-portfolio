@@ -452,7 +452,7 @@ export default function NavBar() {
 				>
 					<Link
 						href="/"
-						className="mono inline-flex items-center px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
+						className="mono inline-flex min-h-6 items-center px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
 						aria-label="Muhammad Sayyid, home"
 					>
 						&lt;0xMS /&gt;
@@ -610,7 +610,7 @@ export default function NavBar() {
 						<div className="shrink-0 border-t border-[var(--hairline)] px-5 pb-4 pt-3.5">
 							<a
 								href={MAILTO}
-								className="mono block text-center text-[11px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
+								className="mono flex min-h-6 items-center justify-center text-[11px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
 							>
 								contact@muhammadsayyid.com
 							</a>
