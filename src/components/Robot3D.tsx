@@ -181,7 +181,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const pmrem = new THREE.PMREMGenerator(renderer);
 		const envRT = pmrem.fromScene(envScene, 0.04);
 		scene.environment = envRT.texture;
-		scene.environmentIntensity = 0.55;
+		/* Up with the coat: the room is what the sharper reflection shows. */
+		scene.environmentIntensity = 0.62;
 
 		RectAreaLightUniformsLib.init();
 
@@ -368,9 +369,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			roughness: 1,
 			roughnessMap: shellRoughness,
 			metalness: 0.5,
-			clearcoat: 0.62,
-			clearcoatRoughness: 0.18,
-			envMapIntensity: 0.85,
+			/* The coat is a mirror, not a sheen. At 0.18 the clearcoat blurred
+			   every reflection into one soft blob, which is what made the dome
+			   read as a lit sphere rather than a finished surface: a softbox has
+			   an edge, and the eye only believes the curve when it can follow
+			   that edge around it. */
+			clearcoat: 0.8,
+			clearcoatRoughness: 0.07,
+			envMapIntensity: 1.05,
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
 			sheenRoughness: 0.6,
@@ -576,9 +582,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			roughness: 1,
 			roughnessMap: shellRoughness,
 			metalness: 0.55,
-			clearcoat: 0.62,
-			clearcoatRoughness: 0.18,
-			envMapIntensity: 0.9,
+			clearcoat: 0.8,
+			clearcoatRoughness: 0.07,
+			envMapIntensity: 1.15,
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
 			sheenRoughness: 0.6,
@@ -1344,11 +1350,21 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				uniform vec2 delta;
 				varying vec2 vUv;
 				void main() {
-					vec4 sum = texture2D( tMap, vUv ) * 0.2270270270;
-					sum += texture2D( tMap, vUv + delta * 1.3846153846 ) * 0.3162162162;
-					sum += texture2D( tMap, vUv - delta * 1.3846153846 ) * 0.3162162162;
-					sum += texture2D( tMap, vUv + delta * 3.2307692308 ) * 0.0702702703;
-					sum += texture2D( tMap, vUv - delta * 3.2307692308 ) * 0.0702702703;
+					/* Nine taps, not five. Five taps of a small hot specular
+					   leave a copy of it at each tap offset, and the second axis
+					   copies those copies: on the shell that read as a plaid,
+					   a bright rectangle with a grid across it. The coat hid it
+					   while the coat was soft. Nine taps of a normalised gaussian
+					   spread the same energy with no lattice in it. */
+					vec4 sum = texture2D( tMap, vUv ) * 0.1994711;
+					sum += texture2D( tMap, vUv + delta * 1.0 ) * 0.1758607;
+					sum += texture2D( tMap, vUv - delta * 1.0 ) * 0.1758607;
+					sum += texture2D( tMap, vUv + delta * 2.0 ) * 0.1209811;
+					sum += texture2D( tMap, vUv - delta * 2.0 ) * 0.1209811;
+					sum += texture2D( tMap, vUv + delta * 3.0 ) * 0.0662831;
+					sum += texture2D( tMap, vUv - delta * 3.0 ) * 0.0662831;
+					sum += texture2D( tMap, vUv + delta * 4.0 ) * 0.0291593;
+					sum += texture2D( tMap, vUv - delta * 4.0 ) * 0.0291593;
 					gl_FragColor = sum;
 				}
 			`,
