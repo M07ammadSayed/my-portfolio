@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 // meta, the Open Graph card and the Twitter card. Keep the three in step by
 // reading DESCRIPTION, never by editing a copy of it.
 const DESCRIPTION =
-	"Muhammad Sayyid is an application security engineer in Egypt working on API security across containerized and cloud-native environments, with secure code review of Node.js and Java applications.";
+	"Application security engineer in Egypt. API security in cloud-native environments, secure code review of Node.js and Java.";
 
 export const metadata: Metadata = {
 	title: "Muhammad Sayyid | Application Security Engineer",

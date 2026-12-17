@@ -35,7 +35,7 @@ export default function Footer() {
 					<h2 className="mt-3 text-[clamp(1.7rem,3.4vw,2.7rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[var(--ink)]">
 						Let&apos;s talk AppSec.
 					</h2>
-					<p className="mx-auto mt-4 max-w-md text-[14px] leading-[1.7] text-[var(--ink-2)]">
+					<p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.7] text-[var(--ink-2)]">
 						Open to application security roles. The SEC-02 write-up shows
 						the review, the fix and the test that holds it.
 					</p>
