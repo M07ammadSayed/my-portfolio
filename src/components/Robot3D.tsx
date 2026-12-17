@@ -753,6 +753,13 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[1.39, -1.7],
 			[1.41, -1.9],
 			[1.42, -2.3],
+			/* The chest keeps going below anything the camera can see. On a
+			   narrow canvas the figure sits a little smaller in frame, and the
+			   old end at -2.3 came inside the bottom edge there: the body
+			   stopped and the frame went to floor shadow under it, which reads
+			   as a gap under the chest. */
+			[1.43, -2.75],
+			[1.45, -3.6],
 		];
 		/* The same cavity bake the head uses, for the same reason: the crevice
 		   has to drive the reflection, not the base colour, because on a dark
@@ -1265,27 +1272,15 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   only starts once the finger has actually travelled. */
 		let touchStart: { x: number; y: number; t: number } | null = null;
 		let touchDragging = false;
-		const DRAG_PX = 8;
-		const onMove = (event: PointerEvent) => {
-			if (event.pointerType === "touch") {
-				if (!touchStart) return;
-				if (!touchDragging) {
-					const dx = Math.abs(event.clientX - touchStart.x);
-					const dy = Math.abs(event.clientY - touchStart.y);
-					if (dx <= DRAG_PX) return;
-					/* A finger moving mostly down the page is scrolling it. Hand
-					   that gesture back untouched rather than steering and
-					   scrolling at once. */
-					if (dx <= dy * 1.2) {
-						touchStart = null;
-						return;
-					}
-					touchDragging = true;
-				}
-			}
+		const DRAG_PX = 5;
+		/* A drag is a gesture across the figure, not a pointer position: the
+		   finger only travels a fraction of the screen, so the travel is
+		   multiplied to reach the full neck range with a comfortable swipe. */
+		const DRAG_GAIN = 2.2;
+		const steer = (clientX: number, clientY: number, gain = 1) => {
 			const box = el.getBoundingClientRect();
-			const nx = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1));
-			const ny = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1));
+			const nx = Math.max(-1, Math.min(1, (((clientX - box.left) / box.width) * 2 - 1) * gain));
+			const ny = Math.max(-1, Math.min(1, (((clientY - box.top) / box.height) * 2 - 1) * gain));
 			const now = performance.now();
 			if (lastMoveAt > 0) {
 				const span = Math.max(8, now - lastMoveAt) / 1000;
@@ -1299,7 +1294,40 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			hasPointer = true;
 			inputPending = true;
 		};
+		const dragStep = (clientX: number, clientY: number) => {
+			if (!touchStart) return;
+			if (!touchDragging) {
+				const dx = Math.abs(clientX - touchStart.x);
+				const dy = Math.abs(clientY - touchStart.y);
+				if (dx <= DRAG_PX) return;
+				/* A finger moving mostly down the page is scrolling it. Hand
+				   that gesture back untouched rather than steering and scrolling
+				   at once. A modest diagonal is still a drag. */
+				if (dx <= dy * 0.9) {
+					touchStart = null;
+					return;
+				}
+				touchDragging = true;
+			}
+			steer(clientX, clientY, DRAG_GAIN);
+		};
+		const onMove = (event: PointerEvent) => {
+			if (event.pointerType === "touch") {
+				dragStep(event.clientX, event.clientY);
+				return;
+			}
+			steer(event.clientX, event.clientY);
+		};
+		/* Chrome hands a touch gesture to the scroller and stops sending
+		   pointermove for it, which is why a drag steered by almost nothing.
+		   touchmove keeps arriving during a scroll, and it is read passively,
+		   so the page still scrolls exactly as it did. */
+		const onTouchMove = (event: TouchEvent) => {
+			if (event.touches.length !== 1) return;
+			dragStep(event.touches[0].clientX, event.touches[0].clientY);
+		};
 		window.addEventListener("pointermove", onMove, { passive: true });
+		window.addEventListener("touchmove", onTouchMove, { passive: true });
 		const LEAD = 0.1;
 		const onScrollInput = () => { inputPending = true; };
 		window.addEventListener("scroll", onScrollInput, { passive: true });
@@ -1422,7 +1450,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* A dead zone in the middle, then a smooth ramp out of it: the head sits
 		   still while the pointer is near the centre of the figure, and picks the
 		   movement up without a step where the zone ends. */
-		const DEAD = 0.16;
+		/* The pointer needs a dead zone this wide; a phone tilt does not. At 0.16
+		   a five degree tilt landed inside it and moved the head by nothing. */
+		const DEAD = isTouch ? 0.04 : 0.16;
 		const shape = (v: number) => {
 			const a = Math.abs(v);
 			if (a <= DEAD) return 0;
@@ -1619,7 +1649,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				if (motion.hasTilt) {
 					/* Low-passed before the spring: raw orientation is noisy at
 					   the degree level and the spring alone would transmit it. */
-					const follow = Math.min(1, dt * 5);
+					const follow = Math.min(1, dt * 14);
 					target.x += (motion.tiltX - target.x) * follow;
 					target.y += (motion.tiltY - target.y) * follow;
 				}
@@ -1931,6 +1961,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			canvas.removeEventListener("webglcontextrestored", onRestored);
 			observer.disconnect();
 			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("touchmove", onTouchMove);
 			window.removeEventListener("deviceorientation", onOrient);
 			window.removeEventListener("pointerdown", requestOrientation);
 			window.removeEventListener("pointerdown", onDownWindow);

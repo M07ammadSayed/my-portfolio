@@ -2064,6 +2064,14 @@ body {
 	height: 100dvh;
 	overflow: hidden;
 }
+/* The minifier drops a plain duplicate declaration when every targeted browser
+   supports dvh, which would leave a browser without dvh with no height at all
+   rather than the old one. An @supports block survives it. */
+@supports not (height: 100dvh) {
+	.hero-stage-pin {
+		height: 100vh;
+	}
+}
 
 .hero-figure {
 	position: absolute;
