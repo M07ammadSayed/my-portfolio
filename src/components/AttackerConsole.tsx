@@ -312,7 +312,7 @@ export default function AttackerConsole() {
 							autoCorrect="off"
 							spellCheck={false}
 							enterKeyHint="send"
-							className="mono min-w-0 flex-1 bg-transparent text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-3)]"
+							className="mono min-h-8 min-w-0 flex-1 bg-transparent text-[12px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-3)]"
 						/>
 						<button
 							type="submit"

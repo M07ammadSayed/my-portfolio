@@ -61,7 +61,7 @@ export default function ClosedFindings() {
 						<h3 className="mt-3 text-[15.5px] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--ink)]">
 							{finding.title}
 						</h3>
-						<p className="mt-2 max-w-[62ch] text-[13px] leading-[1.7] text-[var(--ink-2)]">
+						<p className="mt-2 max-w-[62ch] text-[15px] leading-[1.7] text-[var(--ink-2)]">
 							{finding.summary}
 						</p>
 
