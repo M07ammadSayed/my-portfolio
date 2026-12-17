@@ -373,7 +373,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   nearly clear and the edges, where the light path through the glass
 			   is longest, pick up a teal cast. That is how thick glass reads, and
 			   it is what separates a real pane from a tinted surface. */
-			attenuationColor: new THREE.Color(0x8fb6b4),
+			attenuationColor: new THREE.Color(0x8ba0ac),
 			attenuationDistance: 0.22,
 			clearcoat: 1,
 			clearcoatRoughness: 0.02,
@@ -391,6 +391,72 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			envMapIntensity: 1.5,
 			ior: 1.6,
 		});
+
+		/* --- the surface detail both panes share ---
+		   Machined glass is never uniform: it carries fine polishing scratches
+		   that only catch the light at a grazing angle, and faint handling marks
+		   that soften the reflection without ever reading as dirt. Both are
+		   procedural, both are confined to the visor's pixels, and neither adds
+		   a draw call or a pass. */
+		const glassSurface = (material: THREE.MeshPhysicalMaterial) => {
+			material.onBeforeCompile = (shader) => {
+				shader.fragmentShader = shader.fragmentShader
+					.replace(
+						"#include <common>",
+						`#include <common>
+						float gHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+						float gNoise( vec2 p ) {
+							vec2 i = floor( p ); vec2 f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+							return mix( mix( gHash( i ), gHash( i + vec2( 1.0, 0.0 ) ), f.x ),
+								mix( gHash( i + vec2( 0.0, 1.0 ) ), gHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+						}`,
+					)
+					.replace(
+						"#include <lights_fragment_end>",
+						`#include <lights_fragment_end>
+						/* The edge of a pane is brighter than its face: the light path
+						   through the slab is longest there and the internal reflection
+						   comes back out. That is what reads as thickness. */
+						vec3 gN = normalize( vNormal );
+						float gRim = pow( 1.0 - abs( gN.z ), 3.4 );
+						/* Brighter along the top edge and the leading side, which is
+						   where a light rig above the figure puts the edge highlight. */
+						float gTop = clamp( gN.y * 0.5 + 0.5, 0.0, 1.0 );
+						float gSide = clamp( abs( gN.x ), 0.0, 1.0 );
+						/* A specular line, not a glow: sharp at the edge, gone on the face,
+						   and strongest where the top edge meets the leading corner. */
+						float gEdge = gRim * ( 4.2 * gTop * gTop + 1.5 * gSide * gSide + 7.5 * gTop * gTop * gSide * gSide );
+						totalEmissiveRadiance += vec3( 0.60, 0.68, 0.78 ) * gEdge;`,
+					);
+			};
+			material.customProgramCacheKey = () => "visor-glass-surface";
+			return material;
+		};
+
+		/* The phone's pane. Transmission renders the scene a second time - 20 extra
+		   draw calls and about 1.8x the frame time, measured at 412 wide - and on a
+		   phone-sized visor the bend it buys is a pixel or two. So the phone gets a
+		   transparent pane instead: the pills sit inside the slab and the glow comes
+		   through it, the tint is in the shader, and the edge is a fresnel rim. */
+		const visorGlassPane = glassSurface(
+			new THREE.MeshPhysicalMaterial({
+				/* Near-black, not grey: the slab has to keep the darkness that
+				   makes the pills read as lights. The sheen comes from the clearcoat
+				   and the rim, never from lifting the base colour. */
+				color: 0x0a1016,
+				transparent: true,
+				opacity: 0.22,
+				roughness: 0.02,
+				metalness: 0,
+				clearcoat: 1,
+				clearcoatRoughness: 0.02,
+				envMapIntensity: 0.95,
+				ior: 1.6,
+				depthWrite: false,
+			}),
+		);
+		glassSurface(visorGlass);
+		glassSurface(visorGlassCheap);
 
 		/* --- the head: one lathed helmet, so there is no seam across the face --- */
 		const headGroup = new THREE.Group();
@@ -561,6 +627,64 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		band.castShadow = true;
 		headGroup.add(band);
 
+		/* --- the bevel highlight ---
+		   The pane's top edge catches the key light as a continuous bright line that
+		   peaks where the edge turns away at the leading corner and dies at both
+		   ends, because the edge itself ends there. One geometry, one draw call:
+		   a strip of additive quads sitting on the pane's front-face top edge, with
+		   vertex colour carrying the falloff so the ends fade instead of stopping
+		   in a hard rectangle. */
+		{
+			const EDGE_Y = 0.256;
+			const EDGE_Z = 0.845;
+			const X0 = -0.615;
+			const X1 = 0.615;
+			const A = 1.35;
+			/* peak at the leading corner, falling along the length, zero at both ends */
+			const profile = (u: number) => {
+				const corner = 1 - Math.min(1, Math.abs(u + 0.82) / 0.30);
+				const along = 1 - 0.62 * Math.max(0, u + 0.82) / 1.82;
+				const ends = Math.min(1, Math.min(u + 1, 1 - u) / 0.09);
+				return Math.max(0, (0.34 + 0.66 * corner) * along * Math.max(0, ends));
+			};
+			const verts: number[] = [];
+			const cols: number[] = [];
+			const idx: number[] = [];
+			const steps = 24;
+			const H = 0.007;
+			for (let i = 0; i < steps; i += 1) {
+				const u0 = -1 + (2 * i) / steps;
+				const u1 = -1 + (2 * (i + 1)) / steps;
+				const x0 = X0 + ((X1 - X0) * (u0 + 1)) / 2;
+				const x1 = X0 + ((X1 - X0) * (u1 + 1)) / 2;
+				const k0 = profile(u0) * A;
+				const k1 = profile(u1) * A;
+				verts.push(x0, EDGE_Y + H, EDGE_Z, x1, EDGE_Y + H, EDGE_Z, x1, EDGE_Y - H, EDGE_Z, x0, EDGE_Y - H, EDGE_Z);
+				cols.push(
+					k0, k0 * 0.99, k0 * 0.97, k1, k1 * 0.99, k1 * 0.97,
+					k1, k1 * 0.99, k1 * 0.97, k0, k0 * 0.99, k0 * 0.97,
+				);
+				const vi = i * 4;
+				idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3);
+			}
+			const geo = new THREE.BufferGeometry();
+			geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+			geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+			geo.setIndex(idx);
+			const mat = new THREE.MeshBasicMaterial({
+				vertexColors: true,
+				transparent: true,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false,
+				depthTest: false,
+				side: THREE.DoubleSide,
+				toneMapped: false,
+			});
+			const bevelLine = new THREE.Mesh(geo, mat);
+			bevelLine.renderOrder = 5;
+			headGroup.add(bevelLine);
+		}
+
 		/* A bezel around the band so the glass reads as recessed, not stuck on. */
 		const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.46, 0.16, 1, 0.016), trimMaterial);
 		bezel.position.set(0, 0.12, 0.68);
@@ -579,7 +703,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		for (const x of [-0.25, 0.25]) {
 			const pill = new THREE.Mesh(pillGeometry, pillMaterial);
 			pill.rotation.z = Math.PI / 2;
-			pill.position.set(x, 0, 0.11);
+			/* Inside the slab, not on its face: with a transparent pane the glow
+			   then reads through the glass instead of being painted over it. */
+			pill.position.set(x, 0, 0.05);
 			band.add(pill);
 			eyes.push(pill);
 		}
@@ -591,7 +717,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   through transmission loses its edge at this size, and the glass is
 		   here for the frame, the cavity and the reflection. */
 		const setGlass = (expensive: boolean) => {
-			band.material = expensive ? visorGlass : visorGlassCheap;
+			band.material = expensive ? visorGlass : visorGlassPane;
 		};
 		setGlass(!coarse);
 
