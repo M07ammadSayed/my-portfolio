@@ -555,34 +555,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			[0.18, -1.075],
 			[0.0, -1.085],
 		];
+		/* A slightly rounder crown. The top of the profile was a flat enough
+		   cap that the surface turned tangent to the view across only a few
+		   pixels, and the coat's Fresnel peak piled up there as a point. One
+		   more control point above the shoulder makes the cap follow a
+		   tighter arc, so the same reflection is spread over more of the
+		   crown. The apex height is unchanged. */
+		headProfile.splice(1, 0, [0.14, 1.048]);
 		const headGeometry = new THREE.LatheGeometry(
 			sampleProfile(headProfile, coarse ? 9 : 13),
 			coarse ? 144 : 192,
 		);
-		/* The lathe's seam. The first and last column of a lathe are the same
-		   points in space but carry separate normals, and a sharp coat finds
-		   that line: at the apex it read as a notch, a short dark wedge where
-		   the crown highlight split in two. Welding the pair makes the seam one
-		   continuous normal field, which is what the surface actually is. */
-		{
-			const seg = coarse ? 144 : 192;
-			const nrm = headGeometry.attributes.normal as THREE.BufferAttribute;
-			const rings = Math.round(nrm.count / (seg + 1));
-			for (let r = 0; r < rings; r += 1) {
-				const a0 = r * (seg + 1);
-				const b0 = a0 + seg;
-				let nx = nrm.getX(a0) + nrm.getX(b0);
-				let ny = nrm.getY(a0) + nrm.getY(b0);
-				let nz = nrm.getZ(a0) + nrm.getZ(b0);
-				const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-				nx /= len;
-				ny /= len;
-				nz /= len;
-				nrm.setXYZ(a0, nx, ny, nz);
-				nrm.setXYZ(b0, nx, ny, nz);
-			}
-			nrm.needsUpdate = true;
-		}
 		/* Contact occlusion, baked into the shell rather than painted over it.
 		   The visor is a box sitting on the face, so the shell around it is
 		   screened from the room: this darkens every vertex by how close it is
@@ -689,7 +672,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			shader.fragmentShader = shader.fragmentShader.replace(
 				"#include <lights_physical_fragment>",
 				`#include <lights_physical_fragment>
-				material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
+				material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );
+				/* The crown's Fresnel peak. Where the shell turns tangent to
+				   the view the coat's reflection piles into a point, so the
+				   top of the head loses the polish it has everywhere else and
+				   the peak spreads into the surface instead of sitting on it. */
+				float crown = smoothstep( 0.84, 1.02, vSeamPos.y );
+				material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.6, crown );
+				material.clearcoat = mix( material.clearcoat, 0.30, crown );`,
 			);
 			/* The shell takes the spill as light, after its own shading, so it
 			   is shaped by the surface the same way a real light would be: the
