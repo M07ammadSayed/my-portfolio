@@ -31,7 +31,7 @@ export default function NotFound() {
 				</p>
 				<Link
 					href="/"
-					className="mono mt-8 inline-block border border-[var(--accent)] px-4 py-2.5 text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
+					className="mono mt-8 inline-block border border-[var(--accent)] px-4 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
 				>
 					Back to the home page
 				</Link>

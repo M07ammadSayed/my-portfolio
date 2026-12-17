@@ -32,13 +32,13 @@ export default function Error({
 				<button
 					type="button"
 					onClick={() => (offline ? window.location.reload() : reset())}
-					className="mono mt-8 inline-flex items-center gap-2 border border-[var(--accent)] px-4 py-2.5 text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
+					className="mono mt-8 inline-flex items-center gap-2 border border-[var(--accent)] px-4 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)]"
 				>
 					<RefreshCcw size={13} aria-hidden="true" />
 					{offline ? "Retry" : "Reload"}
 				</button>
 				{error.digest && (
-					<p className="mono mt-8 text-[0.7rem] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+					<p className="mono mt-8 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 						Reference {error.digest}
 					</p>
 				)}

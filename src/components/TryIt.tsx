@@ -110,7 +110,7 @@ export default function TryIt() {
 						>
 							You are customer A. Change one number.
 						</h2>
-						<p className="mt-3 max-w-md text-[13.5px] leading-[1.7] text-[var(--ink-2)]">
+						<p className="mt-3 max-w-md text-[13px] leading-[1.7] text-[var(--ink-2)]">
 							The session below is valid. The account number is not checked
 							against it, so the only thing that decides whose balance comes
 							back is the number you send.
@@ -217,7 +217,7 @@ export default function TryIt() {
 										</pre>
 										<p
 											className={
-												"mt-3 text-[12.5px] leading-[1.6] " +
+												"mt-3 text-[12px] leading-[1.6] " +
 												(result.outcome === "other"
 													? "text-[var(--fail)]"
 													: "text-[var(--ink-2)]")
@@ -227,7 +227,7 @@ export default function TryIt() {
 										</p>
 									</>
 								) : (
-									<p className="text-[12.5px] leading-[1.6] text-[var(--ink-3)]">
+									<p className="text-[12px] leading-[1.6] text-[var(--ink-3)]">
 										Nothing sent yet.
 									</p>
 								)}
@@ -236,13 +236,13 @@ export default function TryIt() {
 
 						{sends > 0 && result?.outcome === "other" && (
 							<div className="mt-6 border-l-2 border-[var(--accent)] pl-4">
-								<p className="text-[13.5px] leading-[1.7] text-[var(--ink)]">
+								<p className="text-[13px] leading-[1.7] text-[var(--ink)]">
 									Nothing was broken and nothing was guessed. The handler
 									used the number in the body and never asked who sent it.
 									That is the whole bug, and it is the most common serious
 									one in APIs.
 								</p>
-								<p className="mt-3 text-[12.5px] leading-[1.6] text-[var(--ink-2)]">
+								<p className="mt-3 text-[12px] leading-[1.6] text-[var(--ink-2)]">
 									The fix is one comparison before anything moves, and an
 									answer that does not tell the caller whether the account
 									exists.

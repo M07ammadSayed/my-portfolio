@@ -55,7 +55,7 @@ export default function OfflinePage() {
 					onClick={handleReconnect}
 					disabled={isChecking}
 					aria-live="polite"
-					className="mono mt-8 inline-flex items-center gap-2 border border-[var(--accent)] px-4 py-2.5 text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-[var(--accent)]"
+					className="mono mt-8 inline-flex items-center gap-2 border border-[var(--accent)] px-4 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--ground)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-[var(--accent)]"
 				>
 					<RefreshCcw
 						size={13}
