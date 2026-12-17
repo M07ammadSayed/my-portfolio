@@ -1358,6 +1358,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				   figure at the size it is seen before they were kept. */
 				uContrast: { value: 1.22 },
 				uPivot: { value: 0.13 },
+				uStreak: { value: 2.6 },
+				uStreakSpread: { value: 0.045 },
 				uNear: { value: camera.near },
 				uFar: { value: camera.far },
 			},
@@ -1373,6 +1375,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				uniform float uVignette;
 				uniform float uContrast;
 				uniform float uPivot;
+				uniform float uStreak;
+				uniform float uStreakSpread;
 				uniform float uNear;
 				uniform float uFar;
 				varying vec2 vUv;
@@ -1488,11 +1492,35 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					   punch. It is tinted: an amber emitter halates amber, and a
 					   white halo around a warm light is the tell of a bloom pass. */
 					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.35 * vec3( 1.06, 0.97, 0.88 );
+					/* --- the streak ---
+					   A lens does not draw a round halo around a bright emitter,
+					   it draws a line: the anamorphic element spreads the point
+					   horizontally and nowhere else. Taps of the same thresholded
+					   bloom, smeared along x with a falloff and tinted amber, which
+					   is what turns two lit eyes into a science-fiction frame
+					   without a single sprite. */
+					vec3 streak = vec3( 0.0 );
+					float wsum = 0.0;
+					for ( int i = -6; i <= 6; i += 1 ) {
+						if ( i == 0 ) continue;
+						float fi = float( i );
+						float w = 1.0 / ( 1.0 + 0.55 * abs( fi ) );
+						streak += texture2D( tBloom, vUv + vec2( fi * uStreakSpread, 0.0 ) ).rgb * w;
+						wsum += w;
+					}
+					streak = streak / wsum * vec3( 1.0, 0.66, 0.34 ) * uStreak;
+					/* The flare lives around the emitter, not on it: the emitters keep
+					   the crisp edge they had and the streak reads in the dark beside
+					   them instead of washing them out. */
+					float coreLum = dot( mapped + displayGlow, vec3( 0.2126, 0.7152, 0.0722 ) );
+					streak *= 1.0 - 0.9 * smoothstep( 0.30, 0.85, coreLum );
 					/* A lens falloff, not a filter: it multiplies the figure and
 					   leaves the page behind it alone, because the coverage is
 					   what the page sees. */
 					float vig = 1.0 - uVignette * smoothstep( 0.15, 0.62, length( vUv - vec2( 0.5 ) ) );
-					gl_FragColor = vec4( clamp( ( mapped + displayGlow ) * vig, 0.0, 1.0 ), alpha );
+					vec3 lit = ( mapped + displayGlow + streak ) * vig;
+					float cover = clamp( alpha + dot( streak, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
+					gl_FragColor = vec4( clamp( lit, 0.0, 1.0 ), cover );
 				}
 			`,
 			depthTest: false,
@@ -1828,6 +1856,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			blurB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 			depthRT.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
 			bloomOn = step < 2;
+			/* The flare is a lens effect, so its reach is in frame widths: on a
+			   phone the visor is a bigger share of the frame and the same spread
+			   washes it out and costs the separation between the two eyes, so it
+			   is off there rather than softened. Measured, not guessed. */
+			finalMaterial.uniforms.uStreakSpread.value = width < 800 ? 0.020 : 0.045;
+			finalMaterial.uniforms.uStreak.value = width < 800 ? 0.0 : 2.60;
 		};
 		applySize();
 		const observer = new ResizeObserver(applySize);
