@@ -70,7 +70,7 @@ const SKILL_CATEGORIES = [
 
 const CERTIFICATIONS = [
 	{
-		name: "Penetration Testing & Application Security (NTI / DEPI)",
+		name: "Penetration Testing & Application Security (NTI)",
 		status: "Active",
 		link: "https://drive.google.com/file/d/1DJmy6_Kx5-KeB3Fbd1EdybeNpvyuQqx8/view?usp=sharing",
 	},
