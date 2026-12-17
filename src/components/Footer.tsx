@@ -36,8 +36,9 @@ export default function Footer() {
 						Let&apos;s talk AppSec.
 					</h2>
 					<p className="mx-auto mt-4 max-w-md text-[15px] leading-[1.7] text-[var(--ink-2)]">
-						Open to application security roles. The SEC-02 write-up shows
-						the review, the fix and the test that holds it.
+						Available now for remote application security and API security
+						roles. The SEC-02 write-up shows the review, the fix and the test
+						that holds it.
 					</p>
 
 					{/* The address is the whole point of this block, so it is the one

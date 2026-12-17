@@ -98,7 +98,7 @@ export default function Skills() {
 				label="Skills"
 				title="Skills & Technologies"
 				meta={`${SKILL_CATEGORIES.length} categories · ${SKILL_COUNT} tools`}
-				desc="Tools and technologies I work with to build and secure applications."
+				desc="Node.js and TypeScript daily, Java and Spring Boot by review, Burp Suite Pro for testing."
 			/>
 
 			<dl className="m-0 grid grid-cols-1 gap-x-14 gap-y-8 md:grid-cols-2">

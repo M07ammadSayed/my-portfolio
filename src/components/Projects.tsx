@@ -111,7 +111,7 @@ export default function Projects() {
 				label="Projects"
 				title="Featured Projects"
 				meta={`${projects.length} projects`}
-				desc="Security assessments and applications I've built and secured."
+				desc="Seven builds and assessments, from a banking-system review with three critical findings to a hardened Node.js service."
 			/>
 
 			{/* The strongest assessment, at full width: the report numbers are
