@@ -595,7 +595,7 @@ export default function NavBar() {
 													: "text-[var(--ink-2)] hover:text-[var(--ink)]"
 											}`}
 										>
-											<span aria-hidden="true" className="mono text-[11px] tabular-nums tracking-[0.14em] text-[var(--ink-3)]">
+											<span aria-hidden="true" className="mono text-[12px] tabular-nums tracking-[0.1em] text-[var(--ink-3)]">
 												{String(index + 1).padStart(2, "0")}
 											</span>
 											<span className="text-[17px] font-medium capitalize tracking-[-0.01em]">
@@ -610,7 +610,7 @@ export default function NavBar() {
 						<div className="shrink-0 border-t border-[var(--hairline)] px-5 pb-4 pt-3.5">
 							<a
 								href={MAILTO}
-								className="mono flex min-h-6 items-center justify-center text-[11px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
+								className="mono flex min-h-6 items-center justify-center text-[12px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
 							>
 								contact@muhammadsayyid.com
 							</a>

@@ -47,7 +47,7 @@ export default function Findings() {
 
 			<Link
 				href="/findings"
-				className="group mt-6 inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2.5 mono text-[11px] uppercase tracking-[0.13em] text-[var(--ink-2)] transition-colors duration-300 hover:border-[var(--hairline-2)] hover:text-[var(--ink)]"
+				className="group mt-6 inline-flex items-center gap-2 border border-[var(--hairline)] px-4 py-2.5 mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-2)] transition-colors duration-300 hover:border-[var(--hairline-2)] hover:text-[var(--ink)]"
 			>
 				All {counts.closed} findings
 				<span

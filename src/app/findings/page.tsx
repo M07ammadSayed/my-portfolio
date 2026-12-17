@@ -69,7 +69,7 @@ export default function FindingsIndex() {
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
-					className="mono flex items-center gap-2 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]"
+					className="mono flex items-center gap-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
 				>
 					<Link href="/" className="inline-flex min-h-6 items-center transition-colors hover:text-[var(--ink-2)]">
 						Home
@@ -82,7 +82,7 @@ export default function FindingsIndex() {
 				<h1 className="mt-3 text-[clamp(1.7rem,3.4vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
 					Security findings, written up in full.
 				</h1>
-				<p className="mono mt-3 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<p className="mono mt-3 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{allFindings.length} of {counts.closed} closed findings have a page
 				</p>
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">

@@ -104,7 +104,7 @@ export default function Skills() {
 			<dl className="m-0 grid grid-cols-1 gap-x-14 gap-y-8 md:grid-cols-2">
 				{SKILL_CATEGORIES.map((category, index) => (
 					<DrawIn key={category.title} delay={index * 60}>
-						<dt className="mono border-b border-[var(--hairline)] pb-2 text-[11px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+						<dt className="mono border-b border-[var(--hairline)] pb-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							{category.title}
 						</dt>
 						<dd className="m-0 mt-3 text-[14px] leading-[1.85] text-[var(--ink-2)]">
@@ -143,7 +143,7 @@ export default function Skills() {
 								{cert.status && (
 									<span
 										className={
-											"mono text-[11px] uppercase tracking-[0.13em] " +
+											"mono text-[12px] uppercase tracking-[0.1em] " +
 											(cert.status === "Active"
 												? "text-[var(--accent)]"
 												: "text-[var(--ink-3)]")

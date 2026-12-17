@@ -83,10 +83,10 @@ export default function Footer() {
 			</div>
 
 			<div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
-				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					© {new Date().getFullYear()} Muhammad Sayyid
 				</p>
-				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					Next.js · deployed on Vercel
 				</p>
 			</div>

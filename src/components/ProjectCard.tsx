@@ -62,7 +62,7 @@ export default function ProjectCard({
 				{tags.map((tag) => (
 					<span
 						key={tag}
-						className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
+						className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
 					>
 						{tag}
 					</span>

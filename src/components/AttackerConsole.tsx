@@ -200,10 +200,10 @@ export default function AttackerConsole() {
 					className="border border-[var(--hairline)] bg-[var(--panel)]"
 				>
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-[var(--hairline)] px-4 py-2.5">
-						<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+						<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							terminal · customer a
 						</span>
-						<span className="mono ml-auto border border-[var(--hairline-2)] px-2 py-0.5 text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+						<span className="mono ml-auto border border-[var(--hairline-2)] px-2 py-0.5 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							simulation
 						</span>
 					</div>
@@ -242,7 +242,7 @@ export default function AttackerConsole() {
 						<div className="draw-in-now border-t border-[var(--hairline)] bg-[var(--panel-2)] px-4 py-4">
 							{phase === "breached" ? (
 								<>
-									<p className="mono text-[11px] uppercase tracking-[0.13em] text-[var(--accent)]">
+									<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 										broken object-level authorization (BOLA)
 									</p>
 									<p className="mt-2 max-w-2xl text-[13px] leading-[1.65] text-[var(--ink-2)]">
@@ -255,7 +255,7 @@ export default function AttackerConsole() {
 									<button
 										type="button"
 										onClick={applyFix}
-										className="mono mt-3 inline-flex min-h-11 items-center gap-2 border border-[var(--accent)] px-3 text-[11px] uppercase tracking-[0.13em] text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
+										className="mono mt-3 inline-flex min-h-11 items-center gap-2 border border-[var(--accent)] px-3 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
 									>
 										run it against the fixed handler
 										<ArrowRight size={13} aria-hidden="true" />
@@ -263,7 +263,7 @@ export default function AttackerConsole() {
 								</>
 							) : (
 								<>
-									<p className="mono text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+									<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 										after the fix
 									</p>
 									<p className="mt-2 max-w-2xl text-[13px] leading-[1.65] text-[var(--ink-2)]">
@@ -284,7 +284,7 @@ export default function AttackerConsole() {
 								key={chip}
 								type="button"
 								onClick={() => run(chip)}
-								className="mono inline-flex min-h-11 items-center border border-[var(--hairline-2)] px-3 text-[11px] text-[var(--ink-2)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)]"
+								className="mono inline-flex min-h-11 items-center border border-[var(--hairline-2)] px-3 text-[12px] text-[var(--ink-2)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)]"
 							>
 								{chip}
 							</button>
@@ -317,7 +317,7 @@ export default function AttackerConsole() {
 						<button
 							type="submit"
 							aria-label="Run command"
-							className="mono inline-flex min-h-11 items-center gap-1.5 border border-[var(--hairline-2)] px-3 text-[11px] text-[var(--ink-2)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)]"
+							className="mono inline-flex min-h-11 items-center gap-1.5 border border-[var(--hairline-2)] px-3 text-[12px] text-[var(--ink-2)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)]"
 						>
 							run
 							<CornerDownLeft size={12} aria-hidden="true" />

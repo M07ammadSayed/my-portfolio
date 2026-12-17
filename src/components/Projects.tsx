@@ -133,7 +133,7 @@ export default function Projects() {
 						<dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-y border-[var(--hairline)] py-5">
 							{flagship.stats.map((stat) => (
 								<div key={stat.label}>
-									<dt className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+									<dt className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 										{stat.label}
 									</dt>
 									<dd className="m-0 mt-1 font-mono text-[1.75rem] leading-none text-[var(--accent)]">
@@ -158,7 +158,7 @@ export default function Projects() {
 
 				<div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--hairline)] px-6 py-3 md:px-8">
 					{flagship.tags.map((tag) => (
-						<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+						<span key={tag} className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							{tag}
 						</span>
 					))}
@@ -191,7 +191,7 @@ export default function Projects() {
 					</ul>
 					<div className="flex flex-wrap gap-x-3 gap-y-1 md:col-start-1 md:row-start-2">
 						{second.tags.map((tag) => (
-							<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+							<span key={tag} className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 								{tag}
 							</span>
 						))}
@@ -223,7 +223,7 @@ export default function Projects() {
 							</p>
 							<div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 md:col-span-2">
 								{project.tags.map((tag) => (
-									<span key={tag} className="mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
+									<span key={tag} className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 										{tag}
 									</span>
 								))}

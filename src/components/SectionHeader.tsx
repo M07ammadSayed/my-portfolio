@@ -55,7 +55,7 @@ export default function SectionHeader({
 						)}
 					</span>
 					{meta && (
-						<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+						<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							{meta}
 						</span>
 					)}

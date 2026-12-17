@@ -133,7 +133,7 @@ export default async function FindingPage({ params }: PageProps) {
 			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
-					className="mono flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]"
+					className="mono flex flex-wrap items-center gap-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
 				>
 					<Link href="/" className="inline-flex min-h-6 items-center transition-colors hover:text-[var(--ink-2)]">
 						Home
@@ -206,7 +206,7 @@ export default async function FindingPage({ params }: PageProps) {
 
 				<Link
 					href="/findings"
-					className="mono group inline-flex min-h-6 items-center gap-2 text-[11px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+					className="mono group inline-flex min-h-6 items-center gap-2 text-[12px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
 				>
 					<span
 						aria-hidden="true"

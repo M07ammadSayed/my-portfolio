@@ -30,7 +30,7 @@ export default function ClosedFindings() {
 		<div className="mt-10">
 			<div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-[var(--hairline)] pt-6">
 				<p className="label">Closed in the review, no page of their own</p>
-				<p className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{closedInReview.length} findings
 				</p>
 			</div>
@@ -42,18 +42,18 @@ export default function ClosedFindings() {
 						className="group border-b border-[var(--hairline)] py-5"
 					>
 						<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-							<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+							<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 								{finding.id}
 							</span>
 							<span
 								className={
-									"mono border px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] " +
+									"mono border px-2 py-0.5 text-[12px] uppercase tracking-[0.1em] " +
 									severityClass(finding.severity)
 								}
 							>
 								{finding.severity}
 							</span>
-							<span className="mono ml-auto hidden text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)] sm:inline">
+							<span className="mono ml-auto hidden text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)] sm:inline">
 								{finding.name}
 							</span>
 						</div>
@@ -66,10 +66,10 @@ export default function ClosedFindings() {
 						</p>
 
 						<div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1.5">
-							<span className="mono text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+							<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 								{finding.surface}
 							</span>
-							<span className="mono text-[11px] tracking-[0.05em] text-[var(--ink-3)]">
+							<span className="mono text-[12px] tracking-[0.04em] text-[var(--ink-3)]">
 								closed in {finding.fix}
 							</span>
 						</div>

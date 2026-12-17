@@ -124,7 +124,7 @@ export default function TryIt() {
 					<div>
 						<div className="border border-[var(--hairline)] bg-[var(--panel)]">
 							<div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
-								<span className="mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+								<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 									POST
 								</span>
 								<span className="mono truncate text-[12px] text-[var(--ink-2)]">
@@ -134,7 +134,7 @@ export default function TryIt() {
 
 							<div className="space-y-3 px-4 py-4">
 								<label className="block">
-									<span className="mono block text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+									<span className="mono block text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 										accountNumber
 									</span>
 									<input
@@ -155,7 +155,7 @@ export default function TryIt() {
 										type="button"
 										onClick={() => setAccount(sec02Demo.callerAccount)}
 										className={
-											"mono border px-2 py-1 text-[10.5px] uppercase tracking-[0.1em] transition-colors " +
+											"mono border px-2 py-1 text-[12px] uppercase tracking-[0.1em] transition-colors " +
 											(isOwn
 												? "border-[var(--accent)]/60 text-[var(--accent)]"
 												: "border-[var(--hairline-2)] text-[var(--ink-3)] hover:text-[var(--ink)]")
@@ -167,7 +167,7 @@ export default function TryIt() {
 										type="button"
 										onClick={() => setAccount(other)}
 										className={
-											"mono border px-2 py-1 text-[10.5px] uppercase tracking-[0.1em] transition-colors " +
+											"mono border px-2 py-1 text-[12px] uppercase tracking-[0.1em] transition-colors " +
 											(isOther
 												? "border-[var(--accent)]/60 bg-[var(--accent)]/10 text-[var(--accent)]"
 												: "border-[var(--hairline-2)] text-[var(--ink-3)] hover:text-[var(--ink)]")
@@ -175,7 +175,7 @@ export default function TryIt() {
 									>
 										someone else&rsquo;s
 									</button>
-									<span className="mono ml-auto text-[11px] text-[var(--ink-3)]">
+									<span className="mono ml-auto text-[12px] text-[var(--ink-3)]">
 										amount {sec02Demo.amount} {sec02Demo.currency}
 									</span>
 								</div>
@@ -183,7 +183,7 @@ export default function TryIt() {
 								<button
 									type="button"
 									onClick={send}
-									className="mono w-full border border-[var(--ink)] bg-[var(--ink)] px-3 py-2.5 text-[11px] uppercase tracking-[0.14em] text-[var(--ground)] transition-opacity hover:opacity-90 active:scale-[0.99]"
+									className="mono w-full border border-[var(--ink)] bg-[var(--ink)] px-3 py-2.5 text-[12px] uppercase tracking-[0.1em] text-[var(--ground)] transition-opacity hover:opacity-90 active:scale-[0.99]"
 								>
 									Send request
 								</button>
@@ -197,7 +197,7 @@ export default function TryIt() {
 							}
 						>
 							<div className="flex items-baseline justify-between gap-3 border-b border-[var(--hairline)] px-4 py-2.5">
-								<span className="mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+								<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 									response
 								</span>
 								<span

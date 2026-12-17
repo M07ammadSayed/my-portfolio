@@ -140,7 +140,7 @@ function RefusalPanel() {
 			note="The guarded overload resolves the account, verifies the owner, and only then validates its state."
 		>
 			<div className="mono text-[12px] leading-[1.8]">
-				<div className="text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+				<div className="text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					before
 				</div>
 				{V.refusal.map((row, i) => (
@@ -154,7 +154,7 @@ function RefusalPanel() {
 					</div>
 				))}
 
-				<div className="mt-4 text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+				<div className="mt-4 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					after
 				</div>
 				<div className="mt-1.5 flex flex-wrap items-baseline gap-x-3">

@@ -36,12 +36,12 @@ export default function FindingCard({
 			className="group flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)] p-6 transition-colors duration-300 hover:border-[var(--hairline-2)] md:p-7"
 		>
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-				<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{finding.id}
 				</span>
 				<span
 					className={
-						"mono border px-2 py-0.5 text-[11px] uppercase tracking-[0.12em] " +
+						"mono border px-2 py-0.5 text-[12px] uppercase tracking-[0.1em] " +
 						severityClass(finding.severity)
 					}
 				>
@@ -50,7 +50,7 @@ export default function FindingCard({
 				{/* The class of defect rides on the top row where there is room for
 				    it, and drops out on a phone, where the id and the severity are
 				    the two things a reader needs. */}
-				<span className="mono ml-auto hidden text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)] sm:inline">
+				<span className="mono ml-auto hidden text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)] sm:inline">
 					{finding.name}
 				</span>
 			</div>
@@ -63,10 +63,10 @@ export default function FindingCard({
 			</p>
 
 			<div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-4">
-				<span className="mono text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
+				<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{finding.scope}
 				</span>
-				<span className="mono inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.13em] text-[var(--accent)]">
+				<span className="mono inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 					Read the write-up
 					<span
 						aria-hidden="true"

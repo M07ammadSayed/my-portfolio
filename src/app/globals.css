@@ -113,8 +113,8 @@ body {
 
 .label {
 	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-	font-size: 11px;
-	letter-spacing: 0.16em;
+	font-size: 12px;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--ink-3);
 }
@@ -1816,8 +1816,8 @@ body {
 	background: var(--panel);
 	color: var(--ink-2);
 	font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-	font-size: 11px;
-	letter-spacing: 0.15em;
+	font-size: 12px;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	text-align: left;
 	cursor: pointer;

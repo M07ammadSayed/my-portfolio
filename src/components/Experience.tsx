@@ -66,7 +66,7 @@ export default function Experience() {
 						<h3 className="text-[1.15rem] font-semibold tracking-tight text-[var(--ink)]">
 							Independent AppSec Consultant
 						</h3>
-						<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)]">
+						<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 							2024 — Present
 						</span>
 					</div>
@@ -131,10 +131,10 @@ export default function Experience() {
 									(idx > 0 ? " border-t border-[var(--hairline)]" : "")
 								}
 							>
-								<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--ink-2)]">
+								<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-2)]">
 									{t.name} — {t.subject}
 								</span>
-								<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+								<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 									{t.period}
 								</span>
 							</li>

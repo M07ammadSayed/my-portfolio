@@ -55,10 +55,10 @@ export function Frame({
 	return (
 		<div className="flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)]">
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-[var(--hairline)] px-4 py-2.5 md:px-5">
-				<span className="mono text-[11px] uppercase tracking-[0.15em] text-[var(--ink-3)]">
+				<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{caption}
 				</span>
-				<span className="mono ml-auto flex items-center gap-2.5 text-[11px] uppercase tracking-[0.13em]">
+				<span className="mono ml-auto flex items-center gap-2.5 text-[12px] uppercase tracking-[0.1em]">
 					{chip ? (
 						<span className="border border-[var(--hairline-2)] px-2 py-0.5 text-[var(--ink-2)]">
 							{chip}
@@ -112,7 +112,7 @@ function RequestPanel({ step, f }: PanelProps) {
 						<span data-packet="request" className="text-[var(--ink)]">
 							&quot;accountNumber&quot;: &quot;{f.demo.requestedAccount}&quot;
 						</span>
-						<span className="ml-auto text-[11px] uppercase tracking-[0.13em] text-[var(--accent)]">
+						<span className="ml-auto text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 							customer B
 						</span>
 					</div>
@@ -1163,7 +1163,7 @@ export default function FindingWalkthrough({
 				{permalink ? (
 					<Link
 						href={`/findings/${spec.slug}`}
-						className="mono group mt-4 inline-flex min-h-6 items-center gap-2 text-[11px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+						className="mono group mt-4 inline-flex min-h-6 items-center gap-2 text-[12px] leading-[1.7] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
 					>
 						<span aria-hidden="true">→</span>
 						{spec.id} has a page of its own
