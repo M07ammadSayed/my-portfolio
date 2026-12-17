@@ -128,11 +128,19 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			const cTop = new THREE.Color(0x7f8fa3);
 			const cHor = new THREE.Color(0x7d90a8);
 			const cBot = new THREE.Color(0x232c37);
+			/* The room the polish needs. A gradient reflects as a gradient; a
+			   room has a ceiling, a floor and a horizon, and the horizon is what
+			   tells the eye the shell is curved. It sits below eye level on
+			   purpose: at eye level it lands behind the visor and never shows. */
+			const rTop = new THREE.Color(0x44526a);
+			const rHor = new THREE.Color(0xd9e7f6);
+			const rBot = new THREE.Color(0x0a0e14);
 			const tmpCol = new THREE.Color();
 			for (let i = 0; i < domePos.count; i += 1) {
 				const y = domePos.getY(i) / 30;
-				if (y >= 0) tmpCol.copy(cHor).lerp(cTop, Math.pow(y, 0.7));
-				else tmpCol.copy(cHor).lerp(cBot, Math.pow(-y, 0.5));
+				const band = Math.exp(-Math.pow((y + 0.26) / 0.11, 2));
+				tmpCol.copy(y >= 0 ? rTop : rBot);
+				tmpCol.lerp(rHor, band);
 				domeCols[i * 3] = tmpCol.r;
 				domeCols[i * 3 + 1] = tmpCol.g;
 				domeCols[i * 3 + 2] = tmpCol.b;
@@ -177,12 +185,22 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			/* and one broad bounce card in front of the figure, low, so the
 			   shoulders have something to catch instead of reading as a mass */
 			card(10, 3.4, 0xbfcad6, 0.9, [0, -1.6, 7.0]);
+			/* Strip lights, not softboxes: a small bright card subtends a small
+			   angle, so its reflection has an edge instead of a bloom. This is
+			   what puts readable shapes on the dome. */
+			card(4.6, 3.2, 0xe8f2ff, 4.2, [6.0, 3.6, 1.4]);
+			card(1.1, 6.5, 0xffc98a, 3.4, [-5.6, 1.2, 2.0]);
+			card(0.5, 4.6, 0xffffff, 9.0, [-1.8, 6.4, 2.2]);
+			card(8, 4, 0x8ea6c4, 0.9, [0, -4.6, 3.0]);
+			card(0.8, 5.2, 0xeaf4ff, 26.0, [5.2, 2.0, 0.6]);
+			card(0.7, 4.2, 0xffc98a, 18.0, [-5.0, 2.2, 0.9]);
+			card(1.3, 1.3, 0xffffff, 30.0, [0.9, 6.0, 1.6]);
 		}
 		const pmrem = new THREE.PMREMGenerator(renderer);
 		const envRT = pmrem.fromScene(envScene, 0.04);
 		scene.environment = envRT.texture;
 		/* Up with the coat: the room is what the sharper reflection shows. */
-		scene.environmentIntensity = 0.62;
+		scene.environmentIntensity = 0.6;
 
 		RectAreaLightUniformsLib.init();
 
@@ -192,7 +210,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   the ground, and a cool fill so the right side never goes to black.
 		   The key and the rim are area lights, because a panel's reflection
 		   along a curve is the thing a point light cannot fake. */
-		const key = new THREE.DirectionalLight(0xfff4e4, 1.45);
+		const key = new THREE.DirectionalLight(0xfff4e4, 1.4);
 		key.position.set(-3.4, 4.2, 3.6);
 		key.castShadow = true;
 		key.shadow.mapSize.set(2048, 2048);
@@ -214,12 +232,12 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		key.shadow.needsUpdate = true;
 		scene.add(key);
 
-		const keyPanel = new THREE.RectAreaLight(0xfff0d6, 1.5, 3.8, 2.9);
+		const keyPanel = new THREE.RectAreaLight(0xfff0d6, 1.2, 3.8, 2.9);
 		keyPanel.position.set(-3.1, 3.2, 3.4);
 		keyPanel.lookAt(0, 0.5, 0);
 		scene.add(keyPanel);
 
-		const rimPanel = new THREE.RectAreaLight(0xffc07a, 1.5, 2.4, 1.9);
+		const rimPanel = new THREE.RectAreaLight(0xffc07a, 1.2, 2.4, 1.9);
 		rimPanel.position.set(-2.4, 1.0, -3.2);
 		rimPanel.lookAt(0, 0.3, 0);
 		scene.add(rimPanel);
@@ -271,7 +289,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* A strip behind the shoulders, high up: its reflection runs along the
 		   top of each shoulder as one continuous crest, which is what gives the
 		   bust its width against a black page. */
-		const shoulderStrip = new THREE.RectAreaLight(0xcfe0ff, 2.6, 5.0, 0.5);
+		const shoulderStrip = new THREE.RectAreaLight(0xcfe0ff, 2.2, 5.0, 0.5);
 		shoulderStrip.position.set(0, 1.9, -2.4);
 		shoulderStrip.lookAt(0, -1.1, 0);
 		scene.add(shoulderStrip);
@@ -376,7 +394,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   that edge around it. */
 			clearcoat: 0.8,
 			clearcoatRoughness: 0.07,
-			envMapIntensity: 1.05,
+			envMapIntensity: 1.45,
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
 			sheenRoughness: 0.6,
@@ -541,6 +559,30 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			sampleProfile(headProfile, coarse ? 9 : 13),
 			coarse ? 144 : 192,
 		);
+		/* The lathe's seam. The first and last column of a lathe are the same
+		   points in space but carry separate normals, and a sharp coat finds
+		   that line: at the apex it read as a notch, a short dark wedge where
+		   the crown highlight split in two. Welding the pair makes the seam one
+		   continuous normal field, which is what the surface actually is. */
+		{
+			const seg = coarse ? 144 : 192;
+			const nrm = headGeometry.attributes.normal as THREE.BufferAttribute;
+			const rings = Math.round(nrm.count / (seg + 1));
+			for (let r = 0; r < rings; r += 1) {
+				const a0 = r * (seg + 1);
+				const b0 = a0 + seg;
+				let nx = nrm.getX(a0) + nrm.getX(b0);
+				let ny = nrm.getY(a0) + nrm.getY(b0);
+				let nz = nrm.getZ(a0) + nrm.getZ(b0);
+				const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+				nx /= len;
+				ny /= len;
+				nz /= len;
+				nrm.setXYZ(a0, nx, ny, nz);
+				nrm.setXYZ(b0, nx, ny, nz);
+			}
+			nrm.needsUpdate = true;
+		}
 		/* Contact occlusion, baked into the shell rather than painted over it.
 		   The visor is a box sitting on the face, so the shell around it is
 		   screened from the room: this darkens every vertex by how close it is
@@ -584,7 +626,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			metalness: 0.55,
 			clearcoat: 0.8,
 			clearcoatRoughness: 0.07,
-			envMapIntensity: 1.15,
+			envMapIntensity: 1.55,
 			sheen: 0.3,
 			sheenColor: new THREE.Color(0x9fb4cc),
 			sheenRoughness: 0.6,
