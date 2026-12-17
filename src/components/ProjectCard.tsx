@@ -35,7 +35,7 @@ export default function ProjectCard({
 				)}
 			</div>
 
-			<p className="mt-2 text-[13px] leading-[1.65] text-[var(--ink-2)]">
+			<p className="mt-2 text-[15px] leading-[1.6] text-[var(--ink-2)]">
 				{desc}
 			</p>
 
@@ -44,7 +44,7 @@ export default function ProjectCard({
 					{bullets.map((bullet) => (
 						<li
 							key={bullet}
-							className="flex gap-2.5 text-[13px] leading-[1.65] text-[var(--ink-2)]"
+							className="flex gap-2.5 text-[15px] leading-[1.6] text-[var(--ink-2)]"
 						>
 							<span
 								aria-hidden="true"

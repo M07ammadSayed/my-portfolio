@@ -107,7 +107,7 @@ export default function Skills() {
 						<dt className="mono border-b border-[var(--hairline)] pb-2 text-[11px] uppercase tracking-[0.14em] text-[var(--ink-3)]">
 							{category.title}
 						</dt>
-						<dd className="m-0 mt-3 text-[13px] leading-[1.9] text-[var(--ink-2)]">
+						<dd className="m-0 mt-3 text-[14px] leading-[1.85] text-[var(--ink-2)]">
 							{category.skills.join(" · ")}
 						</dd>
 					</DrawIn>

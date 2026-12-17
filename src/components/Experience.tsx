@@ -76,7 +76,7 @@ export default function Experience() {
 										<span className="mr-2 text-[var(--accent)]">–</span>
 										{service.title}
 									</h4>
-									<p className="mt-2 text-[0.85rem] leading-relaxed text-[var(--ink-2)]">
+									<p className="mt-2 text-[0.9375rem] leading-[1.6] text-[var(--ink-2)]">
 										{service.description}
 									</p>
 								</div>
@@ -96,7 +96,7 @@ export default function Experience() {
 								}
 							>
 								<p className="label">{note.label}</p>
-								<p className="mt-2 text-[0.85rem] leading-relaxed text-[var(--ink-2)]">
+								<p className="mt-2 text-[0.9375rem] leading-[1.6] text-[var(--ink-2)]">
 									{note.body}
 								</p>
 							</div>

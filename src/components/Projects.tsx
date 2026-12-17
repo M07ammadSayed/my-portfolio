@@ -19,7 +19,7 @@ const projects: Project[] = [
 		title: "DVBank: REST API Vulnerability Assessment",
 		desc: "Vulnerability assessment of a banking application's REST API that a four-person team built as an assessment target.",
 		bullets: [
-			"6 findings, 3 critical and 3 high, in a written report (WPT-001 to WPT-006): a missing JWT signature verification (CWE-347), account takeover through a password-reset IDOR, IDOR on transaction history and receipts, stored XSS through an SVG upload and through the transaction description, and a negative-amount transfer",
+			"6 findings, 3 critical and 3 high (WPT-001 to WPT-006): missing JWT signature verification (CWE-347), a password-reset account takeover, and stored XSS through an SVG upload",
 			"Owned the vulnerability assessment and severity-rating phase for a four-person team",
 			"The report carries the methodology, the CVSS ratings and a proof-of-concept request per finding; shared on request",
 		],
