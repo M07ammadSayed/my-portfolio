@@ -27,10 +27,10 @@ export default function Portfolio() {
 			<HeroStageLive />
 			<Skills />
 			<Experience />
+			<Projects />
 			<FindingWalkthrough finding={featured} permalink />
 			<TryIt />
 			<Findings />
-			<Projects />
 			<Footer />
 			<div style={{ display: "none" }}>
 				<Link href="/offline">Offline</Link>

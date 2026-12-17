@@ -1054,7 +1054,7 @@ export default function FindingWalkthrough({
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
 					{spec.lede}
 				</p>
-				<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--ink-3)]">
+				<p className="mono mt-4 max-w-[68ch] text-[11px] leading-[1.7] text-[var(--ink-3)]">
 					{spec.honesty}
 				</p>
 			</div>
@@ -1087,7 +1087,7 @@ export default function FindingWalkthrough({
 								<BeatHeading className="mt-3 text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
 									{beat.title}
 								</BeatHeading>
-								<p className="mt-4 max-w-[46ch] text-[14.5px] leading-[1.75] text-[var(--ink-2)]">
+								<p className="mt-4 max-w-[46ch] text-[15px] leading-[1.75] text-[var(--ink-2)]">
 									{beat.body}
 								</p>
 								<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--accent)]">

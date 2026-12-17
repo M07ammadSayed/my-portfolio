@@ -9,8 +9,8 @@ const NAV_ITEMS = [
 	"about",
 	"skills",
 	"experience",
-	"finding",
 	"projects",
+	"finding",
 	"contact",
 ] as const;
 
