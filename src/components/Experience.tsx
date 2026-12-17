@@ -30,6 +30,20 @@ const notes = [
 		label: "Applied security work",
 		body: "My independent security work includes an authorized black-box penetration test of a WordPress/WooCommerce e-commerce app.",
 	},
+	{
+		label: "Clients",
+		body: "Startups, small companies and individuals.",
+	},
+];
+
+/** Two programmes, two subjects: they are listed apart because they are not the same training. */
+const training = [
+	{ name: "DEPI", subject: "Software Testing", period: "Jul 2026 – Dec 2026" },
+	{
+		name: "NTI",
+		subject: "Penetration Testing and Application Security",
+		period: "Sep 2026 – Oct 2026",
+	},
 ];
 
 export default function Experience() {
@@ -42,8 +56,8 @@ export default function Experience() {
 				icon={Briefcase}
 				label="Experience"
 				title="Professional Experience"
-				meta={`${services.length} services`}
-				desc="Consulting and applied security work."
+				meta="Since 2024"
+				desc="Two years of independent API and application security work, for startups, small companies and individuals."
 			/>
 
 			<DrawIn className="mt-12">
@@ -53,7 +67,7 @@ export default function Experience() {
 							Independent AppSec Consultant
 						</h3>
 						<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--accent)]">
-							Freelance
+							2024 — Present
 						</span>
 					</div>
 
@@ -84,7 +98,7 @@ export default function Experience() {
 						</div>
 					</div>
 
-					<div className="grid grid-cols-1 border-t border-[var(--hairline)] md:grid-cols-2">
+					<div className="grid grid-cols-1 border-t border-[var(--hairline)] md:grid-cols-3">
 						{notes.map((note, idx) => (
 							<div
 								key={note.label}
@@ -102,6 +116,30 @@ export default function Experience() {
 							</div>
 						))}
 					</div>
+				</div>
+			</DrawIn>
+
+			<DrawIn className="mt-6" delay={60}>
+				<div className="border border-[var(--hairline)] bg-[var(--panel)]">
+					<p className="label px-6 pt-5 pb-4 md:px-8">Training</p>
+					<ul className="border-t border-[var(--hairline)]">
+						{training.map((t, idx) => (
+							<li
+								key={t.name}
+								className={
+									"flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-4 md:px-8" +
+									(idx > 0 ? " border-t border-[var(--hairline)]" : "")
+								}
+							>
+								<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--ink-2)]">
+									{t.name} — {t.subject}
+								</span>
+								<span className="mono text-[0.72rem] uppercase tracking-[0.14em] text-[var(--ink-3)]">
+									{t.period}
+								</span>
+							</li>
+						))}
+					</ul>
 				</div>
 			</DrawIn>
 		</section>
