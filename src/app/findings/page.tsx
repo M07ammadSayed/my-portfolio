@@ -119,7 +119,7 @@ export default function FindingsIndex() {
 
 				<ClosedFindings />
 
-				<p className="mono mt-8 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
+				<p className="mono mt-8 max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
 					Account numbers, balances and payloads in the write-ups are
 					synthetic, and each page says so where they appear.
 				</p>

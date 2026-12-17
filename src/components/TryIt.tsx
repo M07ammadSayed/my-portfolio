@@ -115,7 +115,7 @@ export default function TryIt() {
 							against it, so the only thing that decides whose balance comes
 							back is the number you send.
 						</p>
-						<p className="mono mt-4 max-w-md text-[11px] leading-[1.7] text-[var(--ink-3)]">
+						<p className="mono mt-4 max-w-md text-[12px] leading-[1.7] text-[var(--ink-3)]">
 							A simulation of the recorded exchange, not a live endpoint. Every
 							value is synthetic.
 						</p>
@@ -212,7 +212,7 @@ export default function TryIt() {
 							<div className="px-4 py-4">
 								{result ? (
 									<>
-										<pre className="mono m-0 overflow-x-auto whitespace-pre-wrap break-words text-[11.5px] leading-[1.7] text-[var(--ink-2)]">
+										<pre className="mono m-0 overflow-x-auto whitespace-pre-wrap break-words text-[12px] leading-[1.7] text-[var(--ink-2)]">
 											{result.body}
 										</pre>
 										<p
@@ -249,7 +249,7 @@ export default function TryIt() {
 								</p>
 								<Link
 									href="/findings/sec-02"
-									className="mono mt-4 inline-block border-b border-[var(--accent)]/50 pb-0.5 text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]"
+									className="mono mt-4 inline-block border-b border-[var(--accent)]/50 pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]"
 								>
 									The review, the fix, the test
 								</Link>
@@ -257,7 +257,7 @@ export default function TryIt() {
 						)}
 
 						{changed && result?.outcome !== "other" && (
-							<p className="mono mt-3 text-[11px] text-[var(--ink-3)]">
+							<p className="mono mt-3 text-[12px] text-[var(--ink-3)]">
 								press send
 							</p>
 						)}

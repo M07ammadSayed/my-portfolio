@@ -162,7 +162,7 @@ function TracePanel({ step, f }: PanelProps) {
 			{/* The trace runs when the beat arrives: each step lights as it is
 			    reached, and the step that never ran never lights. The wording of
 			    every step is the review's, unchanged. */}
-			<BeatRun plan={TRACE_RUN} className="mono text-[11px]">
+			<BeatRun plan={TRACE_RUN} className="mono text-[12px]">
 				{f.trace.map((row, i) => {
 					const missing = row.state === "missing";
 					return (
@@ -294,7 +294,7 @@ function ResponsePanel({ step, f }: PanelProps) {
 					data-state="on"
 					className="mt-4 border-t border-[var(--hairline)] pt-3"
 				>
-					<p className="mono text-[11px] leading-[1.7] text-[var(--ink-3)]">
+					<p className="mono text-[12px] leading-[1.7] text-[var(--ink-3)]">
 						customer A asked. customer B&apos;s balance came back.
 					</p>
 				</div>
@@ -357,7 +357,7 @@ function StatusPanel({ step, f }: PanelProps) {
 							data-seq={`status-${i}`}
 							data-state="on"
 						>
-							<div className="mono text-[11px] text-[var(--ink-3)]">
+							<div className="mono text-[12px] text-[var(--ink-3)]">
 								{row.label}
 							</div>
 							<div className="mt-1 flex flex-wrap items-baseline gap-x-2">
@@ -1054,7 +1054,7 @@ export default function FindingWalkthrough({
 				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
 					{spec.lede}
 				</p>
-				<p className="mono mt-4 max-w-[68ch] text-[11px] leading-[1.7] text-[var(--ink-3)]">
+				<p className="mono mt-4 max-w-[68ch] text-[12px] leading-[1.7] text-[var(--ink-3)]">
 					{spec.honesty}
 				</p>
 			</div>
@@ -1090,7 +1090,7 @@ export default function FindingWalkthrough({
 								<p className="mt-4 max-w-[46ch] text-[15px] leading-[1.75] text-[var(--ink-2)]">
 									{beat.body}
 								</p>
-								<p className="mono mt-4 text-[11px] leading-[1.7] text-[var(--accent)]">
+								<p className="mono mt-4 text-[12px] leading-[1.7] text-[var(--accent)]">
 									<span aria-hidden="true">↳ </span>
 									{beat.notice}
 								</p>

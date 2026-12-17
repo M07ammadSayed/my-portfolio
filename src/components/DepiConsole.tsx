@@ -41,7 +41,7 @@ function RequestPanel() {
 			</div>
 
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<div className="mono text-[11px] leading-[1.6]">
+				<div className="mono text-[12px] leading-[1.6]">
 					{V.request.param.map((filter) => (
 						<div
 							key={filter.name}
@@ -66,7 +66,7 @@ function ResponsePanel() {
 			chip="200 ok"
 			note="Read from the entity and its getters at 77554c2^, before the fix. The values are placeholders, not captured traffic."
 		>
-			<div className="mono text-[11px] leading-[1.7]">
+			<div className="mono text-[12px] leading-[1.7]">
 				<BeatRun plan={RESPONSE_RUN} className="walk-response">
 					{V.response.map((line, i) => (
 						<div
@@ -118,7 +118,7 @@ function ClosePanel() {
 			</div>
 
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<div className="mono text-[10.5px] leading-[1.6]">
+				<div className="mono text-[12px] leading-[1.6]">
 					{V.close.checks.map((check) => (
 						<span key={check.code} className="mr-2 inline-block text-[var(--ink-3)]">
 							<span className="text-[var(--ink)]">{check.state}</span> → {check.code}
@@ -180,17 +180,17 @@ function ProofPanel() {
 			note="SecurityAndArchitectureTest and CustomerAccessControlTest. The audit record holds the last four digits, not the number."
 		>
 			<BeatRun plan={PROOF_RUN} className="walk-proof">
-				<div className="mono text-[11px] leading-[1.8]">
+				<div className="mono text-[12px] leading-[1.8]">
 					{V.proof.map((row, i) => (
 						<div
 							key={i}
 							data-seq={`r${i}`}
 							className="flex items-baseline gap-x-2 border-b border-[var(--hairline)] py-1.5 last:border-b-0"
 						>
-							<span className="mono shrink-0 text-[11px] text-[var(--accent)]">
+							<span className="mono shrink-0 text-[12px] text-[var(--accent)]">
 								{row.test === V.proof[i - 1]?.test ? "" : row.test}
 							</span>
-							<span className="mono min-w-0 break-words text-[11px] leading-[1.6] text-[var(--ink-2)]">
+							<span className="mono min-w-0 break-words text-[12px] leading-[1.6] text-[var(--ink-2)]">
 								{row.line}
 							</span>
 						</div>

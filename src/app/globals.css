@@ -1294,9 +1294,9 @@ body {
 		border: 1px solid var(--accent);
 		background: var(--panel-2);
 		color: var(--ink);
-		font-size: 11px;
+		font-size: 12px;
 		line-height: 1.5;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.02em;
 		white-space: nowrap;
 		pointer-events: none;
 		opacity: var(--pa, 0);

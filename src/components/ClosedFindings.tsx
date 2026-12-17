@@ -77,7 +77,7 @@ export default function ClosedFindings() {
 				))}
 			</ul>
 
-			<p className="mono mt-5 max-w-3xl text-[11.5px] leading-[1.7] text-[var(--ink-3)]">
+			<p className="mono mt-5 max-w-3xl text-[12px] leading-[1.7] text-[var(--ink-3)]">
 				Ratings here are the repository&rsquo;s own. The review filed DEPI-03
 				as blocking without putting it on the Critical/High scale, so it is
 				shown that way rather than promoted to fit a tally.

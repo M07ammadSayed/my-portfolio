@@ -325,7 +325,7 @@ export default function AttackerConsole() {
 					</form>
 
 					<div className="border-t border-[var(--hairline)] px-4 py-2.5">
-						<p className="text-[11px] leading-[1.6] text-[var(--ink-3)]">
+						<p className="text-[12px] leading-[1.6] text-[var(--ink-3)]">
 							A simulation, built from the SEC-02 review. Account numbers and
 							balances are synthetic, the API is this page, and no request
 							leaves the browser. This site is not a banking API.
