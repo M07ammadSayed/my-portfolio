@@ -32,7 +32,7 @@ function RequestPanel() {
 			chip="administrator"
 			note={V.request.role + " on the method; the filter chain does the same for /api/v1/admin/**. The quoted service elides status, minBalance and maxBalance with // ... ."}
 		>
-			<div className="mono text-[11.5px] leading-[1.95]">
+			<div className="mono text-[12px] leading-[1.95]">
 				<div className="flex flex-wrap items-baseline gap-x-2">
 					<span className="text-[var(--accent)]">{V.request.method}</span>
 					<span className="text-[var(--ink)]">{V.request.path}</span>
@@ -110,7 +110,7 @@ function ClosePanel() {
 			chip="bf967ffe^"
 			note="src/main/java/com/depi/bank/service/AccountClosureService.java, before the fix. The owner is passed as null and nothing compares it to the caller."
 		>
-			<div className="mono text-[11.5px] leading-[1.9]">
+			<div className="mono text-[12px] leading-[1.9]">
 				<div className="text-[var(--ink-2)]">{V.close.call}</div>
 				<div className="mt-1 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--ink)]">
 					<span data-packet="request">↳ {V.close.body}</span>
@@ -139,7 +139,7 @@ function RefusalPanel() {
 			chip="before / after"
 			note="The guarded overload resolves the account, verifies the owner, and only then validates its state."
 		>
-			<div className="mono text-[11.5px] leading-[1.8]">
+			<div className="mono text-[12px] leading-[1.8]">
 				<div className="text-[11px] uppercase tracking-[0.13em] text-[var(--ink-3)]">
 					before
 				</div>
@@ -159,7 +159,7 @@ function RefusalPanel() {
 				</div>
 				<div className="mt-1.5 flex flex-wrap items-baseline gap-x-3">
 					<span className="text-[var(--ink-2)]">any number that is not yours</span>
-					<span className="walk-status-code mono ml-auto text-[11.5px] text-[var(--accent)]">
+					<span className="walk-status-code mono ml-auto text-[12px] text-[var(--accent)]">
 						{V.after.status}
 					</span>
 					<span className="w-full text-[var(--ink-3)] md:w-auto">{V.after.code}</span>

@@ -96,7 +96,7 @@ function CodeBlock({
 			{file || note ? (
 				<figcaption className="flex flex-col items-start gap-y-1 border-b border-[var(--hairline)] px-4 py-2.5 md:flex-row md:flex-wrap md:items-baseline md:gap-x-3">
 					{file ? (
-						<span className="mono min-w-0 flex-1 text-[10px] leading-[1.6] text-[var(--ink-3)] md:text-[11px]">
+						<span className="mono min-w-0 flex-1 text-[12px] leading-[1.6] text-[var(--ink-3)] md:text-[12px]">
 							{/* Break opportunities after each slash, so a long path wraps
 							    where a path should rather than mid-word. */}
 							{file.split("/").map((part, i, all) => (
@@ -113,17 +113,21 @@ function CodeBlock({
 						</span>
 					) : null}
 					{note ? (
-						<span className="mono shrink-0 text-[11px] text-[var(--ink-3)]">
+						<span className="mono shrink-0 text-[12px] text-[var(--ink-3)]">
 							{note}
 						</span>
 					) : null}
 				</figcaption>
 			) : null}
-			<pre className="mono m-0 min-w-0 max-w-full px-4 py-3 text-[10.5px] leading-[1.7] md:text-[11.5px] md:leading-[1.75]">
+			<pre
+				tabIndex={0}
+				aria-label="Code block, scrolls horizontally"
+				className="code-scroll mono m-0 min-w-0 max-w-full overflow-x-auto px-4 py-3 text-[12px] leading-[1.7] md:text-[12px] md:leading-[1.75]"
+			>
 				{lines.map((line, i) => (
 					<div
 						key={i}
-						className="whitespace-pre-wrap [overflow-wrap:anywhere] text-[var(--ink-2)]"
+						className="whitespace-pre text-[var(--ink-2)]"
 					>
 						{line || " "}
 					</div>
@@ -212,7 +216,7 @@ export default function FindingArticle({
 							return (
 								<p
 									key={i}
-									className="mt-4 max-w-[66ch] text-[14.5px] leading-[1.75] text-[var(--ink-2)]"
+									className="mt-4 max-w-[66ch] text-[15px] leading-[1.75] text-[var(--ink-2)]"
 								>
 									{inline(block.text)}
 								</p>
@@ -233,7 +237,7 @@ export default function FindingArticle({
 									{block.items.map((item, j) => (
 										<li
 											key={j}
-											className="relative max-w-[66ch] pl-5 text-[14.5px] leading-[1.75] text-[var(--ink-2)]"
+											className="relative max-w-[66ch] pl-5 text-[15px] leading-[1.75] text-[var(--ink-2)]"
 										>
 											<span
 												aria-hidden="true"

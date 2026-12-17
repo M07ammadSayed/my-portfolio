@@ -1867,8 +1867,8 @@ body {
    band starts exactly where it started before and nothing scrolls. */
 @media (max-width: 1023px) {
 	.walk-code {
-		white-space: pre-wrap;
-		overflow-wrap: break-word;
+		white-space: pre;
+		overflow-wrap: normal;
 		padding-inline: 8px;
 		margin-inline: -8px;
 	}
@@ -2247,4 +2247,28 @@ body {
 
 .ms-depth-quiet .ms-depth-near {
 	opacity: 0.34;
+}
+
+/* --- Code blocks scroll rather than wrap -------------------------------
+   A line of code is not prose: breaking it mid-token changes what the
+   reader thinks the line says. Every code surface scrolls horizontally
+   inside its own box, with a thin scrollbar that is always drawn where the
+   platform allows it, and never a page-level scrollbar. */
+.code-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--hairline-2) transparent;
+	overscroll-behavior-x: contain;
+}
+.code-scroll::-webkit-scrollbar {
+	height: 6px;
+}
+.code-scroll::-webkit-scrollbar-track {
+	background: transparent;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+	background: var(--hairline-2);
+}
+.code-scroll:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }

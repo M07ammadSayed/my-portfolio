@@ -192,7 +192,7 @@ export default async function FindingPage({ params }: PageProps) {
 				{/* The way back to the person, in the words a reader would use for
 				    him. A write-up that only links to the other write-ups is a dead
 				    end for anyone who arrived from a search for the defect. */}
-				<p className="max-w-3xl text-[12.5px] leading-[1.7] text-[var(--ink-3)]">
+				<p className="max-w-3xl text-[13px] leading-[1.7] text-[var(--ink-3)]">
 					Written by{" "}
 					<Link
 						href="/"

@@ -213,7 +213,7 @@ export default function AttackerConsole() {
 						role="log"
 						aria-live="polite"
 						aria-label="Console output"
-						className="mono max-h-[19rem] min-h-[11rem] overflow-y-auto overscroll-contain px-4 py-3 text-[11.5px] leading-[1.75] md:max-h-[17rem] md:text-[12px]"
+						className="mono max-h-[19rem] min-h-[11rem] overflow-y-auto overscroll-contain px-4 py-3 text-[12px] leading-[1.75] md:max-h-[17rem] md:text-[12px]"
 					>
 						{lines.map((line, i) => (
 							<div key={i} className={TONE[line.kind]}>
@@ -298,7 +298,7 @@ export default function AttackerConsole() {
 						}}
 						className="flex items-center gap-2 border-t border-[var(--hairline)] px-4 py-3"
 					>
-						<label htmlFor="attack-input" className="mono text-[11.5px] text-[var(--accent)]">
+						<label htmlFor="attack-input" className="mono text-[12px] text-[var(--accent)]">
 							$
 						</label>
 						<input

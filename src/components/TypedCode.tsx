@@ -152,7 +152,9 @@ export default function TypedCode({
 	return (
 		<pre
 			ref={preRef}
-			className="walk-code mono m-0 overflow-x-auto text-[11.5px] leading-[1.85]"
+			tabIndex={0}
+			aria-label="Code block, scrolls horizontally"
+			className="walk-code code-scroll mono m-0 overflow-x-auto text-[12px] leading-[1.85]"
 		>
 			{lines.map((line, i) => (
 				<div

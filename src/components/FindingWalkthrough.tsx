@@ -72,7 +72,7 @@ export function Frame({
 			<div className="flex-1 px-4 py-4 md:px-5 md:py-5">{children}</div>
 			{note ? (
 				<div className="border-t border-[var(--hairline)] px-4 py-2.5 md:px-5">
-					<p className="mono break-words text-[11.5px] leading-[1.65] text-[var(--ink-3)]">
+					<p className="mono break-words text-[12px] leading-[1.65] text-[var(--ink-3)]">
 						{note}
 					</p>
 				</div>
@@ -90,7 +90,7 @@ function RequestPanel({ step, f }: PanelProps) {
 			chip="authenticated"
 			note="Account numbers and balances in this walkthrough are synthetic."
 		>
-			<div className="mono text-[11.5px] leading-[1.95]">
+			<div className="mono text-[12px] leading-[1.95]">
 				<div className="flex flex-wrap items-baseline gap-x-2">
 					<span className="text-[var(--accent)]">POST</span>
 					<span className="text-[var(--ink)]">
@@ -106,7 +106,7 @@ function RequestPanel({ step, f }: PanelProps) {
 			</div>
 
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<div className="mono text-[11.5px] leading-[1.9]">
+				<div className="mono text-[12px] leading-[1.9]">
 					<div className="text-[var(--ink-3)]">{"{"}</div>
 					<div className="-mx-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5">
 						<span data-packet="request" className="text-[var(--ink)]">
@@ -227,7 +227,7 @@ function ResponsePanel({ step, f }: PanelProps) {
 			    response's own, in the order it sends them, and the balance lands
 			    in the body rather than being printed there. */}
 			<BeatRun plan={RESPONSE_RUN} className="walk-response">
-				<div className="mono text-[11.5px] leading-[1.9]">
+				<div className="mono text-[12px] leading-[1.9]">
 					<div
 						data-seq="status"
 						data-state="on"
@@ -361,7 +361,7 @@ function StatusPanel({ step, f }: PanelProps) {
 								{row.label}
 							</div>
 							<div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-								<span className="mono text-[11.5px] text-[var(--ink)]">
+								<span className="mono text-[12px] text-[var(--ink)]">
 									{row.value}
 								</span>
 								<span aria-hidden="true" className="text-[var(--ink-3)]">
@@ -370,7 +370,7 @@ function StatusPanel({ step, f }: PanelProps) {
 								<span
 									data-seq={`status-${i}-code`}
 									data-state="landed"
-									className="walk-status-code mono text-[11.5px] text-[var(--accent)]"
+									className="walk-status-code mono text-[12px] text-[var(--accent)]"
 								>
 									404 {f.demo.error}
 								</span>
@@ -416,7 +416,7 @@ function ProofPanel({ step, f }: PanelProps) {
 			{/* The assertions tick as the suite passes them, so the proof of the
 			    fix lands as evidence instead of as text. */}
 			<BeatRun plan={PROOF_RUN} className="walk-proof">
-				<div className="mono text-[11.5px] leading-[1.95]">
+				<div className="mono text-[12px] leading-[1.95]">
 					<div className="text-[var(--ink-3)]">{f.name}</div>
 					{asserts.map((line, i) => (
 						<div
