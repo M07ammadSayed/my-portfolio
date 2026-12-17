@@ -243,6 +243,45 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		spec.castShadow = false;
 		scene.add(spec);
 
+		/* --- the shoulders get their own light ---
+		   Every light above is aimed at the head: the key is on the crown, the
+		   rim is behind the visor, the kick is under the jaw. By the time any
+		   of them reaches the deltoids the surface is nearly edge-on, so the
+		   body went to black and the figure had no width. Two narrow rims sit
+		   behind the figure at shoulder height, one each side, close enough
+		   that the falloff ends at the outer edge of the arm: what they buy is
+		   the crest along each shoulder, which is what tells the eye how wide
+		   the figure is against a black background. They do not touch the
+		   chest, so the dark the bust already had stays dark. */
+		const shoulderRim = new THREE.PointLight(0xa8c2e6, 9, 9, 2);
+		shoulderRim.position.set(2.35, 1.15, -1.35);
+		scene.add(shoulderRim);
+		const shoulderRimWarm = new THREE.PointLight(0xffb271, 6, 9, 2);
+		shoulderRimWarm.position.set(-2.5, 0.95, -1.15);
+		scene.add(shoulderRimWarm);
+
+		/* The chest. Every panel above is a strip or a card aimed at the head,
+		   and a plate cannot read without something to catch on its bevel: the
+		   body was lit by whatever spilled off the face. This is a wide, short
+		   strip high in front, so its reflection runs across the chest as a
+		   band that travels with the figure. Where a bevel cuts that band, the
+		   bevel is visible; where there is no bevel, there is nothing to see.
+		   That is the test of whether the parts are real. */
+		/* A strip behind the shoulders, high up: its reflection runs along the
+		   top of each shoulder as one continuous crest, which is what gives the
+		   bust its width against a black page. */
+		const shoulderStrip = new THREE.RectAreaLight(0xcfe0ff, 2.6, 5.0, 0.5);
+		shoulderStrip.position.set(0, 1.9, -2.4);
+		shoulderStrip.lookAt(0, -1.1, 0);
+		scene.add(shoulderStrip);
+
+		const chestSpot = new THREE.SpotLight(0xffeedd, 85, 12, 0.5, 1.0, 2);
+		chestSpot.position.set(-1.7, 1.0, 3.6);
+		chestSpot.target.position.set(0.35, -1.8, 0.3);
+		chestSpot.castShadow = false;
+		scene.add(chestSpot);
+		scene.add(chestSpot.target);
+
 		scene.add(new THREE.AmbientLight(0x2f3844, 0.16));
 
 		/* --- the eyes are a light source ---
@@ -909,14 +948,105 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			sampleProfile(torsoProfile, coarse ? 8 : 10),
 			coarse ? 160 : 288,
 		);
-		bakeCavity(torsoGeometry, (y, r) => {
-			/* the shadow the shoulder step casts onto the chest, and nothing
-			   wider: a band, because the ledge is a line, not a gradient */
-			const underStep = Math.exp(-Math.pow((y - (YOKE - 0.05)) / 0.042, 2)) * 0.34;
-			/* the crevice where the neck fillet turns into the shoulder */
-			const crevice = Math.max(0, Math.min(0.55, (y + 1.0) * 1.5)) * (r < 0.62 ? 1 : 0);
-			return Math.min(0.85, underStep + crevice);
-		});
+		/* --- the chest plates ---
+		   A lathe is a surface of revolution, so the body had no parts on it at
+		   all: a single swept skin from the collar to the bottom of the frame.
+		   That is the last thing on the figure that still reads as poured.
+
+		   The plates are cut into the surface the chest already has, displaced
+		   outward along the radius and beveled back down to it. Cut, not added:
+		   the geometry is the body, so a plate cannot float off it, cannot
+		   intersect it, and cannot slide when the figure moves. What makes them
+		   read is the bevel, not the height - a facet about a tenth of a unit
+		   wide catches the key as a line, and the crease where the facet meets
+		   the flat of the plate is the edge a machined part would have. Two
+		   plates, not one: the gap between them is a sternum channel, which is
+		   what turns a chest into a left and a right. */
+		/* The band that is actually in frame. The bust runs from the collar at
+		   -0.8 to well below the bottom edge, and the chest proper starts under
+		   the yoke at -1.3, which on a phone is already under the caption. So
+		   the plates go on the shoulder section above the yoke - the one part
+		   of the body the frame shows lit and unoccluded - and the yoke step
+		   becomes their lower seam. */
+		const PLATE = {
+			y0: -1.265,
+			y1: -0.865,
+			t0: 0.13,
+			t1: 0.82,
+			lift: 0.24,
+			chamfer: 0.07,
+			channel: 0.024,
+			channelWidth: 0.1,
+		};
+		/* Signed radial offset in geometry units, in theta (0 at the front) and
+		   height. Zero outside the plates, so the surface stays continuous. */
+		const chestOffset = (theta: number, y: number, r: number) => {
+			const a = Math.abs(theta);
+			if (a > Math.PI / 2) return 0;
+			const acrossIn = (a - PLATE.t0) * r;
+			const acrossOut = (PLATE.t1 - a) * r;
+			const down = y - PLATE.y0;
+			const up = PLATE.y1 - y;
+			const edge = Math.min(acrossIn, acrossOut, down, up);
+			let offset = edge > 0 ? PLATE.lift * Math.min(1, edge / PLATE.chamfer) : 0;
+			/* The channel: shallow enough to be a line rather than a gap, and
+			   closed at both ends so it does not run out of the plate. */
+			const band = Math.min(1, Math.max(0, down / 0.1)) * Math.min(1, Math.max(0, up / 0.1));
+			offset -= PLATE.channel * Math.exp(-Math.pow(a / PLATE.channelWidth, 2)) * band;
+			return offset;
+		};
+		{
+			const pos = torsoGeometry.attributes.position as THREE.BufferAttribute;
+			const plateAttr = new Float32Array(pos.count);
+			const cavityAttr = new Float32Array(pos.count);
+			for (let i = 0; i < pos.count; i += 1) {
+				const x = pos.getX(i);
+				const y = pos.getY(i);
+				const z = pos.getZ(i);
+				const r = Math.hypot(x, z);
+				if (r < 1e-5) continue;
+				const theta = Math.atan2(x, z);
+				const a = Math.abs(theta);
+				const edge = Math.min((a - PLATE.t0) * r, (PLATE.t1 - a) * r, y - PLATE.y0, PLATE.y1 - y);
+				const offset = chestOffset(theta, y, r);
+				if (offset !== 0) {
+					const k = (r + offset) / r;
+					pos.setX(i, x * k);
+					pos.setZ(i, z * k);
+				}
+				/* aPlate: one on the flat of a plate, zero on the body. A plate
+				   is a machined part fitted to a cast shell, so it is finished
+				   differently, and on a dark metal that difference is what makes
+				   the panel read at all: a bevel alone moves the normal into a
+				   different part of a nearly black room, which is no change.
+				   A polished flat against a satin body is. */
+				plateAttr[i] = edge > 0 ? Math.min(1, edge / PLATE.chamfer) : 0;
+				/* The crease where the bevel meets the flat, and the channel
+				   between the plates: the two places a machined part is dark.
+				   Occlusion is what draws the line at the size this is seen,
+				   more than the bevel is. */
+				const crease = edge > 0 ? 0.55 * Math.exp(-Math.pow((edge - PLATE.chamfer) / 0.03, 2)) : 0;
+				const channelDark = 0.5 * Math.exp(-Math.pow(a / (PLATE.channelWidth * 1.5), 2));
+				cavityAttr[i] = Math.max(crease, channelDark);
+			}
+			pos.needsUpdate = true;
+			/* The lathe ships with its own normals, which are now wrong by the
+			   slope of every bevel. Recomputed once, on a mesh that never moves
+			   relative to itself. */
+			torsoGeometry.computeVertexNormals();
+			torsoGeometry.setAttribute("aPlate", new THREE.BufferAttribute(plateAttr, 1));
+			/* The cavity the body already had - the shade under the yoke step and
+			   the crevice where the neck fillet turns into the shoulder - folded
+			   into the same attribute as the plate borders. */
+			for (let i = 0; i < pos.count; i += 1) {
+				const y = pos.getY(i);
+				const r = Math.hypot(pos.getX(i), pos.getZ(i));
+				const underStep = Math.exp(-Math.pow((y - (YOKE - 0.05)) / 0.042, 2)) * 0.34;
+				const crevice = Math.max(0, Math.min(0.55, (y + 1.0) * 1.5)) * (r < 0.62 ? 1 : 0);
+				cavityAttr[i] = Math.min(0.85, Math.max(cavityAttr[i], underStep + crevice));
+			}
+			torsoGeometry.setAttribute("aCavity", new THREE.BufferAttribute(cavityAttr, 1));
+		}
 		const torsoMaterial = new THREE.MeshPhysicalMaterial({
 			color: SHELL,
 			roughness: 1,
@@ -935,11 +1065,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			shader.vertexShader = shader.vertexShader
 				.replace(
 					"#include <common>",
-					"#include <common>\nattribute float aCavity;\nvarying float vCavity;\nvarying vec3 vSeamPos;",
+					"#include <common>\nattribute float aCavity;\nattribute float aPlate;\nvarying float vCavity;\nvarying float vPlate;\nvarying vec3 vSeamPos;",
 				)
-				.replace("#include <begin_vertex>", "#include <begin_vertex>\nvCavity = aCavity;\nvSeamPos = position;");
+				.replace(
+					"#include <begin_vertex>",
+					"#include <begin_vertex>\nvCavity = aCavity;\nvPlate = aPlate;\nvSeamPos = position;",
+				);
 			shader.fragmentShader = shader.fragmentShader
-				.replace("#include <common>", "#include <common>\nvarying float vCavity;\nvarying vec3 vSeamPos;")
+				.replace("#include <common>", "#include <common>\nvarying float vCavity;\nvarying float vPlate;\nvarying vec3 vSeamPos;")
 				.replace(
 					"#include <roughnessmap_fragment>",
 					`#include <roughnessmap_fragment>
@@ -951,7 +1084,13 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					float seamY = vSeamPos.y - ( ${YOKE.toFixed(4)} );
 					float seam = exp( - ( seamY * seamY ) / 0.00012 );
 					roughnessFactor = mix( roughnessFactor, 1.0, seam );
-					diffuseColor.rgb *= 1.0 - 0.46 * seam;`,
+					diffuseColor.rgb *= 1.0 - 0.46 * seam;
+					/* the chest plates are finished, the shell is cast */
+					float plate = clamp( vPlate, 0.0, 1.0 );
+					roughnessFactor = mix( roughnessFactor, roughnessFactor * 0.4, plate );
+					/* a different alloy, and a finished one: the plate is a
+					   little lighter than the cast shell it sits on */
+					diffuseColor.rgb *= 1.0 + 0.45 * plate;`,
 				)
 				.replace(
 					"#include <normal_fragment_begin>",
@@ -961,7 +1100,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				.replace(
 					"#include <lights_physical_fragment>",
 					`#include <lights_physical_fragment>
-					material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );`,
+					material.clearcoatRoughness = mix( material.clearcoatRoughness, 1.0, clamp( cavity * 1.6, 0.0, 1.0 ) );
+					material.clearcoat = mix( material.clearcoat, 1.0, plate );
+					material.clearcoatRoughness = mix( material.clearcoatRoughness, 0.05, plate );`,
 				);
 		};
 		const torso = new THREE.Mesh(torsoGeometry, torsoMaterial);
@@ -1213,6 +1354,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				uFocus: { value: 6.65 },
 				uRange: { value: 2.4 },
 				uVignette: { value: 0.3 },
+				/* The grade: an S-curve and a split tone, both measured on the
+				   figure at the size it is seen before they were kept. */
+				uContrast: { value: 1.22 },
+				uPivot: { value: 0.13 },
 				uNear: { value: camera.near },
 				uFar: { value: camera.far },
 			},
@@ -1226,6 +1371,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				uniform float uFocus;
 				uniform float uRange;
 				uniform float uVignette;
+				uniform float uContrast;
+				uniform float uPivot;
 				uniform float uNear;
 				uniform float uFar;
 				varying vec2 vUv;
@@ -1319,10 +1466,28 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					vec3 color = base.rgb + glow;
 					float alpha = clamp( base.a + dot( glow, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.0, 1.0 );
 					vec3 mapped = linearToSRGB( agxFilmic( color * 0.74 ) );
+					/* --- the grade ---
+					   AgX alone is a neutral film curve: it holds the highlights and
+					   leaves the image where the lights put it, which is correct and
+					   not yet a picture. Two moves on top of it. A soft S-curve, so
+					   the metal has a shoulder and a toe instead of a straight ramp
+					   out of the curve. And a split tone - cool in the shadows, warm
+					   in the highlights - which is what a graded film does to a scene
+					   lit by one warm key and one cool fill. Both are applied to the
+					   figure only: the coverage in alpha is untouched, so the page
+					   behind it never sees the grade. */
+					mapped = clamp( ( mapped - uPivot ) * uContrast + uPivot, 0.0, 1.0 );
+					float luma = dot( mapped, vec3( 0.2126, 0.7152, 0.0722 ) );
+					mapped *= mix(
+						vec3( 0.96, 0.99, 1.05 ),
+						vec3( 1.06, 1.00, 0.94 ),
+						smoothstep( 0.02, 0.55, luma )
+					);
 					/* The halo is added after the tone map, so it never meets AgX's
 					   shoulder: the shell keeps the film curve, the glow keeps its
-					   punch. */
-					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.35;
+					   punch. It is tinted: an amber emitter halates amber, and a
+					   white halo around a warm light is the tell of a bloom pass. */
+					vec3 displayGlow = texture2D( tBloom, vUv ).rgb * strength * 1.35 * vec3( 1.06, 0.97, 0.88 );
 					/* A lens falloff, not a filter: it multiplies the figure and
 					   leaves the page behind it alone, because the coverage is
 					   what the page sees. */
