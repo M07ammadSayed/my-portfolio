@@ -218,7 +218,7 @@ export default function Projects() {
 									project.title
 								)}
 							</h3>
-							<p className="m-0 text-[14px] leading-[1.55] text-[var(--ink-2)]">
+							<p className="m-0 text-[15px] leading-[1.7] text-[var(--ink-2)]">
 								{project.desc}
 							</p>
 							<div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 md:col-span-2">

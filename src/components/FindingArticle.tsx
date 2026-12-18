@@ -122,7 +122,7 @@ function CodeBlock({
 			<pre
 				tabIndex={0}
 				aria-label="Code block, scrolls horizontally"
-				className="code-scroll mono m-0 min-w-0 max-w-full overflow-x-auto px-4 py-3 text-[12px] leading-[1.7] md:text-[12px] md:leading-[1.75]"
+				className="code-scroll mono m-0 min-w-0 max-w-full overflow-x-auto px-4 py-3 text-[12px] leading-[1.7] md:text-[12px] md:leading-[1.7]"
 			>
 				{lines.map((line, i) => (
 					<div
@@ -216,7 +216,7 @@ export default function FindingArticle({
 							return (
 								<p
 									key={i}
-									className="mt-4 max-w-[66ch] text-[15px] leading-[1.75] text-[var(--ink-2)]"
+									className="mt-4 max-w-[66ch] text-[15px] leading-[1.7] text-[var(--ink-2)]"
 								>
 									{inline(block.text)}
 								</p>
@@ -237,7 +237,7 @@ export default function FindingArticle({
 									{block.items.map((item, j) => (
 										<li
 											key={j}
-											className="relative max-w-[66ch] pl-5 text-[15px] leading-[1.75] text-[var(--ink-2)]"
+											className="relative max-w-[66ch] pl-5 text-[15px] leading-[1.7] text-[var(--ink-2)]"
 										>
 											<span
 												aria-hidden="true"

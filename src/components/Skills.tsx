@@ -107,7 +107,7 @@ export default function Skills() {
 						<dt className="mono border-b border-[var(--hairline)] pb-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 							{category.title}
 						</dt>
-						<dd className="m-0 mt-3 text-[14px] leading-[1.85] text-[var(--ink-2)]">
+						<dd className="m-0 mt-3 text-[15px] leading-[1.7] text-[var(--ink-2)]">
 							{category.skills.join(" · ")}
 						</dd>
 					</DrawIn>
@@ -131,12 +131,12 @@ export default function Skills() {
 										href={cert.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="inline-flex min-h-6 items-center text-[14px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+										className="inline-flex min-h-6 items-center text-[15px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
 									>
 										{cert.name}
 									</a>
 								) : (
-									<span className="text-[14px] text-[var(--ink)]">
+									<span className="text-[15px] text-[var(--ink)]">
 										{cert.name}
 									</span>
 								)}

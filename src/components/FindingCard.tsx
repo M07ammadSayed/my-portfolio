@@ -58,7 +58,7 @@ export default function FindingCard({
 			<Heading className="mt-5 text-[clamp(1.1rem,1.8vw,1.35rem)] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--ink)]">
 				{finding.title}
 			</Heading>
-			<p className="mb-6 mt-3 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--ink-2)]">
+			<p className="mb-6 mt-3 max-w-[54ch] text-[15px] leading-[1.7] text-[var(--ink-2)]">
 				{finding.summary}
 			</p>
 

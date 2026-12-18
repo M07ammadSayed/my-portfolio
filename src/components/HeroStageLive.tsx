@@ -194,7 +194,7 @@ export default function HeroStageLive() {
 						<a
 							href="#finding"
 							aria-label="SEC-02 walkthrough: one request, two customers, walked through beat by beat"
-							className="mx-auto flex min-h-6 max-w-xl items-start gap-3 text-left text-[13px] leading-[1.65] text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+							className="mx-auto flex min-h-6 max-w-xl items-start gap-3 text-left text-[13px] leading-[1.7] text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
 						>
 							<ArrowDown size={14} aria-hidden="true" className="mt-[3px] shrink-0 text-[var(--accent)]" />
 							<span>

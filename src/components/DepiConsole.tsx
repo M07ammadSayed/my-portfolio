@@ -32,7 +32,7 @@ function RequestPanel() {
 			chip="administrator"
 			note={V.request.role + " on the method; the filter chain does the same for /api/v1/admin/**. The quoted service elides status, minBalance and maxBalance with // ... ."}
 		>
-			<div className="mono text-[12px] leading-[1.95]">
+			<div className="mono text-[12px] leading-[1.7]">
 				<div className="flex flex-wrap items-baseline gap-x-2">
 					<span className="text-[var(--accent)]">{V.request.method}</span>
 					<span className="text-[var(--ink)]">{V.request.path}</span>
@@ -110,7 +110,7 @@ function ClosePanel() {
 			chip="bf967ffe^"
 			note="src/main/java/com/depi/bank/service/AccountClosureService.java, before the fix. The owner is passed as null and nothing compares it to the caller."
 		>
-			<div className="mono text-[12px] leading-[1.9]">
+			<div className="mono text-[12px] leading-[1.7]">
 				<div className="text-[var(--ink-2)]">{V.close.call}</div>
 				<div className="mt-1 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--ink)]">
 					<span data-packet="request">↳ {V.close.body}</span>
@@ -139,7 +139,7 @@ function RefusalPanel() {
 			chip="before / after"
 			note="The guarded overload resolves the account, verifies the owner, and only then validates its state."
 		>
-			<div className="mono text-[12px] leading-[1.8]">
+			<div className="mono text-[12px] leading-[1.7]">
 				<div className="text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					before
 				</div>
@@ -180,7 +180,7 @@ function ProofPanel() {
 			note="SecurityAndArchitectureTest and CustomerAccessControlTest. The audit record holds the last four digits, not the number."
 		>
 			<BeatRun plan={PROOF_RUN} className="walk-proof">
-				<div className="mono text-[12px] leading-[1.8]">
+				<div className="mono text-[12px] leading-[1.7]">
 					{V.proof.map((row, i) => (
 						<div
 							key={i}

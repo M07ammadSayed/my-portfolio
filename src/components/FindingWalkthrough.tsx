@@ -72,7 +72,7 @@ export function Frame({
 			<div className="flex-1 px-4 py-4 md:px-5 md:py-5">{children}</div>
 			{note ? (
 				<div className="border-t border-[var(--hairline)] px-4 py-2.5 md:px-5">
-					<p className="mono break-words text-[12px] leading-[1.65] text-[var(--ink-3)]">
+					<p className="mono break-words text-[12px] leading-[1.7] text-[var(--ink-3)]">
 						{note}
 					</p>
 				</div>
@@ -90,7 +90,7 @@ function RequestPanel({ step, f }: PanelProps) {
 			chip="authenticated"
 			note="Account numbers and balances in this walkthrough are synthetic."
 		>
-			<div className="mono text-[12px] leading-[1.95]">
+			<div className="mono text-[12px] leading-[1.7]">
 				<div className="flex flex-wrap items-baseline gap-x-2">
 					<span className="text-[var(--accent)]">POST</span>
 					<span className="text-[var(--ink)]">
@@ -106,7 +106,7 @@ function RequestPanel({ step, f }: PanelProps) {
 			</div>
 
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<div className="mono text-[12px] leading-[1.9]">
+				<div className="mono text-[12px] leading-[1.7]">
 					<div className="text-[var(--ink-3)]">{"{"}</div>
 					<div className="-mx-2 flex flex-wrap items-baseline gap-x-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5">
 						<span data-packet="request" className="text-[var(--ink)]">
@@ -123,7 +123,7 @@ function RequestPanel({ step, f }: PanelProps) {
 				</div>
 			</div>
 
-			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
+			<p className="mt-4 text-[12px] leading-[1.7] text-[var(--ink-3)]">
 				The caller&apos;s own account is {f.demo.callerAccount}. The number in
 				the body is not.
 			</p>
@@ -189,7 +189,7 @@ function TracePanel({ step, f }: PanelProps) {
 					);
 				})}
 			</BeatRun>
-			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
+			<p className="mt-4 text-[12px] leading-[1.7] text-[var(--ink-3)]">
 				The row that never ran is the whole finding: the account was loaded
 				for a caller who does not own it, and nothing asked the question.
 			</p>
@@ -227,7 +227,7 @@ function ResponsePanel({ step, f }: PanelProps) {
 			    response's own, in the order it sends them, and the balance lands
 			    in the body rather than being printed there. */}
 			<BeatRun plan={RESPONSE_RUN} className="walk-response">
-				<div className="mono text-[12px] leading-[1.9]">
+				<div className="mono text-[12px] leading-[1.7]">
 					<div
 						data-seq="status"
 						data-state="on"
@@ -316,7 +316,7 @@ function FixPanel({ step, f }: PanelProps) {
 			    arrives, so the reader watches it happen instead of reading a
 			    picture of it. The text is in the markup either way. */}
 			<TypedCode lines={f.fixSnippet} accentLines={[0]} />
-			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
+			<p className="mt-4 text-[12px] leading-[1.7] text-[var(--ink-3)]">
 				The account is loaded, then handed to the guard with the caller&apos;s
 				own id. A mismatch denies and audits, and the debit is never reached.
 			</p>
@@ -380,7 +380,7 @@ function StatusPanel({ step, f }: PanelProps) {
 				</div>
 			</BeatRun>
 			<div className="mt-4 border-t border-[var(--hairline)] pt-3">
-				<p className="text-[12px] leading-[1.65] text-[var(--ink-3)]">
+				<p className="text-[12px] leading-[1.7] text-[var(--ink-3)]">
 					Same status, same body, both times. The response cannot tell the two
 					apart, so it cannot be used to enumerate accounts.
 				</p>
@@ -416,7 +416,7 @@ function ProofPanel({ step, f }: PanelProps) {
 			{/* The assertions tick as the suite passes them, so the proof of the
 			    fix lands as evidence instead of as text. */}
 			<BeatRun plan={PROOF_RUN} className="walk-proof">
-				<div className="mono text-[12px] leading-[1.95]">
+				<div className="mono text-[12px] leading-[1.7]">
 					<div className="text-[var(--ink-3)]">{f.name}</div>
 					{asserts.map((line, i) => (
 						<div
@@ -434,7 +434,7 @@ function ProofPanel({ step, f }: PanelProps) {
 					))}
 				</div>
 			</BeatRun>
-			<p className="mt-4 text-[12px] leading-[1.65] text-[var(--ink-3)]">
+			<p className="mt-4 text-[12px] leading-[1.7] text-[var(--ink-3)]">
 				The suite runs on every merge. I asked for this test in the review
 				and it landed with the fix; if the check disappears, the build fails
 				on the line the hero marks.
@@ -1051,7 +1051,7 @@ export default function FindingWalkthrough({
 				>
 					{spec.title}
 				</Heading>
-				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+				<p className="mt-5 max-w-2xl text-[15px] leading-[1.7] text-[var(--ink-2)]">
 					{spec.lede}
 				</p>
 				<p className="mono mt-4 max-w-[68ch] text-[12px] leading-[1.7] text-[var(--ink-3)]">
@@ -1087,7 +1087,7 @@ export default function FindingWalkthrough({
 								<BeatHeading className="mt-3 text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--ink)]">
 									{beat.title}
 								</BeatHeading>
-								<p className="mt-4 max-w-[46ch] text-[15px] leading-[1.75] text-[var(--ink-2)]">
+								<p className="mt-4 max-w-[46ch] text-[15px] leading-[1.7] text-[var(--ink-2)]">
 									{beat.body}
 								</p>
 								<p className="mono mt-4 text-[12px] leading-[1.7] text-[var(--accent)]">

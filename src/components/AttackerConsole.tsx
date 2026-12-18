@@ -188,7 +188,7 @@ export default function AttackerConsole() {
 					<h2 className="mt-3 text-[clamp(1.55rem,3.1vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
 						You are the attacker.
 					</h2>
-					<p className="mt-4 max-w-2xl text-[14px] leading-[1.7] text-[var(--ink-2)] md:text-[15px]">
+					<p className="mt-4 max-w-2xl text-[15px] leading-[1.7] text-[var(--ink-2)] md:text-[15px]">
 						Two commands and you are reading another customer&apos;s balance
 						out of this API. It is the SEC-02 finding, replayed in your
 						browser. Nothing is sent anywhere and no account here is real.
@@ -213,7 +213,7 @@ export default function AttackerConsole() {
 						role="log"
 						aria-live="polite"
 						aria-label="Console output"
-						className="mono max-h-[19rem] min-h-[11rem] overflow-y-auto overscroll-contain px-4 py-3 text-[12px] leading-[1.75] md:max-h-[17rem] md:text-[12px]"
+						className="mono max-h-[19rem] min-h-[11rem] overflow-y-auto overscroll-contain px-4 py-3 text-[12px] leading-[1.7] md:max-h-[17rem] md:text-[12px]"
 					>
 						{lines.map((line, i) => (
 							<div key={i} className={TONE[line.kind]}>
@@ -245,7 +245,7 @@ export default function AttackerConsole() {
 									<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--accent)]">
 										broken object-level authorization (BOLA)
 									</p>
-									<p className="mt-2 max-w-2xl text-[13px] leading-[1.65] text-[var(--ink-2)]">
+									<p className="mt-2 max-w-2xl text-[13px] leading-[1.7] text-[var(--ink-2)]">
 										You authenticated as customer A and the API handed you
 										customer B&apos;s balance. The endpoint checked who you
 										were, then acted on the account number in the body.
@@ -266,7 +266,7 @@ export default function AttackerConsole() {
 									<p className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 										after the fix
 									</p>
-									<p className="mt-2 max-w-2xl text-[13px] leading-[1.65] text-[var(--ink-2)]">
+									<p className="mt-2 max-w-2xl text-[13px] leading-[1.7] text-[var(--ink-2)]">
 										The account number in the body is a key now, not an
 										instruction. The handler loads the account and checks
 										its owner against the caller before anything moves, and

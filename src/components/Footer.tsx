@@ -72,7 +72,7 @@ export default function Footer() {
 											/>
 											<span className="label">{channel.note}</span>
 										</span>
-										<span className="mono mt-2.5 break-words text-[12px] leading-[1.5] text-[var(--ink)]">
+										<span className="mono mt-2.5 break-words text-[12px] leading-[1.7] text-[var(--ink)]">
 											{channel.label}
 										</span>
 									</a>

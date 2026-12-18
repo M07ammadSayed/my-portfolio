@@ -85,7 +85,7 @@ export default function FindingsIndex() {
 				<p className="mono mt-3 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
 					{allFindings.length} of {counts.closed} closed findings have a page
 				</p>
-				<p className="mt-5 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+				<p className="mt-5 max-w-2xl text-[15px] leading-[1.7] text-[var(--ink-2)]">
 					Each of these is a review of code I did not write. The write-up is
 					the whole story of the finding: the request that carried it, the check
 					that was missing, the fix, and the test that fails if it comes back.{" "}
@@ -94,7 +94,7 @@ export default function FindingsIndex() {
 						: "All of them are here."}
 				</p>
 
-				<p className="mt-4 max-w-2xl text-[15px] leading-[1.75] text-[var(--ink-2)]">
+				<p className="mt-4 max-w-2xl text-[15px] leading-[1.7] text-[var(--ink-2)]">
 					All of it is my own work:{" "}
 					<Link
 						href="/"

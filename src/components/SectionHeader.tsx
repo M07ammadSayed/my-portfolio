@@ -73,7 +73,7 @@ export default function SectionHeader({
 			</DrawIn>
 			{desc && (
 				<DrawIn delay={60}>
-					<p className="mt-3 max-w-2xl text-[15px] leading-[1.65] text-[var(--ink-2)]">
+					<p className="mt-3 max-w-2xl text-[15px] leading-[1.7] text-[var(--ink-2)]">
 						{desc}
 					</p>
 				</DrawIn>
