@@ -72,7 +72,7 @@ export default function ProjectCard({
 	);
 
 	return (
-		<div className="group relative flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)] transition-colors duration-200 hover:border-[var(--hairline-2)]">
+		<div className="group relative flex h-full flex-col border border-[var(--hairline)] bg-[var(--panel)] transition-colors duration-300 hover:border-[var(--hairline-2)]">
 			{isLinkValid ? (
 				<a
 					href={link}

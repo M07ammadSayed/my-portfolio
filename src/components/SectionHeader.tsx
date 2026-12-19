@@ -38,21 +38,23 @@ export default function SectionHeader({
 	titleId?: string;
 }) {
 	const big = level === "lg";
+	const showLabel = label.trim().toLowerCase() !== title.trim().toLowerCase();
 	return (
 		<div className={big ? "mb-10 md:mb-14" : "mb-7 md:mb-9"}>
 			<DrawRule />
 			<DrawIn>
 				<div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1.5">
 					<span className="flex items-center gap-2.5">
-						{Icon && (
+						{/* The icon exists to sit beside the label. When the label is the
+						    title and is therefore not printed, an icon on its own is a
+						    stray glyph over the heading, so it goes with it. */}
+						{showLabel && Icon && (
 							<Icon
 								className="h-3.5 w-3.5 text-[var(--accent)]"
 								aria-hidden="true"
 							/>
 						)}
-						{label.trim().toLowerCase() !== title.trim().toLowerCase() && (
-							<span className="label">{label}</span>
-						)}
+						{showLabel && <span className="label">{label}</span>}
 					</span>
 					{meta && (
 						<span className="mono text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]">
