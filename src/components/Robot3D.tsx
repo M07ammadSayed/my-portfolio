@@ -823,7 +823,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		/* The two pills, set flush into the glass: the only saturated colour.
 		   Held above white on purpose - the bloom pass picks up only what clears
 		   its threshold, so the pills are the thing that glows. */
-		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xffc76e, toneMapped: false });
+		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xf0b45f, toneMapped: false });
 		const pillGeometry = new THREE.CapsuleGeometry(0.078, 0.16, 8, 24);
 		/* Kept so the eyes can blink: a pill is a capsule turned on its side, so
 		   its local x is the screen-vertical axis, and squashing x closes it. */
@@ -881,11 +881,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					blending: THREE.AdditiveBlending,
 					depthWrite: false,
 					transparent: true,
-					opacity: 0.34,
+					opacity: 0.12,
 					toneMapped: false,
 				}),
 			);
-			halo.scale.set(0.46, 0.32, 1);
+			halo.scale.set(0.36, 0.25, 1);
 			const [hx, hz] = bendPoint(x, 0.86);
 			halo.position.set(hx, 0.12, hz);
 			band.add(halo);
@@ -1537,10 +1537,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				tScene: { value: sceneRT.texture },
 				tBloom: { value: blurB.texture },
 				tBloomWide: { value: wideA.texture },
-				uWide: { value: 0.18 },
+				uWide: { value: 0.07 },
 				uAberration: { value: 0.0016 },
 				tDepth: { value: depthRT.texture },
-				strength: { value: 0.42 },
+				strength: { value: 0.22 },
 				/* The grade. Both of these were measured at the size the figure
 				   is actually seen before they were kept; see the numbers in the
 				   report. */
@@ -1552,7 +1552,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				   figure at the size it is seen before they were kept. */
 				uContrast: { value: 1.22 },
 				uPivot: { value: 0.13 },
-				uStreak: { value: 2.6 },
+				uStreak: { value: 0.8 },
 				uStreakSpread: { value: 0.045 },
 				uNear: { value: camera.near },
 				uFar: { value: camera.far },
