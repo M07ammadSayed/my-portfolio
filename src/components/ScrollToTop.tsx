@@ -167,7 +167,7 @@ export default function ScrollToTop() {
 			<ArrowUp
 				size={16}
 				aria-hidden="true"
-				className="relative text-[var(--ink)] transition-transform duration-200 group-hover:-translate-y-0.5"
+				className="relative text-[var(--ink)] transition-transform duration-300 group-hover:-translate-y-0.5"
 			/>
 		</button>
 	);

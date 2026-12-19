@@ -1006,7 +1006,7 @@ export default function FindingWalkthrough({
 					? followed
 						? "pb-6 pt-10 md:pb-8 md:pt-12"
 						: "pb-20 pt-10 md:pb-28 md:pt-12"
-					: "py-20 md:py-28")
+					: "pt-8 pb-16 md:pt-10 md:pb-24")
 			}
 		>
 			{/* The live arrangement is in the markup rather than applied after

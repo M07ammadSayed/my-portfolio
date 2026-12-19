@@ -442,9 +442,10 @@ export default function NavBar() {
 				className="ms-nav-pill fixed top-[calc(1.25rem_+_env(safe-area-inset-top))] left-1/2 -translate-x-1/2 w-[92%] md:w-auto z-[10001]"
 				role="navigation"
 				aria-label="Main navigation"
+				data-scrolled={isScrolled ? "true" : "false"}
 			>
 				<div
-					className={`flex items-center justify-between rounded-full border px-4 py-2.5 transition-colors duration-300 md:gap-6 ${
+					className={`ms-nav-body flex items-center justify-between rounded-full border px-4 py-2.5 transition-colors duration-300 md:gap-6 ${
 						isScrolled
 							? "border-[var(--hairline-2)] bg-[var(--ground)]/80 backdrop-blur-xl"
 							: "border-[var(--hairline)] bg-[var(--ground)]/45 backdrop-blur-md"
@@ -452,7 +453,7 @@ export default function NavBar() {
 				>
 					<Link
 						href="/"
-						className="mono inline-flex min-h-6 items-center px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-200 hover:text-[var(--ink)] md:whitespace-nowrap"
+						className="mono inline-flex min-h-6 items-center px-1 text-sm font-semibold tracking-tight text-[var(--accent)] transition-colors duration-300 hover:text-[var(--ink)] md:whitespace-nowrap"
 						aria-label="Muhammad Sayyid, home"
 					>
 						&lt;0xMS /&gt;
@@ -482,7 +483,7 @@ export default function NavBar() {
 									className={`nav-link relative rounded-full px-4 py-2 text-[13px] font-medium ${
 										current
 											? "text-[var(--ink)]"
-											: "text-[var(--ink-3)] hover:text-[var(--ink)]"
+											: "text-[var(--ink-2)] hover:text-[var(--ink)]"
 									}`}
 								>
 									<span className="relative z-10 capitalize">{NAV_LABELS[item] ?? item}</span>
@@ -510,9 +511,25 @@ export default function NavBar() {
 					{/* The control that opened the panel is the one that closes it, and
 					    it stays where it was: the same square, now an X and now on the
 					    accent, so the way out is the thing already under the thumb. */}
+					<div className="ml-auto flex items-center gap-1.5 md:hidden">
+						{/* A phone has no room for the labels, so the pill names the
+						    one section the reader is in: the same mono label the
+						    sections use, and it arrives when the section changes
+						    rather than swapping in place. aria-hidden because the
+						    links below already carry aria-current, and the menu
+						    gives the same list again. */}
+						{activeSection && !isMobileMenuOpen && (
+							<span
+								key={activeSection}
+								aria-hidden="true"
+								className="ms-nav-locale mono max-w-[8.5rem] truncate text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
+							>
+								{NAV_LABELS[activeSection] ?? activeSection}
+							</span>
+						)}
 					<button
 						type="button"
-						className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 transition-colors duration-200 md:hidden ${
+						className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-2 transition-colors duration-300 md:hidden ${
 							isMobileMenuOpen
 								? "bg-[var(--accent-soft)] text-[var(--accent)]"
 								: "text-[var(--ink)]"
@@ -529,6 +546,7 @@ export default function NavBar() {
 							<path d="M4 18h16" />
 						</svg>
 					</button>
+					</div>
 				</div>
 			</nav>
 
@@ -589,7 +607,7 @@ export default function NavBar() {
 												menuToggle.current?.focus({ preventScroll: true });
 											}}
 											aria-current={current ? "true" : undefined}
-											className={`flex min-h-[56px] items-center gap-4 rounded-[14px] px-4 py-3 transition-colors duration-200 ${
+											className={`flex min-h-[56px] items-center gap-4 rounded-[14px] px-4 py-3 transition-colors duration-300 ${
 												current
 													? "text-[var(--accent)]"
 													: "text-[var(--ink-2)] hover:text-[var(--ink)]"
@@ -610,7 +628,7 @@ export default function NavBar() {
 						<div className="shrink-0 border-t border-[var(--hairline)] px-5 pb-4 pt-3.5">
 							<a
 								href={MAILTO}
-								className="mono flex min-h-6 items-center justify-center text-[12px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-200 hover:text-[var(--accent)]"
+								className="mono flex min-h-6 items-center justify-center text-[12px] tracking-[0.02em] text-[var(--ink-3)] transition-colors duration-300 hover:text-[var(--accent)]"
 							>
 								contact@muhammadsayyid.com
 							</a>

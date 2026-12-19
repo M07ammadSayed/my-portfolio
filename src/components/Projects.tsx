@@ -202,7 +202,15 @@ export default function Projects() {
 			{/* The rest as an index: a title to scan, a sentence to place it. */}
 			<ul className="m-0 mt-8 list-none border-t border-[var(--hairline)] p-0">
 				{rest.map((project) => (
-					<li key={project.title} className="border-b border-[var(--hairline)]">
+					<li
+						key={project.title}
+						className={
+							"border-b " +
+							(project.link
+								? "group border-[var(--hairline)] transition-colors duration-300 hover:border-[var(--hairline-2)]"
+								: "border-[var(--hairline)]")
+						}
+					>
 						<div className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
 							<h3 className="text-[15px] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--ink)] md:text-base">
 								{project.link ? (
@@ -210,7 +218,7 @@ export default function Projects() {
 										href={project.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="inline-flex min-h-6 items-center underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+										className="inline-flex min-h-6 items-center underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)] group-hover:decoration-[var(--accent)]"
 									>
 										{project.title}
 									</a>

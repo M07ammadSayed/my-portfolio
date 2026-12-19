@@ -21,7 +21,7 @@ export default function Findings() {
 		<section
 			id="findings"
 			aria-labelledby="findings-title"
-			className="relative z-10 mx-auto max-w-6xl px-6 pb-2 md:pb-4"
+			className="relative z-10 mx-auto max-w-6xl px-6 pt-8 pb-2 md:pt-10 md:pb-4"
 		>
 			<SectionHeader
 				label="Findings"

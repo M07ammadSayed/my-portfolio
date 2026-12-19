@@ -1320,6 +1320,38 @@ body {
 	transition: opacity 180ms cubic-bezier(.2,.72,.3,1);
 }
 
+/* --- The pill has depth at both ends of the page ----------------------
+   At the top it is a hairline laid over the hero; once the page is moving
+   under it, it has to sit above that page rather than in it. One inset
+   highlight, and one shadow that only exists once the reader has scrolled:
+   no glow and no second border, so the pill is still one object at either
+   state. The shadow is pushed far enough down and spread tight enough that
+   it reads as the page receding, not as a drop shadow on a button. */
+.ms-nav-body {
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	transition: box-shadow 300ms cubic-bezier(.2,.72,.3,1);
+}
+
+.ms-nav-pill[data-scrolled="true"] .ms-nav-body {
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.07),
+		0 18px 44px -30px rgba(0, 0, 0, 0.95);
+}
+
+/* --- Where the reader is, on the phone --------------------------------
+   The middle of the phone's pill is the only place that can name the
+   current section without opening the menu, so it does, in the sections'
+   own mono label. It is keyed on the section, so a change of section is the
+   word arriving rather than one word being swapped for another. */
+.ms-nav-locale {
+	animation: ms-locale-in 320ms cubic-bezier(.2,.72,.3,1) both;
+}
+
+@keyframes ms-locale-in {
+	from { opacity: 0; transform: translate3d(0, 3px, 0); }
+	to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 .ms-menu-toggle path {
 	transform-box: fill-box;
 	transform-origin: center;
@@ -1450,7 +1482,8 @@ body {
 	transition:
 		opacity 300ms cubic-bezier(.2, .72, .3, 1) var(--ms-row-delay, 0ms),
 		transform 380ms cubic-bezier(.24, .66, .24, 1) var(--ms-row-delay, 0ms),
-		color 200ms ease;
+		color 200ms ease,
+		background-color 90ms linear;
 }
 
 .ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="0"] { --ms-row-delay: 0ms; }
@@ -1459,6 +1492,18 @@ body {
 .ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="3"] { --ms-row-delay: 96ms; }
 .ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="4"] { --ms-row-delay: 128ms; }
 .ms-menu-panel[data-open="true"] .ms-menu-rows > [data-index="5"] { --ms-row-delay: 160ms; }
+
+/* A row under the thumb says so for as long as the thumb is on it: it takes a
+   light tint and a hairline inside its own edge, which reads as the row being
+   pressed into the card rather than as a hover that happens to be on a phone.
+   Colour and shadow only. A squeeze would be the obvious way to say it, and it
+   is wrong here: the box that marks the current row is measured from the row's
+   own rectangle, so a transformed row would leave the box a pixel proud of it
+   for as long as the press lasted. 90ms in, and the same 90ms back out. */
+.ms-menu-panel[data-open="true"] .ms-menu-rows > a:active {
+	background-color: rgba(255, 255, 255, 0.055);
+	box-shadow: inset 0 0 0 1px var(--hairline-2);
+}
 
 /* The box that marks the current row lands with the rows rather than before
    them: it is inside the card, so it would otherwise be the only thing at
@@ -1596,6 +1641,16 @@ body {
 	background-color: rgba(255, 255, 255, 0.05);
 }
 
+/* The box is drawn in the hairline grey; the accent only traces it, at a
+   weight that reads as a hint rather than a second state. */
+.nav-marker::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.18);
+}
+
 /* In the phone's menu the marked item is a row, not a pill. */
 .nav-marker[data-axis="y"] {
 	border-radius: 14px;
@@ -1687,7 +1742,7 @@ body {
 	opacity: 0.85;
 	transform: scaleX(0);
 	transform-origin: center;
-	transition: transform 220ms cubic-bezier(0.2, 0.72, 0.3, 1);
+	transition: transform 300ms cubic-bezier(0.2, 0.72, 0.3, 1);
 }
 
 .nav-link[data-current="false"]:hover .nav-rule,

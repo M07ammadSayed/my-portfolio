@@ -117,7 +117,7 @@ export default function Skills() {
 			<div className="mt-14 md:mt-16">
 				<SectionHeader
 					icon={Award}
-					label="Certifications"
+					label="Credentials"
 					title="Certifications"
 					level="md"
 					meta={`${CERTIFICATIONS.length} certifications`}
@@ -125,13 +125,24 @@ export default function Skills() {
 				<ul className="m-0 list-none p-0">
 					{CERTIFICATIONS.map((cert, index) => (
 						<DrawIn key={cert.name} delay={index * 60}>
-							<li className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-[var(--hairline)] py-4">
+							<li
+								className={
+									"flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b py-4 " +
+									/* A row is only worth a hover if it goes somewhere: the
+									   row the reader is on brightens its rule, and the two
+									   rows with no link stay still rather than promising
+									   a click they cannot take. */
+									(cert.link
+										? "group border-[var(--hairline)] transition-colors duration-300 hover:border-[var(--hairline-2)]"
+										: "border-[var(--hairline)]")
+								}
+							>
 								{cert.link ? (
 									<a
 										href={cert.link}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="inline-flex min-h-6 items-center text-[15px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)]"
+										className="inline-flex min-h-6 items-center text-[15px] text-[var(--ink)] underline decoration-[var(--hairline-2)] underline-offset-4 transition-colors hover:decoration-[var(--accent)] group-hover:decoration-[var(--accent)]"
 									>
 										{cert.name}
 									</a>
