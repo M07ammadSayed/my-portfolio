@@ -1,6 +1,27 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MS monogram">
-	<title>Muhammad Sayyid</title>
-	<rect width="512" height="512" fill="#0a0b0d"/>
-	<path fill="#e8a33d" d="M 78.61 153.66 L 131.48 153.66 L 131.48 358.34 L 78.61 358.34 Z M 215.06 153.66 L 267.94 153.66 L 267.94 358.34 L 215.06 358.34 Z M 99.76 153.66 L 152.63 153.66 L 187.77 276.47 L 134.89 276.47 Z M 246.79 153.66 L 193.91 153.66 L 146.83 276.47 L 199.71 276.47 Z M 300.35 153.66 L 433.39 153.66 L 433.39 206.53 L 300.35 206.53 Z M 300.35 153.66 L 353.23 153.66 L 353.23 276.47 L 300.35 276.47 Z M 300.35 223.59 L 433.39 223.59 L 433.39 276.47 L 300.35 276.47 Z M 380.52 223.59 L 433.39 223.59 L 433.39 358.34 L 380.52 358.34 Z M 300.35 305.47 L 433.39 305.47 L 433.39 358.34 L 300.35 358.34 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="34%" r="78%">
+      <stop offset="0" stop-color="#1d2833"/>
+      <stop offset="0.55" stop-color="#101820"/>
+      <stop offset="1" stop-color="#07090b"/>
+    </radialGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2d6"/>
+      <stop offset="0.45" stop-color="#ffc978"/>
+      <stop offset="1" stop-color="#e8a33d"/>
+    </linearGradient>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="2" y="2" width="508" height="508" rx="114" fill="none" stroke="#2a3642" stroke-width="2"/>
+  <rect x="86" y="186" width="340" height="140" rx="32" fill="#0a0f14"/>
+  <rect x="86" y="186" width="340" height="140" rx="32" fill="none" stroke="#e8a33d" stroke-opacity="0.6" stroke-width="5"/>
+  <g filter="url(#soft)" opacity="0.8">
+    <rect x="140" y="220" width="104" height="72" rx="36" fill="#e8a33d"/>
+    <rect x="268" y="220" width="104" height="72" rx="36" fill="#e8a33d"/>
+  </g>
+  <rect x="140" y="220" width="104" height="72" rx="36" fill="url(#eye)"/>
+  <rect x="268" y="220" width="104" height="72" rx="36" fill="url(#eye)"/>
 </svg>
