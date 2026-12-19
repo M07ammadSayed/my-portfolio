@@ -57,28 +57,50 @@ function htmlFiles(dir) {
  * neither.
  */
 function resolveHtmlRoot() {
-	const serverDir = path.join(root, ".next/server");
-	const preferred = path.join(serverDir, "app");
-	if (htmlFiles(preferred).length) return preferred;
+	// Every directory under .next that holds at least one .html file, with its
+	// count. The prerendered pages all live in one of them, and that directory
+	// holds the most of them; a route-cache directory holds one page each.
+	const found = htmlFiles(path.join(root, ".next"));
+	const byDir = new Map();
+	for (const file of found) {
+		const dir = path.dirname(file);
+		byDir.set(dir, (byDir.get(dir) ?? 0) + 1);
+	}
 
-	const all = htmlFiles(serverDir);
-	if (!all.length) return null;
+	const preferred = path.join(root, ".next/server/app");
+	const ranked = [...byDir.entries()].sort((a, b) => {
+		if (a[0] === preferred) return -1;
+		if (b[0] === preferred) return 1;
+		return b[1] - a[1] || a[0].length - b[0].length;
+	});
 
-	const roots = [...new Set(all.map((file) => path.dirname(file)))]
-		.filter(
-			(dir) =>
-				fs.existsSync(path.join(dir, "index.html")) ||
-				fs.existsSync(path.join(dir, "_not-found.html")),
-		)
-		.sort(
-			(a, b) =>
-				a.split(path.sep).length - b.split(path.sep).length || a.length - b.length,
-		);
+	// A directory is only the root if it holds the app's own documents. Without
+	// both of these the routes would be a subset of the site, and a subset is
+	// worse than a failure: the policy would be too small for pages it did not
+	// see, and the page's own payload would be blocked.
+	for (const [dir] of ranked) {
+		if (
+			fs.existsSync(path.join(dir, "index.html")) &&
+			fs.existsSync(path.join(dir, "_not-found.html"))
+		) {
+			return dir;
+		}
+	}
 
-	return roots[0] ?? null;
+	const report = ranked
+		.slice(0, 10)
+		.map(([dir, n]) => path.relative(root, dir) + " (" + n + " html)")
+		.join(", ");
+	throw new Error(
+		"no directory under .next holds both index.html and _not-found.html, so the policy " +
+			"would describe only part of the site. " +
+			(found.length ? found.length + " .html files in " + byDir.size + " directories: " + report : "no .html files under .next at all") +
+			". Build before reading the hashes.",
+	);
 }
 
 const htmlRoot = resolveHtmlRoot();
+console.log("csp: prerendered HTML in " + path.relative(root, htmlRoot));
 
 /** The path a prerendered file is served at: index.html is "/", findings.html is "/findings". */
 function routeFor(file) {
