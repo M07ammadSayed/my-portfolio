@@ -824,28 +824,6 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   Held above white on purpose - the bloom pass picks up only what clears
 		   its threshold, so the pills are the thing that glows. */
 		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xffc76e, toneMapped: false });
-		/* The pill is the emitter; this is the light in front of it. A capsule
-		   on its own is one flat value with a hard edge - a painted oval. The
-		   lens is a hot core falling to nothing, so the eye has depth at its
-		   rim and a point that reads as the source. Canvas, not an asset. */
-		const lensTexture = (() => {
-			const size = 128;
-			const canvas = document.createElement("canvas");
-			canvas.width = size;
-			canvas.height = size;
-			const ctx = canvas.getContext("2d");
-			if (ctx) {
-				const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-				g.addColorStop(0, "rgba(255,252,240,0.95)");
-				g.addColorStop(0.22, "rgba(255,226,168,0.72)");
-				g.addColorStop(0.5, "rgba(255,199,110,0.34)");
-				g.addColorStop(0.78, "rgba(217,143,44,0.1)");
-				g.addColorStop(1, "rgba(217,143,44,0)");
-				ctx.fillStyle = g;
-				ctx.fillRect(0, 0, size, size);
-			}
-			return new THREE.CanvasTexture(canvas);
-		})();
 		const pillGeometry = new THREE.CapsuleGeometry(0.078, 0.16, 8, 24);
 		/* Kept so the eyes can blink: a pill is a capsule turned on its side, so
 		   its local x is the screen-vertical axis, and squashing x closes it. */
@@ -857,18 +835,6 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   pill turns with the bend, so it faces out along the surface normal
 			   instead of standing square to a plate that is no longer there. */
 			const [px, pz] = bendPoint(x, 0.77);
-			const lens = new THREE.Mesh(
-				new THREE.PlaneGeometry(0.36, 0.21),
-				new THREE.MeshBasicMaterial({
-					map: lensTexture,
-					transparent: true,
-					blending: THREE.AdditiveBlending,
-					depthWrite: false,
-					toneMapped: false,
-				}),
-			);
-			lens.position.set(px, 0.12, pz + 0.016);
-			band.add(lens);
 			/* The pill keeps facing forward while the frame around it curves.
 			   Turning it with the surface made the two eyes project as
 			   different shapes at the same distance, and a face whose eyes do
@@ -915,7 +881,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 					blending: THREE.AdditiveBlending,
 					depthWrite: false,
 					transparent: true,
-					opacity: 0.85,
+					opacity: 0.34,
 					toneMapped: false,
 				}),
 			);
@@ -1571,7 +1537,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				tScene: { value: sceneRT.texture },
 				tBloom: { value: blurB.texture },
 				tBloomWide: { value: wideA.texture },
-				uWide: { value: 0.45 },
+				uWide: { value: 0.18 },
 				uAberration: { value: 0.0016 },
 				tDepth: { value: depthRT.texture },
 				strength: { value: 0.42 },
