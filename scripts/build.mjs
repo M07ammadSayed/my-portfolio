@@ -12,9 +12,20 @@
  * bundle being deployed.
  *
  *   1. next build
- *   2. node scripts/metrics.mjs   (rewrites src/data/metrics.json if it moved)
- *   3. back to 1 while the file keeps moving, at most MAX_PASSES builds
- *   4. node scripts/sw-version.mjs, which stamps public/sw.js for this build
+ *   2. node scripts/csp.mjs       (rewrites .csp-routes.json for that build)
+ *   3. node scripts/metrics.mjs   (rewrites src/data/metrics.json if it moved)
+ *   4. back to 1 while either file keeps moving, at most MAX_PASSES builds
+ *   5. node scripts/csp.mjs --verify, which fails the build if the policy and
+ *      the HTML it describes disagree
+ *   6. node scripts/sw-version.mjs, which stamps public/sw.js for this build
+ *
+ * The CSP needs the same second pass the metrics need, for the same reason:
+ * its hashes come from the HTML, and next.config - which serves the header -
+ * is read before the HTML exists. The policy is a response header and never
+ * enters the HTML, so the second build writes the same inline scripts and the
+ * hashes computed from the first still describe it. --verify is what proves
+ * that, and it is not advisory: a stale policy would block the page's own
+ * payload, so the build stops instead.
  *
  * A run that cannot compute something (no build output, a manifest it cannot
  * read) exits 2 and this script warns: the build keeps the numbers it already
@@ -29,6 +40,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const metricsPath = path.join(root, "src/data/metrics.json");
+const cspPath = path.join(root, ".csp-routes.json");
 const MAX_PASSES = 3;
 
 const require = createRequire(import.meta.url);
@@ -41,6 +53,7 @@ const nextBin = (() => {
 })();
 
 const readMetrics = () => (fs.existsSync(metricsPath) ? fs.readFileSync(metricsPath, "utf8") : "");
+const readCsp = () => (fs.existsSync(cspPath) ? fs.readFileSync(cspPath, "utf8") : "");
 
 function run(label, args) {
 	const result = spawnSync(process.execPath, args, { cwd: root, stdio: "inherit" });
@@ -58,7 +71,14 @@ for (let pass = 1; ; pass += 1) {
 		process.exit(built);
 	}
 
-	const before = readMetrics();
+	const before = readMetrics() + "\u0000" + readCsp();
+
+	const csp = run("csp", [path.join(root, "scripts/csp.mjs")]);
+	if (csp !== 0) {
+		console.error("csp failed (exit " + csp + ")");
+		process.exit(csp);
+	}
+
 	const measured = run("metrics", [path.join(root, "scripts/metrics.mjs")]);
 
 	if (measured === 1) {
@@ -72,22 +92,29 @@ for (let pass = 1; ; pass += 1) {
 		break;
 	}
 
-	if (readMetrics() === before) {
-		console.log("metrics: build " + pass + " measures the same as the file it shipped with");
+	if (readMetrics() + "\u0000" + readCsp() === before) {
+		console.log("build " + pass + ": the numbers and the policy both describe this build");
 		break;
 	}
 
 	if (pass >= MAX_PASSES) {
 		// Out of rebuilds. Keep the numbers this build actually carries, so the
-		// page and the file still agree with each other.
-		fs.writeFileSync(metricsPath, before);
+		// page and the file still agree with each other. The policy gets no such
+		// mercy: csp --verify below fails the build if it drifted.
+		fs.writeFileSync(metricsPath, before.split("\u0000")[0]);
 		console.warn(
 			"metrics: still moving after " + pass + " builds; kept the numbers this build prints",
 		);
 		break;
 	}
 
-	console.log("metrics: the numbers moved, rebuilding so the page carries them");
+	console.log("build " + pass + ": the numbers or the policy moved, rebuilding");
+}
+
+const verified = run("csp --verify", [path.join(root, "scripts/csp.mjs"), "--verify"]);
+if (verified !== 0) {
+	console.error("csp: the shipped policy does not describe the shipped HTML");
+	process.exit(verified);
 }
 
 const stamped = run("sw-version", [path.join(root, "scripts/sw-version.mjs")]);

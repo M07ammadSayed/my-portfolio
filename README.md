@@ -31,10 +31,17 @@ repository it came from.
 `pnpm build` does not call `next build` directly. It runs `scripts/build.mjs`, which:
 
 1. builds,
-2. measures that build (`scripts/metrics.mjs`, gzipped JS and CSS, and a contrast gate that fails the build if a text pair drops below AA),
-3. writes `src/data/metrics.json` and builds again,
-4. repeats until a build measures the same as the file it was built from,
-5. stamps `public/sw.js` with this build's version.
+2. reads that build's HTML and writes the CSP's script hashes (`.csp-routes.json`, `scripts/csp.mjs`),
+3. measures that build (`scripts/metrics.mjs`, gzipped JS and CSS, and a contrast gate that fails the build if a text pair drops below AA),
+4. writes `src/data/metrics.json` and builds again,
+5. repeats until a build measures the same as the files it was built from,
+6. checks the policy still describes the HTML it is about to ship, and fails the build if it does not,
+7. stamps `public/sw.js` with this build's version.
+
+The CSP needs the second build for the same reason the metrics do: its hashes come from the HTML, and
+`next.config.mjs`, which serves the header, is read before that HTML exists. The build id is derived
+from the commit rather than left random, so two builds of the same source are byte-identical and the
+second pass ships exactly the HTML the hashes were computed from.
 
 The reason is the metrics block on the page: those figures are imported from `metrics.json`, so they
 have to be final *before* the build that ships them. A `prebuild` hook could only ever describe the
@@ -69,13 +76,28 @@ focus handling, not a hover trap.
 
 ## Security
 
-- No third-party scripts beyond Vercel's own analytics and speed insights.
+- A Content-Security-Policy on every route, with no `'unsafe-inline'` in `script-src`. The inline
+  scripts Next.js writes into each page - the React payload, and the GA4 config - are allowed by
+  their own SHA-256 hashes, computed from the HTML of the build being served (`scripts/csp.mjs`) and
+  checked against it before the build can finish. A page's hashes are its own: `/findings/sec-02`
+  does not carry the home page's, and every path the site did not prerender gets the not-found
+  document's set.
+- The policy also sets `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and
+  `frame-ancestors 'none'`.
+- `style-src` still allows `'unsafe-inline'`: the page sets 40+ style attributes from React, and
+  tightening that to `style-src-attr` is a separate change.
+- Third-party origins are named, not wildcarded beyond the providers that need it: Google Analytics 4
+  (`G-WGWDPQMLKR`), Vercel Analytics and Speed Insights, and `googletagmanager.com` for gtag.
+- `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and
+  `X-Frame-Options` live in `vercel.json`. The CSP lives in `next.config.mjs`, because it is the one
+  header whose value has to change with every build.
 - Outbound links carry `rel="noopener noreferrer"`.
 - `X-Powered-By` is off and production source maps are off.
 - `/.well-known/security.txt` follows RFC 9116 for vulnerability reports.
 
-**Not done yet:** a Content-Security-Policy header. The site sets no third-party scripts, so a strict
-policy is a small change, but it is not in place and this file will not claim it is.
+The policy is served as `Content-Security-Policy-Report-Only` while it is being watched on a preview
+deployment. Making it enforcing is one word in `next.config.mjs`: drop `-Report-Only` from
+`CSP_HEADER`.
 
 ## Running it locally
 

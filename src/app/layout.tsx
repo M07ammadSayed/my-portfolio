@@ -226,15 +226,20 @@ export default function RootLayout({
 					src="https://www.googletagmanager.com/gtag/js?id=G-WGWDPQMLKR"
 					strategy="lazyOnload"
 				/>
-				<Script
+				{/* The GA4 config, as an element in the document rather than a
+				    next/script child. next/script builds its inline children on
+				    the client, so the policy that protects the page never sees
+				    the text and cannot allow it by hash - it would be blocked,
+				    and GA4 would silently stop counting. Written here, the
+				    snippet is part of the prerendered HTML, so scripts/csp.mjs
+				    hashes it with the rest and the browser runs it. gtag only
+				    queues until gtag.js arrives, so this order is safe. */}
+				<script
 					id="google-analytics"
-					strategy="lazyOnload"
-				>{`
-                    window.dataLayer = window.dataLayer || [];
-                    function gtag(){dataLayer.push(arguments);}
-                    gtag('js', new Date());
-                    gtag('config', 'G-WGWDPQMLKR');
-                `}</Script>
+					dangerouslySetInnerHTML={{
+						__html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-WGWDPQMLKR');`,
+					}}
+				/>
 			</body>
 		</html>
 	);
