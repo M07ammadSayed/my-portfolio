@@ -57,67 +57,51 @@ function htmlFiles(dir) {
  * neither.
  */
 function resolveHtmlRoot() {
-	// Every directory under .next that holds at least one .html file, with its
-	// count. The prerendered pages all live in one of them, and that directory
-	// holds the most of them; a route-cache directory holds one page each.
-	const found = htmlFiles(path.join(root, ".next"));
-	const byDir = new Map();
-	for (const file of found) {
-		const dir = path.dirname(file);
-		byDir.set(dir, (byDir.get(dir) ?? 0) + 1);
-	}
+	// Where the prerendered documents are, and what they are called.
+	//
+	// A plain `next build` writes them as HTML under .next/server/app. A build
+	// that emits a deployable output tree - which is what Vercel's build does -
+	// writes the same documents under .next/output/functions, named
+	// <route>.prerender-fallback.html, and leaves no HTML in .next/server/app
+	// at all. Both are complete sets of pages; neither is a subset, so the
+	// policy built from either describes the whole site.
+	const candidates = [
+		{ dir: path.join(root, ".next/output/functions"), suffix: ".prerender-fallback.html" },
+		{ dir: path.join(root, ".next/server/app"), suffix: ".html" },
+	];
 
-	const preferred = path.join(root, ".next/server/app");
-	const ranked = [...byDir.entries()].sort((a, b) => {
-		if (a[0] === preferred) return -1;
-		if (b[0] === preferred) return 1;
-		return b[1] - a[1] || a[0].length - b[0].length;
-	});
-
-	// A directory is only the root if it holds the app's own documents. Without
-	// both of these the routes would be a subset of the site, and a subset is
-	// worse than a failure: the policy would be too small for pages it did not
-	// see, and the page's own payload would be blocked.
-	for (const [dir] of ranked) {
-		if (
-			fs.existsSync(path.join(dir, "index.html")) &&
-			fs.existsSync(path.join(dir, "_not-found.html"))
-		) {
-			return dir;
-		}
+	for (const candidate of candidates) {
+		const files = htmlFiles(candidate.dir).filter((file) => file.endsWith(candidate.suffix));
+		if (!files.length) continue;
+		// A complete set needs the home page and a document for the paths Next
+		// answers with something it did not prerender. Without both, the policy
+		// would cover part of the site and block the rest of its own payload.
+		const routes = files.map((file) => routeFor(file, candidate));
+		const hasHome = routes.includes("/");
+		const hasFallback = routes.some((route) => route.startsWith("/_"));
+		if (hasHome && hasFallback) return { ...candidate, files, routes };
 	}
 
 	return null;
 }
 
-/** Everything .next holds, so one deploy log settles where the pages went. */
-function reportLayout() {
-	const lines = ["csp: could not find a complete set of prerendered pages. What .next holds:"];
-	for (const dir of [".next", ".next/server", ".next/server/app"]) {
-		const full = path.join(root, dir);
-		lines.push("  " + dir + (fs.existsSync(full) ? "/ exists" : "  (missing)"));
-	}
-	const found = htmlFiles(path.join(root, ".next"));
-	lines.push("  .html files under .next: " + found.length);
-	for (const file of found.slice(0, 40)) lines.push("    " + path.relative(root, file));
-	const dirs = new Set(found.map((f) => path.dirname(f)));
-	lines.push("  directories holding them: " + dirs.size);
-	for (const dir of [...dirs].slice(0, 20)) lines.push("    " + path.relative(root, dir));
-	for (const dir of [".next/server/app", ".next/server", ".next"]) {
-		const full = path.join(root, dir);
-		if (!fs.existsSync(full)) continue;
-		const entries = fs.readdirSync(full, { withFileTypes: true });
-		lines.push("  " + dir + ": " + entries.length + " entries - " + entries.slice(0, 25).map((e) => e.name + (e.isDirectory() ? "/" : "")).join(", "));
-	}
-	console.log(lines.join("\n"));
-}
-
 const htmlRoot = resolveHtmlRoot();
-if (htmlRoot) console.log("csp: prerendered HTML in " + path.relative(root, htmlRoot));
+if (htmlRoot)
+	console.log(
+		"csp: prerendered HTML in " +
+			path.relative(root, htmlRoot.dir) +
+			" (" +
+			htmlRoot.files.length +
+			" documents)",
+	);
 
 /** The path a prerendered file is served at: index.html is "/", findings.html is "/findings". */
-function routeFor(file) {
-	const rel = path.relative(htmlRoot, file).split(path.sep).join("/").replace(/\.html$/, "");
+function routeFor(file, where) {
+	const rel = path
+		.relative(where.dir, file)
+		.split(path.sep)
+		.join("/")
+		.slice(0, -where.suffix.length);
 	if (rel === "index") return "/";
 	return "/" + rel.replace(/\/index$/, "");
 }
@@ -144,16 +128,16 @@ function inlineHashes(file) {
 
 function compute() {
 	if (!htmlRoot) throw new Error("no prerendered HTML to hash");
-	const files = htmlFiles(htmlRoot);
+	const files = htmlRoot.files;
 	if (!files.length) {
-		throw new Error(`no prerendered HTML under ${htmlRoot} - build before reading the hashes`);
+		throw new Error(`no prerendered HTML under ${htmlRoot.dir} - build before reading the hashes`);
 	}
 
 	const routes = [];
 	const fallback = new Set();
 
 	for (const file of files) {
-		const route = routeFor(file);
+		const route = routeFor(file, htmlRoot);
 		const hashes = inlineHashes(file);
 		// Next answers any path it did not prerender with the not-found document,
 		// and a crash in the root layout with the global-error document. Both are
@@ -164,6 +148,18 @@ function compute() {
 			continue;
 		}
 		routes.push({ source: route, hashes });
+	}
+
+	// A deploy tree can keep the not-found document in a directory other than
+	// the one the pages came from. The catch-all has to cover every document
+	// Next can answer an unknown path with, so sweep the whole build for them
+	// instead of trusting a single directory to hold them all.
+	const seen = new Set(files);
+	for (const file of htmlFiles(path.join(root, ".next"))) {
+		if (seen.has(file)) continue;
+		const name = path.basename(file);
+		if (!name.startsWith("_") && name !== "404.html" && name !== "500.html") continue;
+		for (const h of inlineHashes(file)) fallback.add(h);
 	}
 
 	if (!fallback.size) {
