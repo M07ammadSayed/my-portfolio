@@ -27,7 +27,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const htmlRoot = path.join(root, ".next/server/app");
 const outPath = path.join(root, ".csp-routes.json");
 const args = new Set(process.argv.slice(2));
 
@@ -41,6 +40,45 @@ function htmlFiles(dir) {
 		return entry.name.endsWith(".html") ? [full] : [];
 	});
 }
+
+/**
+ * Where this build put its prerendered pages.
+ *
+ * It is not always `.next/server/app`. The same documents also appear under
+ * `.next/server/route-cache/APP_PAGE/<hash>/$/`, and a host can change the
+ * output layout under the build: Vercel's "modifyConfig" step and a different
+ * Node release both change what ends up on disk. Assuming one path meant a
+ * perfectly good build failed at the last step, with an error that did not say
+ * where it had looked.
+ *
+ * So: the known path first, then the shallowest directory under `.next/server`
+ * that holds the app's own documents. A root is a directory containing
+ * index.html or _not-found.html directly, because a route-cache directory holds
+ * neither.
+ */
+function resolveHtmlRoot() {
+	const serverDir = path.join(root, ".next/server");
+	const preferred = path.join(serverDir, "app");
+	if (htmlFiles(preferred).length) return preferred;
+
+	const all = htmlFiles(serverDir);
+	if (!all.length) return null;
+
+	const roots = [...new Set(all.map((file) => path.dirname(file)))]
+		.filter(
+			(dir) =>
+				fs.existsSync(path.join(dir, "index.html")) ||
+				fs.existsSync(path.join(dir, "_not-found.html")),
+		)
+		.sort(
+			(a, b) =>
+				a.split(path.sep).length - b.split(path.sep).length || a.length - b.length,
+		);
+
+	return roots[0] ?? null;
+}
+
+const htmlRoot = resolveHtmlRoot();
 
 /** The path a prerendered file is served at: index.html is "/", findings.html is "/findings". */
 function routeFor(file) {
@@ -70,9 +108,20 @@ function inlineHashes(file) {
 }
 
 function compute() {
+	if (!htmlRoot) {
+		const serverDir = path.join(root, ".next/server");
+		const found = htmlFiles(serverDir).length;
+		throw new Error(
+			"no prerendered HTML to hash. Looked in .next/server/app, then in every directory " +
+				`under .next/server that holds index.html or _not-found.html. .next/server ` +
+				`${fs.existsSync(serverDir) ? `exists and holds ${found} .html file(s)` : "does not exist"}. ` +
+				"Build before reading the hashes.",
+		);
+	}
+
 	const files = htmlFiles(htmlRoot);
 	if (!files.length) {
-		throw new Error("no prerendered HTML in .next/server/app - build before reading the hashes");
+		throw new Error(`no prerendered HTML under ${htmlRoot} - build before reading the hashes`);
 	}
 
 	const routes = [];
