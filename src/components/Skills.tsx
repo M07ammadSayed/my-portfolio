@@ -78,7 +78,9 @@ const CERTIFICATIONS = [
 	{
 		name: "TryHackMe — Linux PrivEsc badge",
 		status: "Earned",
-		link: "https://tryhackme.com/Kyvex/badges/linux-privesc",
+		// The badge's own share link, exactly as TryHackMe generated it. The
+		// query string is their share tracking; the badge is the path.
+		link: "https://tryhackme.com/Kyvex/badges/linux-privesc?utm_campaign=social_share&utm_medium=social&utm_content=badge&utm_source=copy&share_date=2026-12-19&sharerId=69f781f73532c329e8cd57f1",
 	},
 ];
 

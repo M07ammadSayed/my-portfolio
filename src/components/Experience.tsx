@@ -50,6 +50,7 @@ export default function Experience() {
 	return (
 		<section
 			id="experience"
+			data-install-avoid=""
 			className="pt-8 pb-16 md:pt-10 md:pb-24 px-6 max-w-6xl mx-auto relative z-10"
 		>
 			<SectionHeader

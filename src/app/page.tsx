@@ -24,13 +24,15 @@ export default function Portfolio() {
 		<PageManager>
 			<ParallaxScene />
 			<NavBar />
-			<HeroStageLive />
-			<Skills />
-			<Experience />
-			<Projects />
-			<FindingWalkthrough finding={featured} permalink />
-			<TryIt />
-			<Findings />
+			<main id="main">
+				<HeroStageLive />
+				<Skills />
+				<Experience />
+				<Projects />
+				<FindingWalkthrough finding={featured} permalink />
+				<TryIt />
+				<Findings />
+			</main>
 			<Footer />
 			<div style={{ display: "none" }}>
 				<Link href="/offline">Offline</Link>

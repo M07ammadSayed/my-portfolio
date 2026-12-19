@@ -31,6 +31,9 @@ export const metadata: Metadata = {
 		url: `${BASE}/findings`,
 		siteName: "Muhammad Sayyid",
 		type: "website",
+		// The root layout declares it; a page that replaces openGraph replaces
+		// this with it, and these two pages were shipping no locale at all.
+		locale: "en_US",
 		images: [
 			{
 				url: OG_CARD_PATH,
@@ -66,7 +69,7 @@ export default function FindingsIndex() {
 			<ParallaxScene variant="quiet" />
 			<NavBar />
 
-			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
+			<div id="main" className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
 					className="mono flex items-center gap-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"

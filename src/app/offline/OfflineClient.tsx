@@ -40,7 +40,7 @@ export default function OfflinePage() {
 	);
 
 	return (
-		<main className="flex min-h-[100dvh] flex-col justify-center bg-[var(--ground)] px-6 py-24">
+		<main id="main" className="flex min-h-[100dvh] flex-col justify-center bg-[var(--ground)] px-6 py-24">
 			<div className="mx-auto w-full max-w-2xl">
 				<p className="label">Offline</p>
 				<h1 className="mt-4 text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold tracking-[-0.02em] text-[var(--ink)]">

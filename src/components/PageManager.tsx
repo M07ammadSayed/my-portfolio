@@ -38,6 +38,13 @@ export default function PageManager({
 			role="main"
 			className="relative isolate min-h-[100dvh] overflow-x-clip bg-[var(--ground)] text-[var(--ink-2)]"
 		>
+			{/* The first Tab on every page used to land on the logo and then walk
+			    the seven nav links, which on a phone is a long way from the words.
+			    This is the first thing a keyboard reaches, and it is invisible
+			    until it is focused. */}
+			<a href="#main" className="skip-link">
+				Skip to content
+			</a>
 			<ScrollToTop />
 			<InstallPrompt />
 			{children}

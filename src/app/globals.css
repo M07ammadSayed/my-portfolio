@@ -2363,3 +2363,28 @@ body {
 		transition: none;
 	}
 }
+
+/* The skip link: off screen until a keyboard reaches it, then a real control
+   in the top-left corner, above everything the page paints. */
+.skip-link {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 200;
+	transform: translateY(-150%);
+	padding: 0.75rem 1rem;
+	background: var(--panel);
+	color: var(--accent);
+	border: 1px solid var(--accent);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	transition: transform 120ms ease-out;
+}
+
+.skip-link:focus-visible {
+	transform: translateY(0);
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}

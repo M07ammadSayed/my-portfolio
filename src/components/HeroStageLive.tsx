@@ -135,7 +135,10 @@ export default function HeroStageLive() {
 					</div>
 				</div>
 
-				<div className="hero-beats">
+				{/* The install offer floats over the bottom-left corner of a phone, which
+				    is where this copy sits. It already steps aside for the code exhibit
+				    and for the walkthrough; the hero copy joins them. */}
+				<div className="hero-beats" data-install-avoid="">
 					<div className="hero-beat" data-on={beat === 0 ? "true" : "false"}>
 						{/* The heading is his name now.
 						    It used to be an h1 that only said what the figure secures, so the

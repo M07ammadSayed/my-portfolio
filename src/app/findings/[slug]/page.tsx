@@ -59,6 +59,7 @@ export async function generateMetadata({
 			url,
 			siteName: "Muhammad Sayyid",
 			type: "article",
+			locale: "en_US",
 			// The test card belongs to the finding it quotes, so only SEC-02
 			// carries it. Every other write-up unfurls with the portrait card
 			// rather than with no image at all, which is what it used to do.
@@ -142,7 +143,7 @@ export default async function FindingPage({ params }: PageProps) {
 			<ParallaxScene variant="quiet" />
 			<NavBar />
 
-			<div className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
+			<div id="main" className="mx-auto max-w-6xl px-6 pt-28 md:pt-32">
 				<nav
 					aria-label="Breadcrumb"
 					className="mono flex flex-wrap items-center gap-2 text-[12px] uppercase tracking-[0.1em] text-[var(--ink-3)]"
