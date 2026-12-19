@@ -200,7 +200,11 @@ export default async function FindingPage({ params }: PageProps) {
 			    Same component, same simulation labels, same behaviour. */}
 			{finding.slug === featured.slug ? <AttackerConsole /> : null}
 
-			<div className="mx-auto max-w-6xl px-6 pb-20 md:pb-24">
+			{/* The way out sits on the same seam as every other band: the
+			    footer's own top padding carries it, 96 on a phone and 136 on a
+			    wide screen, so the article ends where the rest of the site ends
+			    instead of on a gap of its own. */}
+			<div className="mx-auto max-w-6xl px-6 pb-0 md:pb-2">
 				{/* The way back to the person, in the words a reader would use for
 				    him. A write-up that only links to the other write-ups is a dead
 				    end for anyone who arrived from a search for the defect. */}
@@ -218,7 +222,7 @@ export default async function FindingPage({ params }: PageProps) {
 
 				<Link
 					href="/findings"
-					className="mono group inline-flex min-h-6 items-center gap-2 text-[12px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)]"
+					className="mono group -mb-3 inline-flex min-h-6 items-center gap-2 text-[12px] text-[var(--ink-3)] transition-colors hover:text-[var(--accent)] md:-mb-1"
 				>
 					<span
 						aria-hidden="true"

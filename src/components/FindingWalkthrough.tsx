@@ -19,6 +19,16 @@ const PAD = (n: number) => String(n).padStart(2, "0");
 const PIN_TOP_RATIO = 0.18;
 
 /**
+ * The axis a wide console is held on: the share of the viewport its centre
+ * sits at. A beat's text is centred in its own row, and at the moment the
+ * beat is the one being read its text runs roughly from the reading line to
+ * the middle of the screen, so the console's centre goes just under the
+ * middle. Each console is placed by its own height around this line, so the
+ * six of them sit the same way against their text without sharing a height.
+ */
+const PIN_CENTRE_RATIO = 0.43;
+
+/**
  * The reading line: where a beat counts as the one being read. A beat takes
  * over when its own text reaches this line, so the console changes on the
  * frame the new headline arrives and never a beat behind the words on screen.
@@ -607,7 +617,14 @@ export default function FindingWalkthrough({
 		// the measurement is taken and put back inside one frame, so nothing is
 		// painted at the temporary size.
 		let dockHeights: number[] = [];
-		const measureDock = () => {
+		/* The natural height of every console: the frame measured with its own
+		   height released, put back inside the same frame so nothing is painted
+		   at the temporary size. Two things come out of it. On the wide layout
+		   the tallest one is the console's one height, written as --walk-h, so
+		   the chrome holds still between beats and no beat is left with dead
+		   space under its content. On the docked layout each beat's own height
+		   is the band the console paints for it. */
+		const measureFrames = () => {
 			dockHeights = panels.map((panel) => {
 				const fade = panel.querySelector<HTMLElement>(".walk-fade");
 				const settle = panel.querySelector<HTMLElement>(".walk-settle");
@@ -632,8 +649,27 @@ export default function FindingWalkthrough({
 				return height;
 			});
 			section.style.setProperty("--dock-first", dockHeights[0] + "px");
+			const tallest = dockHeights.reduce((a, b) => Math.max(a, b), 0);
+			if (tallest > 0) {
+				section.style.setProperty("--walk-h", Math.round(tallest) + "px");
+			}
+			// The wide layout: each console is exactly as tall as what it holds,
+			// so no beat carries dead space under its last line. The change
+			// happens on the beat, inside the cross-fade, when both consoles are
+			// half-faded: the edge moves while the reader is looking at two
+			// consoles, not at one. The top is pinned, so the console grows and
+			// shrinks from its foot and its header never moves. The docked layout
+			// keeps its own band, written by --dock-h, so the inline height is
+			// only set where the pin runs.
+			const pinnedLayout = pinQuery.matches;
+			panels.forEach((panel, i) => {
+				panel.style.height =
+					pinnedLayout && dockHeights[i]
+						? Math.round(dockHeights[i]) + "px"
+						: "";
+			});
 		};
-		if (isDocked()) measureDock();
+		measureFrames();
 		// The beat the docked console is on. The rule is the one a reader would
 		// state: the console shows the beat whose text sits directly beneath
 		// it, and when no beat is beneath it, it keeps the one it was on. Each
@@ -800,7 +836,35 @@ export default function FindingWalkthrough({
 				"--p",
 				clamp01((line - box.top) / Math.max(box.height, 1)).toFixed(4),
 			);
-			section.style.setProperty("--pin", pin.toFixed(1) + "px");
+			if (held && !docked) {
+				/* Every console is held by its own centre, not by one shared top.
+				   The six are no longer one height, so a shared top would put a
+				   short beat's foot well above the text beside it while a tall
+				   one ran past the text's last line. Centred on one axis, each
+				   beat sits against its own text the same way, and because each
+				   console is placed before it is faded in, the arriving one and
+				   the leaving one are already on the same axis: nothing moves as
+				   they cross. The clamp still gives the last beat's console back
+				   to the page at the end of the text. */
+				const axis = Math.round(window.innerHeight * PIN_CENTRE_RATIO);
+				const areaTop = rects[0].top;
+				const areaBottom = contentBottoms[count - 1];
+				panels.forEach((panel, i) => {
+					const height = dockHeights[i] || panel.offsetHeight;
+					const at = Math.min(
+						Math.max(axis - height / 2, areaTop),
+						areaBottom - height,
+					);
+					panel.style.setProperty(
+						"--pin",
+						Math.max(0, at - areaTop).toFixed(1) + "px",
+					);
+				});
+				section.style.setProperty("--pin", "0px");
+			} else {
+				panels.forEach((panel) => panel.style.removeProperty("--pin"));
+				section.style.setProperty("--pin", pin.toFixed(1) + "px");
+			}
 			if (tail !== walkTail) {
 				walkTail = tail;
 				section.style.setProperty("--walk-tail", tail + "px");
@@ -969,7 +1033,7 @@ export default function FindingWalkthrough({
 		for (const row of toggles) row.addEventListener("click", toggle);
 
 		const onResize = () => {
-			if (isDocked()) measureDock();
+			measureFrames();
 			request();
 		};
 		window.addEventListener("scroll", request, { passive: true });
@@ -977,9 +1041,15 @@ export default function FindingWalkthrough({
 		// The sections above arrive with their own chunks and the fonts settle
 		// after first paint; measure again once the page has stopped moving.
 		const late = window.setTimeout(() => {
-			if (isDocked()) measureDock();
+			measureFrames();
 			request();
 		}, 900);
+		/* The face decides how tall a console is, so the height is taken again
+		   once it has landed. */
+		void document.fonts?.ready.then(() => {
+			measureFrames();
+			request();
+		});
 
 		return () => {
 			if (frame) window.cancelAnimationFrame(frame);

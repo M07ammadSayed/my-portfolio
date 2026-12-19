@@ -221,12 +221,12 @@ export default function DepiConsole({ finding }: { finding: WriteUp }) {
 		renderPanel: (i) => {
 			const Panel = PANELS[i];
 			if (!Panel) return null;
-			// One height for all six panels. The docked band is measured from
-			// the panel on screen, so a taller panel would move everything under
-			// the console the moment the console switched to it: the floor keeps
-			// the band still while the beats change.
+			// The panel takes its content's height. The console's one height is
+			// the tallest of the six, measured by the walkthrough, so a short
+			// beat no longer leaves a dead band under its last line, and the
+			// band the docked console paints is each beat's own.
 			return (
-				<div className="flex h-full min-h-[460px] flex-col">
+				<div className="flex h-full flex-col">
 					<Panel />
 				</div>
 			);

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import RevealOnEnter from "@/components/RevealOnEnter";
+import CodeScroll from "@/components/CodeScroll";
 import type { ArticleBlock } from "@/data/walkthroughs/types";
 
 /**
@@ -119,6 +120,7 @@ function CodeBlock({
 					) : null}
 				</figcaption>
 			) : null}
+			<CodeScroll>
 			<pre
 				tabIndex={0}
 				aria-label="Code block, scrolls horizontally"
@@ -133,6 +135,7 @@ function CodeBlock({
 					</div>
 				))}
 			</pre>
+			</CodeScroll>
 		</figure>
 	);
 }
