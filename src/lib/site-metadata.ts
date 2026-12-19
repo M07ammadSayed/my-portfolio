@@ -31,6 +31,24 @@ export const TWITTER_HANDLE = "@M07ammad_Sayed";
 export const CONTENT_UPDATED = "2026-12-17T23:53:26+02:00";
 
 /**
+ * When each write-up first went up, for the Article node's datePublished.
+ *
+ * Google wants a full DateTime there too, and it wants the truth, so these are
+ * not hand-written: each is the commit that added that write-up's words, in
+ * Cairo time, read out of the repository's own history.
+ *
+ *   sec-02                          ad84758  2026-12-12 22:04:08 +0200
+ *   data-exposure-and-enumeration   41a73c3  2026-12-12 22:53:33 +0200
+ *
+ * A write-up with no entry falls back to CONTENT_UPDATED rather than to a
+ * guessed date, so a new page is never published with a made-up timestamp.
+ */
+export const ARTICLE_PUBLISHED: Record<string, string> = {
+	"sec-02": "2026-12-12T22:04:08+02:00",
+	"data-exposure-and-enumeration": "2026-12-12T22:53:33+02:00",
+};
+
+/**
  * Every spelling of the name a person might type, so a search on any of them
  * lands on the same entity: the transliterations an Egyptian name gets
  * (Muhammad, Mohammed, Mohamed, Mohamad, Mohammad, with Sayyid or Sayed), the

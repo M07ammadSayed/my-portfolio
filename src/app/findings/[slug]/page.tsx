@@ -1,5 +1,11 @@
 import { breadcrumbList, serializeJsonLd } from "@/lib/structured-data";
-import { OG_CARD_ALT, OG_CARD_PATH, TWITTER_HANDLE } from "@/lib/site-metadata";
+import {
+	ARTICLE_PUBLISHED,
+	CONTENT_UPDATED,
+	OG_CARD_ALT,
+	OG_CARD_PATH,
+	TWITTER_HANDLE,
+} from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -121,6 +127,12 @@ export default async function FindingPage({ params }: PageProps) {
 			jobTitle: "Application Security Engineer",
 		},
 		isPartOf: { "@id": `${BASE}/#website` },
+		// A DateTime, not a date: Google rejects a bare date on both fields, which
+		// is the same complaint the ProfilePage node got. Published is the commit
+		// that put the write-up up; modified is the site's content time, because a
+		// write-up's own words change with the rest of the site.
+		datePublished: ARTICLE_PUBLISHED[finding.slug] ?? CONTENT_UPDATED,
+		dateModified: CONTENT_UPDATED,
 	};
 
 	return (
