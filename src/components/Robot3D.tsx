@@ -195,6 +195,11 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			card(0.8, 5.2, 0xeaf4ff, 26.0, [5.2, 2.0, 0.6]);
 			card(0.7, 4.2, 0xffc98a, 18.0, [-5.0, 2.2, 0.9]);
 			card(1.3, 1.3, 0xffffff, 30.0, [0.9, 6.0, 1.6]);
+			/* One narrow card low and to the left, close in: its reflection is
+			   a defined streak down the dome's near shoulder instead of
+			   another soft pool. The edge of a reflection is what reads as a
+			   polished surface; brightness alone reads as haze. */
+			card(0.26, 3.2, 0xffffff, 20.0, [-3.1, 1.6, 4.4]);
 		}
 		const pmrem = new THREE.PMREMGenerator(renderer);
 		const envRT = pmrem.fromScene(envScene, 0.04);
@@ -376,6 +381,18 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				ramp.addColorStop(1, "#8f8f8f");
 				ctx.fillStyle = ramp;
 				ctx.fillRect(0, 0, size, size);
+				/* Micro-variation, at the threshold of seeing: a surface this
+				   size in a real room is never one continuous polish. A few
+				   thousand single-pixel deviations, lighter and darker, give
+				   the clearcoat something to break up as the head turns. Done
+				   here, once, into the map that already exists. */
+				for (let i = 0; i < 2600; i += 1) {
+					const v = Math.random();
+					const a = 0.05 + Math.random() * 0.12;
+					ctx.fillStyle =
+						v > 0.5 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${a})`;
+					ctx.fillRect(Math.random() * size, Math.random() * size, 1, 1);
+				}
 			}
 			const texture = new THREE.CanvasTexture(canvas);
 			texture.colorSpace = THREE.NoColorSpace;
@@ -807,6 +824,28 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		   Held above white on purpose - the bloom pass picks up only what clears
 		   its threshold, so the pills are the thing that glows. */
 		const pillMaterial = new THREE.MeshBasicMaterial({ color: 0xffc76e, toneMapped: false });
+		/* The pill is the emitter; this is the light in front of it. A capsule
+		   on its own is one flat value with a hard edge - a painted oval. The
+		   lens is a hot core falling to nothing, so the eye has depth at its
+		   rim and a point that reads as the source. Canvas, not an asset. */
+		const lensTexture = (() => {
+			const size = 128;
+			const canvas = document.createElement("canvas");
+			canvas.width = size;
+			canvas.height = size;
+			const ctx = canvas.getContext("2d");
+			if (ctx) {
+				const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+				g.addColorStop(0, "rgba(255,252,240,0.95)");
+				g.addColorStop(0.22, "rgba(255,226,168,0.72)");
+				g.addColorStop(0.5, "rgba(255,199,110,0.34)");
+				g.addColorStop(0.78, "rgba(217,143,44,0.1)");
+				g.addColorStop(1, "rgba(217,143,44,0)");
+				ctx.fillStyle = g;
+				ctx.fillRect(0, 0, size, size);
+			}
+			return new THREE.CanvasTexture(canvas);
+		})();
 		const pillGeometry = new THREE.CapsuleGeometry(0.078, 0.16, 8, 24);
 		/* Kept so the eyes can blink: a pill is a capsule turned on its side, so
 		   its local x is the screen-vertical axis, and squashing x closes it. */
@@ -818,6 +857,18 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   pill turns with the bend, so it faces out along the surface normal
 			   instead of standing square to a plate that is no longer there. */
 			const [px, pz] = bendPoint(x, 0.77);
+			const lens = new THREE.Mesh(
+				new THREE.PlaneGeometry(0.36, 0.21),
+				new THREE.MeshBasicMaterial({
+					map: lensTexture,
+					transparent: true,
+					blending: THREE.AdditiveBlending,
+					depthWrite: false,
+					toneMapped: false,
+				}),
+			);
+			lens.position.set(px, 0.12, pz + 0.016);
+			band.add(lens);
 			/* The pill keeps facing forward while the frame around it curves.
 			   Turning it with the surface made the two eyes project as
 			   different shapes at the same distance, and a face whose eyes do
@@ -973,6 +1024,27 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		spine.position.set(0, -0.5, -0.03);
 		spine.castShadow = true;
 		headGroup.add(spine);
+		/* Two runs leave the spine and disappear into the housing under the
+		   visor. Seen through the shell they are the thing that turns a post
+		   into a machine: something is being carried up to the part that
+		   needs it. */
+		const cableMaterial = new THREE.MeshPhysicalMaterial({
+			color: 0x0d1015,
+			roughness: 0.82,
+			metalness: 0.15,
+			envMapIntensity: 0.5,
+		});
+		for (const side of [-1, 1]) {
+			const run = new THREE.CatmullRomCurve3([
+				new THREE.Vector3(side * 0.13, 0.0, -0.05),
+				new THREE.Vector3(side * 0.22, -0.16, -0.14),
+				new THREE.Vector3(side * 0.28, -0.38, -0.13),
+				new THREE.Vector3(side * 0.24, -0.6, -0.07),
+			]);
+			const cable = new THREE.Mesh(new THREE.TubeGeometry(run, 32, 0.019, 8, false), cableMaterial);
+			headGroup.add(cable);
+		}
+
 		for (const y of [-0.82, -0.5, -0.18]) {
 			const rib = new THREE.Mesh(new THREE.TorusGeometry(0.163, 0.0085, 8, 56), spineMaterial);
 			rib.rotation.x = Math.PI / 2;
@@ -1403,6 +1475,14 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const brightRT = makeTarget();
 		const blurA = makeTarget();
 		const blurB = makeTarget();
+		/* A second, much wider bloom at quarter resolution. One blur radius
+		   can only be one size: the tight chain gives the pills their edge and
+		   nothing else, because widening it far enough to read as atmosphere
+		   would smear the highlight across the shell. Two scales, added
+		   together, is what a real emitter does to a lens - a core and a haze
+		   around it - and the wide one costs four quarter-area passes. */
+		const wideA = makeTarget();
+		const wideB = makeTarget();
 		/* --- depth, for the grade ---
 		   The depth of field needs to know how far each pixel is, and the scene
 		   target carries a multisampled depth buffer that cannot be sampled.
@@ -1482,10 +1562,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			depthWrite: false,
 		});
 
+		const wideBrightMaterial = brightMaterial.clone();
+		wideBrightMaterial.uniforms.threshold.value = 1.18;
+		wideBrightMaterial.uniforms.smoothWidth.value = 0.55;
+
 		const finalMaterial = new THREE.ShaderMaterial({
 			uniforms: {
 				tScene: { value: sceneRT.texture },
 				tBloom: { value: blurB.texture },
+				tBloomWide: { value: wideA.texture },
+				uWide: { value: 0.45 },
+				uAberration: { value: 0.0016 },
 				tDepth: { value: depthRT.texture },
 				strength: { value: 0.42 },
 				/* The grade. Both of these were measured at the size the figure
@@ -1508,6 +1595,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			fragmentShader: /* glsl */ `
 				uniform sampler2D tScene;
 				uniform sampler2D tBloom;
+				uniform sampler2D tBloomWide;
+				uniform float uWide;
+				uniform float uAberration;
 				uniform sampler2D tDepth;
 				uniform float strength;
 				uniform float uCocMax;
@@ -1601,9 +1691,22 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 						base += texture2D( tScene, vUv + vec2( px.x, -px.y ) * 0.7 ) * 0.09;
 						base += texture2D( tScene, vUv - vec2( px.x, -px.y ) * 0.7 ) * 0.09;
 					} else {
-						base = texture2D( tScene, vUv );
+						/* In focus, the lens shows its edges: the three channels
+						   land on slightly different points, more so toward the
+						   corners. It is the last thing a real lens does to an
+						   image and the first thing a clean render does not. */
+						vec4 centre = texture2D( tScene, vUv );
+						vec2 ca = ( vUv - 0.5 ) * uAberration;
+						base = vec4(
+							texture2D( tScene, vUv + ca ).r,
+							centre.g,
+							texture2D( tScene, vUv - ca ).b,
+							centre.a
+						);
 					}
-					vec3 glow = texture2D( tBloom, vUv ).rgb * strength;
+					vec3 glow =
+						texture2D( tBloom, vUv ).rgb * strength +
+						texture2D( tBloomWide, vUv ).rgb * uWide;
 					/* The scene colour is already premultiplied by its coverage and the
 					   canvas is composited premultiplied, so the glow is added in that
 					   space and its own brightness becomes coverage. That is what lets
@@ -1724,6 +1827,28 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				blurMaterial.uniforms.tMap.value = blurA.texture;
 				blurMaterial.uniforms.delta.value.set(0, texel.y * 4.0);
 				runQuad(blurMaterial, blurB);
+
+				/* the same blur again, four times the radius, at a quarter of
+				   the resolution: the sampling down to the smaller target is
+				   the downsample, so this costs no extra pass of its own */
+				/* The wide halo is fed by its own threshold, far above the
+				   tight one: seeded from the tight result, the whole visor and
+				   every highlight on the shell bloomed, and the face turned
+				   into fog. Only the cores clear this one. */
+				const wide = new THREE.Vector2(1 / wideA.width, 1 / wideA.height);
+				runQuad(wideBrightMaterial, wideA);
+				blurMaterial.uniforms.tMap.value = wideA.texture;
+				blurMaterial.uniforms.delta.value.set(wide.x * 1.5, 0);
+				runQuad(blurMaterial, wideB);
+				blurMaterial.uniforms.tMap.value = wideB.texture;
+				blurMaterial.uniforms.delta.value.set(0, wide.y * 1.5);
+				runQuad(blurMaterial, wideA);
+				blurMaterial.uniforms.tMap.value = wideA.texture;
+				blurMaterial.uniforms.delta.value.set(wide.x * 5.0, 0);
+				runQuad(blurMaterial, wideB);
+				blurMaterial.uniforms.tMap.value = wideB.texture;
+				blurMaterial.uniforms.delta.value.set(0, wide.y * 5.0);
+				runQuad(blurMaterial, wideA);
 			}
 
 			runQuad(finalMaterial, null);
@@ -2012,6 +2137,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			brightRT.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 			blurA.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
 			blurB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1));
+			wideA.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
+			wideB.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
 			depthRT.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2));
 			bloomOn = step < 2;
 			/* The flare is a lens effect, so its reach is in frame widths: on a
