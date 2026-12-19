@@ -95,9 +95,8 @@ focus handling, not a hover trap.
 - `X-Powered-By` is off and production source maps are off.
 - `/.well-known/security.txt` follows RFC 9116 for vulnerability reports.
 
-The policy is served as `Content-Security-Policy-Report-Only` while it is being watched on a preview
-deployment. Making it enforcing is one word in `next.config.mjs`: drop `-Report-Only` from
-`CSP_HEADER`.
+The policy is served as `Content-Security-Policy` and enforced. Inline scripts are allowed by hash
+and by nothing else, so any script this build did not write is refused.
 
 ## Running it locally
 

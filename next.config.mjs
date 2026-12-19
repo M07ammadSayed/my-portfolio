@@ -11,7 +11,7 @@ const routesFile = path.join(here, ".csp-routes.json");
  * "-Report-Only" from this one string: every browser then treats the same
  * policy as the rule rather than the observation. Nothing else changes.
  */
-const CSP_HEADER = "Content-Security-Policy-Report-Only";
+const CSP_HEADER = "Content-Security-Policy";
 
 /**
  * Everything the policy allows, and why each line is there. Every entry was
