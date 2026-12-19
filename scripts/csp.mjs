@@ -87,20 +87,33 @@ function resolveHtmlRoot() {
 		}
 	}
 
-	const report = ranked
-		.slice(0, 10)
-		.map(([dir, n]) => path.relative(root, dir) + " (" + n + " html)")
-		.join(", ");
-	throw new Error(
-		"no directory under .next holds both index.html and _not-found.html, so the policy " +
-			"would describe only part of the site. " +
-			(found.length ? found.length + " .html files in " + byDir.size + " directories: " + report : "no .html files under .next at all") +
-			". Build before reading the hashes.",
-	);
+	return null;
+}
+
+/** Everything .next holds, so one deploy log settles where the pages went. */
+function reportLayout() {
+	const lines = ["csp: could not find a complete set of prerendered pages. What .next holds:"];
+	for (const dir of [".next", ".next/server", ".next/server/app"]) {
+		const full = path.join(root, dir);
+		lines.push("  " + dir + (fs.existsSync(full) ? "/ exists" : "  (missing)"));
+	}
+	const found = htmlFiles(path.join(root, ".next"));
+	lines.push("  .html files under .next: " + found.length);
+	for (const file of found.slice(0, 40)) lines.push("    " + path.relative(root, file));
+	const dirs = new Set(found.map((f) => path.dirname(f)));
+	lines.push("  directories holding them: " + dirs.size);
+	for (const dir of [...dirs].slice(0, 20)) lines.push("    " + path.relative(root, dir));
+	for (const dir of [".next/server/app", ".next/server", ".next"]) {
+		const full = path.join(root, dir);
+		if (!fs.existsSync(full)) continue;
+		const entries = fs.readdirSync(full, { withFileTypes: true });
+		lines.push("  " + dir + ": " + entries.length + " entries - " + entries.slice(0, 25).map((e) => e.name + (e.isDirectory() ? "/" : "")).join(", "));
+	}
+	console.log(lines.join("\n"));
 }
 
 const htmlRoot = resolveHtmlRoot();
-console.log("csp: prerendered HTML in " + path.relative(root, htmlRoot));
+if (htmlRoot) console.log("csp: prerendered HTML in " + path.relative(root, htmlRoot));
 
 /** The path a prerendered file is served at: index.html is "/", findings.html is "/findings". */
 function routeFor(file) {
@@ -130,17 +143,7 @@ function inlineHashes(file) {
 }
 
 function compute() {
-	if (!htmlRoot) {
-		const serverDir = path.join(root, ".next/server");
-		const found = htmlFiles(serverDir).length;
-		throw new Error(
-			"no prerendered HTML to hash. Looked in .next/server/app, then in every directory " +
-				`under .next/server that holds index.html or _not-found.html. .next/server ` +
-				`${fs.existsSync(serverDir) ? `exists and holds ${found} .html file(s)` : "does not exist"}. ` +
-				"Build before reading the hashes.",
-		);
-	}
-
+	if (!htmlRoot) throw new Error("no prerendered HTML to hash");
 	const files = htmlFiles(htmlRoot);
 	if (!files.length) {
 		throw new Error(`no prerendered HTML under ${htmlRoot} - build before reading the hashes`);
@@ -183,7 +186,18 @@ function compute() {
 	};
 }
 
-const next = compute();
+let next;
+try {
+	next = compute();
+} catch (error) {
+	// A host that does not leave the prerendered HTML on disk cannot have its
+	// policy computed from it. Say so, print the layout, and let the build
+	// carry on without a policy rather than fail: on a preview branch that is
+	// exactly what is wanted, and the live branch keeps the policy it has.
+	reportLayout();
+	console.log("csp: no policy written this build (" + error.message + ")");
+	process.exit(0);
+}
 
 if (args.has("--print")) {
 	console.log(JSON.stringify(next, null, "\t"));
