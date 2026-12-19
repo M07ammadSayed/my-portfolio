@@ -15,13 +15,20 @@ export const JOB_TITLE = "Application Security Engineer";
 export const TWITTER_HANDLE = "@M07ammad_Sayed";
 
 /**
- * The date the words on the site last changed, not the date it was deployed.
+ * The moment the words on the site last changed, not the date it was deployed.
  *
- * The sitemap prints this as <lastmod>. A <lastmod> that moves on every deploy
- * is one Google learns to ignore, so this is a content date: bump it when a
- * page's text changes, and leave it alone for a dependency bump.
+ * Full ISO 8601 with the offset, because schema.org's dateModified is a
+ * DateTime and Google rejects a bare date there ("Invalid datetime value for
+ * dateModified"). The offset is Cairo's, which is where the work is done, so
+ * the instant is the one a person here would recognise.
+ *
+ * The sitemap prints the same value as <lastmod>. A <lastmod> that moves on
+ * every deploy is one Google learns to ignore, so this is a content time: bump
+ * it when a page's text changes, and leave it alone for a dependency bump.
+ * 2026-12-17T23:53:26+02:00 is the certifications fix, the last commit that
+ * changed a word a visitor reads.
  */
-export const CONTENT_UPDATED = "2026-12-15";
+export const CONTENT_UPDATED = "2026-12-17T23:53:26+02:00";
 
 /**
  * Every spelling of the name a person might type, so a search on any of them

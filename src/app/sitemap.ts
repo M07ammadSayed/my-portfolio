@@ -12,7 +12,7 @@ const BASE = SITE_URL;
  * to ignore a <lastmod> that always says "just now", and then stops believing
  * it the one time it is right. CONTENT_UPDATED moves when the words move.
  */
-const LAST_MODIFIED = new Date(`${CONTENT_UPDATED}T00:00:00.000Z`);
+const LAST_MODIFIED = new Date(CONTENT_UPDATED);
 
 export default function sitemap(): MetadataRoute.Sitemap {
 	return [
