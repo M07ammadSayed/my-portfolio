@@ -698,9 +698,39 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		head.receiveShadow = true;
 		headGroup.add(head);
 
-		/* --- the visor --- */
-		const band = new THREE.Mesh(new RoundedBoxGeometry(1.34, 0.4, 0.2, 2, 0.06), visorGlass);
-		band.position.set(0, 0.12, 0.72);
+		/* --- the visor ---
+		   The shell is a surface of revolution, and every piece of the visor
+		   used to be a flat plate laid across it: the plate met the dome along
+		   one line, its ends sank into the glass, and its straight top edge cut
+		   the curve. Each piece is bent around the head's own axis before it is
+		   added, so the assembly follows the surface it is set into - the way a
+		   formed visor is made, not a flat one pressed on. */
+		const VISOR_AXIS_Z = -0.14;
+		const VISOR_RADIUS = 0.86;
+		const bendPoint = (x: number, z: number): [number, number] => {
+			const a = x / VISOR_RADIUS;
+			const r = z - VISOR_AXIS_Z;
+			return [Math.sin(a) * r, VISOR_AXIS_Z + Math.cos(a) * r];
+		};
+		/* Bake the mesh's own offset into its geometry, bend it, and leave the
+		   mesh at the origin: every visor piece then lives in head space, which
+		   is the only space the bend means anything in. */
+		const bendGeometry = (geo: THREE.BufferGeometry, y: number, z: number) => {
+			const pos = geo.attributes.position as THREE.BufferAttribute;
+			for (let i = 0; i < pos.count; i += 1) {
+				const [nx, nz] = bendPoint(pos.getX(i), pos.getZ(i) + z);
+				pos.setX(i, nx);
+				pos.setZ(i, nz);
+				pos.setY(i, pos.getY(i) + y);
+			}
+			pos.needsUpdate = true;
+			geo.computeVertexNormals();
+			return geo;
+		};
+		const band = new THREE.Mesh(
+			bendGeometry(new RoundedBoxGeometry(1.34, 0.4, 0.2, 2, 0.06), 0.12, 0.72),
+			visorGlass,
+		);
 		band.castShadow = true;
 		headGroup.add(band);
 
@@ -736,7 +766,9 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				const x1 = X0 + ((X1 - X0) * (u1 + 1)) / 2;
 				const k0 = profile(u0) * A;
 				const k1 = profile(u1) * A;
-				verts.push(x0, EDGE_Y + H, EDGE_Z, x1, EDGE_Y + H, EDGE_Z, x1, EDGE_Y - H, EDGE_Z, x0, EDGE_Y - H, EDGE_Z);
+				const [bx0, bz0] = bendPoint(x0, EDGE_Z);
+				const [bx1, bz1] = bendPoint(x1, EDGE_Z);
+				verts.push(bx0, EDGE_Y + H, bz0, bx1, EDGE_Y + H, bz1, bx1, EDGE_Y - H, bz1, bx0, EDGE_Y - H, bz0);
 				cols.push(
 					k0, k0 * 0.99, k0 * 0.97, k1, k1 * 0.99, k1 * 0.97,
 					k1, k1 * 0.99, k1 * 0.97, k0, k0 * 0.99, k0 * 0.97,
@@ -763,8 +795,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		}
 
 		/* A bezel around the band so the glass reads as recessed, not stuck on. */
-		const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.46, 0.16, 1, 0.016), trimMaterial);
-		bezel.position.set(0, 0.12, 0.68);
+		const bezel = new THREE.Mesh(
+			bendGeometry(new RoundedBoxGeometry(1.4, 0.46, 0.16, 1, 0.016), 0.12, 0.68),
+			trimMaterial,
+		);
 		bezel.castShadow = true;
 		bezel.receiveShadow = true;
 		headGroup.add(bezel);
@@ -779,10 +813,17 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const eyes: THREE.Mesh[] = [];
 		for (const x of [-0.25, 0.25]) {
 			const pill = new THREE.Mesh(pillGeometry, pillMaterial);
-			pill.rotation.z = Math.PI / 2;
 			/* Inside the slab, not on its face: with a transparent pane the glow
-			   then reads through the glass instead of being painted over it. */
-			pill.position.set(x, 0, 0.05);
+			   then reads through the glass instead of being painted over it. The
+			   pill turns with the bend, so it faces out along the surface normal
+			   instead of standing square to a plate that is no longer there. */
+			const [px, pz] = bendPoint(x, 0.77);
+			/* The pill keeps facing forward while the frame around it curves.
+			   Turning it with the surface made the two eyes project as
+			   different shapes at the same distance, and a face whose eyes do
+			   not match reads as a fault, not as perspective. */
+			pill.rotation.set(0, 0, Math.PI / 2);
+			pill.position.set(px, 0.12, pz);
 			band.add(pill);
 			eyes.push(pill);
 		}
@@ -828,7 +869,8 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 				}),
 			);
 			halo.scale.set(0.46, 0.32, 1);
-			halo.position.set(x, 0, 0.14);
+			const [hx, hz] = bendPoint(x, 0.86);
+			halo.position.set(hx, 0.12, hz);
 			band.add(halo);
 			halos.push(halo);
 		}
@@ -845,8 +887,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			opacity: 0,
 			depthWrite: false,
 		});
-		const scan = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.045), scanMaterial);
-		scan.position.set(0, 0.12, 0.84);
+		const scan = new THREE.Mesh(
+			bendGeometry(new THREE.PlaneGeometry(1.26, 0.045), 0.12, 0.84),
+			scanMaterial,
+		);
 		scan.visible = false;
 		headGroup.add(scan);
 
@@ -889,8 +933,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		const neckOccl = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.3, 0.05, 48), occlMaterial);
 		neckOccl.position.y = -0.51;
 		scene.add(neckOccl);
-		const visorOccl = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.44), occlMaterial);
-		visorOccl.position.set(0, 0.12, 0.665);
+		const visorOccl = new THREE.Mesh(
+			bendGeometry(new THREE.PlaneGeometry(1.38, 0.44), 0.12, 0.665),
+			occlMaterial,
+		);
 		headGroup.add(visorOccl);
 
 		/* --- the mechanical pass: three details and no more ---
@@ -904,6 +950,36 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 		neckSeam.rotation.x = Math.PI / 2;
 		neckSeam.position.y = -1.05;
 		headGroup.add(neckSeam);
+		/* --- what the glass is wrapped around ---
+		   A sealed dome over nothing reads as a bubble: through the lower half
+		   of the shell you saw the collar, and past it the room, and the glow
+		   off the visor spilled into open air. A head this size is mounted on
+		   something, so there is now a spine in it - a turned post the dome
+		   sits over, ringed where it is clamped. The glass then has a surface
+		   behind it to refract, and the warm light lands inside the head
+		   instead of on the background. */
+		const spineMaterial = new THREE.MeshPhysicalMaterial({
+			color: 0x12171d,
+			roughness: 0.4,
+			metalness: 0.92,
+			clearcoat: 0.4,
+			clearcoatRoughness: 0.18,
+			envMapIntensity: 0.7,
+		});
+		/* The post ends behind the visor's dark backing plate, not in the open
+		   glass: a turned part that stopped in mid-air would be the one thing
+		   in here that is not a real object. */
+		const spine = new THREE.Mesh(beveledCylinder(0.15, 0.185, 1.12, 0.022, 48), spineMaterial);
+		spine.position.set(0, -0.5, -0.03);
+		spine.castShadow = true;
+		headGroup.add(spine);
+		for (const y of [-0.82, -0.5, -0.18]) {
+			const rib = new THREE.Mesh(new THREE.TorusGeometry(0.163, 0.0085, 8, 56), spineMaterial);
+			rib.rotation.x = Math.PI / 2;
+			rib.position.set(0, y, -0.03);
+			headGroup.add(rib);
+		}
+
 		/* 2. the side pieces become fasteners: a recessed opening with a lip */
 		for (const side of [-1, 1]) {
 			const recess = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.014, 28), seamMaterial);
@@ -916,8 +992,10 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			headGroup.add(lip);
 		}
 		/* 3. one fine seam in the visor frame */
-		const visorSeam = new THREE.Mesh(new THREE.BoxGeometry(1.31, 0.005, 0.005), seamMaterial);
-		visorSeam.position.set(0, 0.3, 0.795);
+		const visorSeam = new THREE.Mesh(
+			bendGeometry(new THREE.BoxGeometry(1.31, 0.005, 0.005), 0.3, 0.795),
+			seamMaterial,
+		);
 		headGroup.add(visorSeam);
 
 		/* --- the body: the machining the head already had -------------------
