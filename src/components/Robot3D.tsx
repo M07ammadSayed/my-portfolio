@@ -2079,15 +2079,24 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 
 		/* --- size, and the quality the device can hold ---
 		   Three steps, and the first two are what a phone should stay on: the
-		   ceiling is 2, a drop to 1.5 only happens if the frame time is bad, and
-		   the last step is the bloom coming off. Nothing here fires on a machine
-		   that is keeping up. */
+		   ceiling is the display's own ratio up to 3, a drop to 1.5 only happens
+		   if the frame time is bad, and the last step is the bloom coming off.
+		   Nothing here fires on a machine that is keeping up. */
 		let width = 1;
 		let height = 1;
 		let step = 0;
 		const pixelRatio = () => {
-			const ceiling = step === 0 ? 2 : step === 1 ? 1.5 : 1.25;
-			return Math.min(window.devicePixelRatio || 1, ceiling);
+			const ceiling = step === 0 ? 3 : step === 1 ? 1.5 : 1.25;
+			/* The figure is the one thing on this page drawn at runtime, so a
+			   desktop renders it above the display's own ratio: the visor edge,
+			   the glass and the eyes are all line and gradient, and a 1x buffer
+			   is what rounds them off. Phones keep their own ratio, where the
+			   extra pixels cost more than they show. The ladder above still
+			   pulls the ratio back down if the frame time goes bad. */
+			const base = coarse
+				? window.devicePixelRatio || 1
+				: Math.max(window.devicePixelRatio || 1, 1.5);
+			return Math.min(base, ceiling);
 		};
 		const applySize = () => {
 			width = el.clientWidth || 1;
@@ -2112,7 +2121,7 @@ export default function Robot3D({ className = "" }: { className?: string }) {
 			   washes it out and costs the separation between the two eyes, so it
 			   is off there rather than softened. Measured, not guessed. */
 			finalMaterial.uniforms.uStreakSpread.value = width < 800 ? 0.020 : 0.045;
-			finalMaterial.uniforms.uStreak.value = width < 800 ? 0.0 : 2.60;
+			finalMaterial.uniforms.uStreak.value = width < 800 ? 0.0 : 0.80;
 		};
 		applySize();
 		const observer = new ResizeObserver(applySize);
